@@ -8,7 +8,10 @@ fitness, sports courts, equipment rental and others. "Termin" is a working name.
 - **Repo:** https://github.com/chaser-22/termin, default branch `main`
 - **Owner sells through:** Instagram DMs and their own Instagram account, not in person
 - **Languages:** Montenegrin (`me`, the main audience) and English (`en`)
-- **Status (2026-11-09):** runs locally only. Nothing is deployed to production.
+- **Status (2026-12-05):** deployed on Vercel at https://termin-ten.vercel.app (project `termin`, team
+  `ivan-radonjics-projects`), from `main`. Neon Postgres in Frankfurt, server functions in Frankfurt (`fra1`,
+  set in `vercel.json`). Every pushed branch gets a preview with its own Neon database branch, so test data
+  never reaches production. Previews sit behind Vercel's login; a share link gets past it.
 
 ## Moving this folder
 
@@ -195,7 +198,7 @@ something broken until it's been checked with frames forced. Native `confirm()` 
 answered there, so override `window.confirm` when testing cancel.
 
 **Don't run a second server against the local database.** It allows one process, and sharing it risks
-corrupting it. That's why the production server hasn't been tested locally.
+corrupting it. To try the production build locally, stop the dev server first and use `termin-prod` (port 3001).
 
 ## Working agreements
 
@@ -217,12 +220,16 @@ corrupting it. That's why the production server hasn't been tested locally.
   the number is also written in the copy (see the comment there).
 - [ ] Fill in `OPERATOR` in `src/app/privacy/content.ts`, and have the text checked against Montenegrin data protection law.
 - [ ] Decide on the final name and domain.
-- [ ] Deploy: Vercel + Neon. Set `DATABASE_URL`, `APP_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`, `INFOBIP_*`.
+- [x] Deploy: Vercel + Neon (`DATABASE_URL` comes from the Neon integration).
+- [ ] Set `CRON_SECRET` in Vercel, or the daily reminders are refused in production.
+- [ ] Set `RESEND_API_KEY` and `EMAIL_FROM`: until then sign-in links only appear in Vercel's runtime logs,
+  so no one but you can sign in. Then `APP_URL` once there's a domain, and `INFOBIP_*` for SMS.
 - [ ] Note: Vercel's free Hobby plan is non-commercial; paying customers need a paid plan.
 
 ## Current state
 
-**Not yet tested:** the production server, real phones, Safari and Firefox, real email and SMS delivery,
+**Tested on a Vercel preview (2026-12-05):** sign-up, booking, moving, time off, cancelling and all emails
+(read from the runtime logs). **Not yet tested:** real phones, Safari and Firefox, real email and SMS delivery,
 whether bad URLs return a real 404 status in production, and how animations feel in motion.
 
 **Other branch:** `design/header-tab` is unmerged and holds an alternative header and an unused logo mark
