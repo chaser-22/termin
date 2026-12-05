@@ -1,13 +1,15 @@
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { PageTransition } from "@/components/PageTransition";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { businesses, serviceStaff, services, staff, workingHours, type BusinessType } from "@/db/schema";
 import { getDict } from "@/i18n/server";
 import type { Dict } from "@/i18n/dict";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { DeadEnd } from "@/components/DeadEnd";
 import { PageBrand } from "@/components/PageBrand";
-import { bookableRange, firstFreeSlot } from "@/lib/server/booking";
+import { bookableRange, firstFreeSlot, getBookingByToken } from "@/lib/server/booking";
+import { HtmlLang } from "@/components/HtmlLang";
+import { formatDateLong } from "@/lib/format";
 import { db } from "@/lib/server/db";
 import { openStatus, type OpenStatus } from "@/lib/openStatus";
 import { addDays, dateKeyOf, formatMinutes, formatTime, isoWeekday, parseDateKey, todayKey } from "@/lib/time";
@@ -30,13 +32,8 @@ async function BusinessBooking({ params, searchParams }: { params: Promise<{ slu
   const { t } = await getDict();
   const d = await db();
   const business = await d.query.businesses.findFirst({ where: eq(businesses.slug, slug) });
-  if (!business) {
-    return (
-      <main className="flex-1 grid place-items-center px-4 py-20">
-        <DeadEnd message={t.book.notFound} home={t.common.goHome} />
-      </main>
-    );
-  }
+  // Unknown address: the not-found page, marked noindex (see ./not-found.tsx)
+  if (!business) notFound();
 
   // ?preview=1: the example shown inside an industry page. Nothing is saved.
   if (sp.preview === "1") {
@@ -46,8 +43,34 @@ async function BusinessBooking({ params, searchParams }: { params: Promise<{ slu
       </DemoPreview>
     );
   }
+  // ?reschedule=<token>: a client moving their own (future, confirmed) booking
+  if (typeof sp.reschedule === "string") {
+    const found = await getBookingByToken(sp.reschedule);
+    const { booking } = found ?? {};
+    if (found && booking && found.business.id === business.id && booking.status === "confirmed" && booking.startsAt > new Date()) {
+      const { locale } = await getDict();
+      const tz = business.timezone;
+      return (
+        <BookingPage
+          business={business}
+          reschedule={{
+            token: sp.reschedule,
+            serviceId: booking.serviceId,
+            staffId: booking.staffId,
+            date: dateKeyOf(booking.startsAt, tz),
+            title: t.booking.rescheduleTitle,
+            current: t.booking.rescheduleCurrent.replace("{when}", `${formatDateLong(dateKeyOf(booking.startsAt, tz), t, locale)} ${formatTime(booking.startsAt, tz)}`),
+            confirm: t.booking.rescheduleConfirm,
+            confirming: t.booking.rescheduling,
+          }}
+        />
+      );
+    }
+  }
   return <BookingPage business={business} />;
 }
+
+export type Reschedule = { token: string; serviceId: string; staffId: string; date: string; title: string; current: string; confirm: string; confirming: string };
 
 /** The public booking page for one business. With `displayName` it shows that
  *  name instead (the invitation preview runs on a demo business). */
@@ -56,11 +79,13 @@ export async function BookingPage({
   displayName,
   displayType,
   preview,
+  reschedule,
 }: {
   business: typeof businesses.$inferSelect;
   displayName?: string;
   displayType?: BusinessType;
   preview?: boolean;
+  reschedule?: Reschedule;
 }) {
   const { locale, t } = await getDict();
   const terms = termsFor(displayType ?? business.type);
@@ -87,6 +112,7 @@ export async function BookingPage({
   return (
     <div className="flex-1 overflow-x-clip">
       <PageBrand brand={business.brandColor} />
+      {!preview && <HtmlLang locale={locale} title={`${displayName ?? business.name} · Termin`} />}
 
       {!preview && (
         <div className="mx-auto max-w-xl px-4 pt-4 flex justify-end">
@@ -118,6 +144,9 @@ export async function BookingPage({
 
       <main className="mx-auto w-full max-w-xl px-4 pb-36">
         <BookingFlow
+          // A fresh flow when switching to or from moving a booking: Next keeps the
+          // page alive between visits, and old picks must not carry over
+          key={reschedule?.token ?? "new"}
           slug={business.slug}
           timeZone={tz}
           today={todayKey(tz)}
@@ -143,6 +172,7 @@ export async function BookingPage({
             weekdays: [...new Set(hours.filter((h) => h.staffId === s.id).map((h) => h.weekday))],
           }))}
           days={days}
+          reschedule={reschedule}
           t={{ book: { ...t.book, chooseStaff: terms.whoQuestion[locale], anyStaff: terms.anyone[locale] }, common: t.common, weekdaysShort: t.weekdaysShort, months: t.months }}
         />
       </main>

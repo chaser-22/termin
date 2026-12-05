@@ -67,7 +67,7 @@ export function Welcome({
             href={link}
             target="_blank"
             rel="noreferrer"
-            className="min-w-0 flex-1 truncate font-semibold text-accent"
+            className="min-w-0 flex-1 truncate font-semibold text-accent transition-colors hover:text-accent-hover"
           >
             {link.replace(/^https?:\/\//, "")}
           </a>
@@ -84,7 +84,7 @@ export function Welcome({
               href={link}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 block truncate text-lg font-semibold text-accent"
+              className="mt-3 block truncate text-lg font-semibold text-accent transition-colors hover:text-accent-hover"
             >
               {link.replace(/^https?:\/\//, "")}
             </a>
@@ -98,10 +98,10 @@ export function Welcome({
           {!onboarded && (
             <ChecklistHide label={tr.hideChecklist}>
               <ol className="card p-5 space-y-3">
-                {steps.map((s) => (
+                {steps.map((s, i) => (
                   <li key={s.label} className="flex items-center gap-3">
                     {s.done ? (
-                      <CheckCircle2 className="size-5 shrink-0 text-ok" />
+                      <CheckCircle2 className="size-5 shrink-0 text-ok animate-pop" style={{ animationDelay: `${200 + i * 90}ms` }} />
                     ) : (
                       <Circle className="size-5 shrink-0 text-muted" />
                     )}
@@ -111,7 +111,7 @@ export function Welcome({
                         target={
                           s.href.startsWith("/dashboard") ? undefined : "_blank"
                         }
-                        className="font-medium hover:text-accent underline-offset-4 hover:underline"
+                        className="link-draw font-medium hover:text-accent"
                       >
                         {s.label}
                       </Link>

@@ -40,7 +40,7 @@ export function SetupForm({ t }: { t: Pick<Dict, "dash" | "businessTypes" | "com
         <label className="label" htmlFor="type">{t.dash.businessType}</label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {BUSINESS_TYPES.map((type) => (
-            <label key={type} className="flex items-center justify-center text-center rounded-xl border border-line px-2 h-12 text-sm cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:font-medium">
+            <label key={type} className="flex items-center justify-center text-center rounded-xl border border-line px-2 h-12 text-sm cursor-pointer transition-colors hover:border-accent/50 active:scale-[0.97] has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:font-medium has-[:checked]:animate-select-pop has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
               <input type="radio" name="type" value={type} checked={selected === type} className="sr-only" onChange={() => setPicked(type)} />
               {t.businessTypes[type]}
             </label>
@@ -57,7 +57,7 @@ export function SetupForm({ t }: { t: Pick<Dict, "dash" | "businessTypes" | "com
       </div>
       {state?.error === "invalid" && <p className="text-sm text-danger animate-pop-in">{t.common.error}</p>}
       <button className="btn-primary w-full h-12" disabled={pending || !!state?.ok}>
-        {pending ? t.common.loading : t.dash.setupSubmit}
+        {(pending || state?.ok) && <span className="spinner" aria-hidden />} {pending ? t.common.loading : t.dash.setupSubmit}
       </button>
     </form>
   );

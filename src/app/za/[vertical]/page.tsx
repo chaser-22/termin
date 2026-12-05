@@ -48,7 +48,7 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
       <PageBrand brand={v.accent} />
-      <header className="mx-auto w-full max-w-5xl px-5 py-4 flex items-center justify-between gap-2" style={{ viewTransitionName: "app-header" }}>
+      <header className="mx-auto w-full max-w-5xl px-5 py-4 flex items-center justify-between gap-2 animate-rise" style={{ viewTransitionName: "app-header" }}>
         <Link href="/" className="btn-ghost btn-sm -ml-2 min-w-0">
           <ArrowLeft className="size-4 shrink-0" /> <span className="truncate">{h.allTypes}</span>
         </Link>
@@ -71,7 +71,7 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
 
       {/* 2. What will my clients see? A real booking page, in example mode */}
       <section id="primjer" className="scroll-mt-4 px-5 pb-14 flex flex-col items-center">
-        <div className="relative w-[320px] max-w-full rounded-[46px] bg-gradient-to-b from-[#2b2e2e] to-[#0c0d0d] p-2.5 shadow-lift ring-1 ring-white/10">
+        <div className="relative w-[320px] max-w-full rounded-[46px] bg-gradient-to-b from-[#2b2e2e] to-[#0c0d0d] p-2.5 shadow-lift ring-1 ring-white/10 animate-rise [animation-delay:260ms]">
           <div className="absolute left-1/2 top-4 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#0c0d0d]" />
           {demo ? (
             <iframe src={`${v.demo}?preview=1`} title={v.mock.name} loading="lazy" className="block h-[600px] w-full rounded-[37px] bg-bg pt-6" />
@@ -96,15 +96,15 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
             </div>
           )}
         </div>
-        <p className="mt-4 text-sm text-muted text-center">{demo ? h.tryIt.replace("{as}", terms.asClient[locale]) : h.demoCaption}</p>
+        <p className="mt-4 text-sm text-muted text-center animate-rise [animation-delay:340ms]">{demo ? h.tryIt.replace("{as}", terms.asClient[locale]) : h.demoCaption}</p>
       </section>
 
       {/* 3. How do I start? */}
       <section className="mx-auto w-full max-w-4xl px-5 pb-14">
-        <h2 className="display text-center text-[26px] sm:text-[34px]">{h.stepsTitle}</h2>
+        <h2 className="display text-center text-[26px] sm:text-[34px] reveal">{h.stepsTitle}</h2>
         <ol className="mt-6 grid gap-3 sm:grid-cols-3">
           {steps.map((s, i) => (
-            <li key={s.title} className="card p-5">
+            <li key={s.title} className="card p-5 reveal" style={{ animationRangeStart: `entry ${i * 12}%` }}>
               <span className="grid place-items-center size-9 rounded-full bg-accent text-accent-ink font-bold">{i + 1}</span>
               <h3 className="mt-4 font-semibold leading-snug">{s.title}</h3>
               <p className="mt-1 text-sm text-muted leading-relaxed">{s.body}</p>
@@ -114,7 +114,7 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
       </section>
 
       {/* 4. Try it */}
-      <section className="mx-auto w-full max-w-xl px-5 pb-14 text-center">
+      <section className="mx-auto w-full max-w-xl px-5 pb-14 text-center reveal">
         <StartLink type={v.setupType} className="btn-primary w-full h-14 text-base">
           {h.tryFree} <ArrowRight className="size-4" />
         </StartLink>

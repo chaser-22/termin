@@ -14,7 +14,7 @@ export function CancelButton({ token, label, confirmText }: { token: string; lab
         if (confirm(confirmText)) start(() => cancelBooking(token));
       }}
     >
-      {label}
+      {pending && <span className="spinner" aria-hidden />} {label}
     </button>
   );
 }

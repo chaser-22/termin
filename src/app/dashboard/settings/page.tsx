@@ -27,7 +27,8 @@ async function Settings() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_300px] items-start max-w-5xl stagger">
-      <div>
+      {/* min-w-0: lets long fields shrink on narrow phones instead of widening the page */}
+      <div className="min-w-0">
         <h1 className="display text-[40px] mb-5">{t.dash.settings}</h1>
         <SettingsForm
           host={origin.replace(/^https?:\/\//, "")}
@@ -48,7 +49,7 @@ async function Settings() {
           t={{ dash: t.dash, common: t.common, businessTypes: t.businessTypes }}
         />
       </div>
-      <aside className="card p-5 space-y-4 order-first lg:order-none lg:mt-[68px]">
+      <aside className="card p-5 space-y-4 order-first lg:order-none lg:mt-[68px] min-w-0">
         <p className="text-sm font-medium">{t.dash.bookingLink}</p>
         <CopyLink url={link} copyLabel={t.dash.copy} copiedLabel={t.dash.copied} />
         {/* eslint-disable-next-line @next/next/no-img-element */}

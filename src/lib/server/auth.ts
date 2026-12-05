@@ -9,7 +9,7 @@ import { db } from "./db";
 
 const SESSION_COOKIE = "session";
 const SESSION_DAYS = 60;
-const LOGIN_TOKEN_MINUTES = 20;
+export const LOGIN_TOKEN_MINUTES = 20;
 
 export type Activation = NonNullable<typeof loginTokens.$inferSelect.activation>;
 

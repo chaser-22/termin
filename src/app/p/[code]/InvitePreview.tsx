@@ -12,7 +12,7 @@ export function InvitePreview({ children, startHref, t }: { children: ReactNode;
     <PreviewContext.Provider value={() => setDone(true)}>
       {done ? (
         <section ref={(el) => el?.scrollIntoView({ behavior: "smooth", block: "center" })} className="mx-auto max-w-xl px-4 py-16 text-center animate-rise">
-          <p className="text-lg font-semibold">{t.previewDone}</p>
+          <p className="text-lg font-semibold animate-rise [animation-delay:80ms]">{t.previewDone}</p>
           <Link href={startHref} className="mt-6 btn-primary w-full h-14 text-base">
             {t.useThis} <ArrowRight className="size-4" />
           </Link>
@@ -20,12 +20,12 @@ export function InvitePreview({ children, startHref, t }: { children: ReactNode;
       ) : (
         <>
           <div className="mx-auto max-w-xl px-4">
-            <p className="flex items-center justify-center gap-2 rounded-full bg-accent-soft text-accent text-sm font-semibold py-2">
+            <p className="flex items-center justify-center gap-2 rounded-full bg-accent-soft text-accent text-sm font-semibold py-2 reveal">
               <Eye className="size-4" /> {t.previewNote}
             </p>
           </div>
           {children}
-          <div className="mx-auto max-w-xl px-4 -mt-24 pb-10">
+          <div className="mx-auto max-w-xl px-4 -mt-24 pb-10 reveal">
             <Link href={startHref} className="btn-secondary w-full h-13 text-base">
               {t.useThis} <ArrowRight className="size-4" />
             </Link>

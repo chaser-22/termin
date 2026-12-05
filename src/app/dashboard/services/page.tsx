@@ -8,6 +8,7 @@ import { db } from "@/lib/server/db";
 import { addClassTime, removeClassTime, saveService, setServiceStaff, toggleService } from "../actions";
 import { MarkServicesSeen } from "../WelcomeActions";
 import { formatMinutes } from "@/lib/time";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export default function ServicesPage() {
   return (
@@ -50,10 +51,10 @@ async function Services() {
           const linked = links.filter((l) => l.serviceId === s.id).map((l) => l.staffId);
           const everyone = linked.length === 0;
           return (
-          <div key={s.id}>
-          <form action={saveService} className={`grid grid-cols-2 ${cols} gap-3 px-4 py-3 items-center ${s.active ? "" : "opacity-55"}`}>
+          <div key={s.id} className="enter">
+          <form action={saveService} className={`grid grid-cols-2 ${cols} gap-3 px-4 py-3 items-center transition-opacity duration-300 ${s.active ? "" : "opacity-55"}`}>
             <input type="hidden" name="id" value={s.id} />
-            {!s.active && <span className={`col-span-2 ${showPlaces ? "sm:col-span-5" : "sm:col-span-4"} chip bg-surface-2 text-muted w-fit`}>{t.dash.hiddenHint}</span>}
+            {!s.active && <span className={`col-span-2 ${showPlaces ? "sm:col-span-5" : "sm:col-span-4"} chip bg-surface-2 text-muted w-fit animate-pop-in`}>{t.dash.hiddenHint}</span>}
             <input name="name" defaultValue={s.name} required className="input col-span-2 sm:col-span-1" aria-label={t.dash.name} />
             <input name="duration" type="number" min={5} max={600} step={5} defaultValue={s.durationMinutes} required className="input tabular-nums" aria-label={t.dash.duration} />
             <input name="price" inputMode="decimal" defaultValue={s.priceCents === null ? "" : String(s.priceCents / 100)} placeholder="—" className="input tabular-nums" aria-label={t.dash.price} />
@@ -63,10 +64,10 @@ async function Services() {
               <input type="hidden" name="capacity" value={s.capacity} />
             )}
             <div className="col-span-2 sm:col-span-1 flex gap-2 justify-end">
-              <button className="btn-secondary btn-sm">{t.common.save}</button>
-              <button formAction={toggleService.bind(null, s.id, !s.active)} formNoValidate className="btn-ghost btn-sm">
+              <SubmitButton className="btn-secondary btn-sm">{t.common.save}</SubmitButton>
+              <SubmitButton formAction={toggleService.bind(null, s.id, !s.active)} formNoValidate className="btn-ghost btn-sm">
                 {s.active ? t.dash.deactivate : t.dash.activate}
-              </button>
+              </SubmitButton>
             </div>
           </form>
           {s.capacity > 1 && (
@@ -77,14 +78,14 @@ async function Services() {
                 {schedule
                   .filter((c) => c.serviceId === s.id)
                   .map((c) => (
-                    <form key={c.id} action={removeClassTime.bind(null, c.id)}>
-                      <button className="chip h-7 px-3 border border-line bg-surface gap-1.5 cursor-pointer hover:border-danger hover:text-danger" title={t.common.delete}>
+                    <form key={c.id} action={removeClassTime.bind(null, c.id)} className="animate-pop-in">
+                      <SubmitButton className="chip h-7 px-3 border border-line bg-surface gap-1.5 cursor-pointer transition-colors hover:border-danger hover:text-danger active:scale-95" title={t.common.delete}>
                         <span className="tabular-nums">
                           {t.weekdaysShort[c.weekday - 1]} {formatMinutes(c.startMinute)}
                         </span>
                         {members.length > 1 && <span className="text-muted">· {staffName(c.staffId)}</span>}
                         <span aria-hidden>×</span>
-                      </button>
+                      </SubmitButton>
                     </form>
                   ))}
               </div>
@@ -100,7 +101,7 @@ async function Services() {
                     <option key={m.id} value={m.id}>{m.name}</option>
                   ))}
                 </select>
-                <button className="btn-secondary btn-sm">{t.dash.addClassTime}</button>
+                <SubmitButton className="btn-secondary btn-sm">{t.dash.addClassTime}</SubmitButton>
               </form>
             </div>
           )}
@@ -113,14 +114,14 @@ async function Services() {
               {members.map((m) => {
                 const on = everyone || linked.includes(m.id);
                 return (
-                  <button
+                  <SubmitButton
                     key={m.id}
                     formAction={setServiceStaff.bind(null, s.id, m.id, !on)}
                     aria-pressed={on}
-                    className={`chip h-7 px-3 border transition-colors cursor-pointer ${on ? "bg-accent text-accent-ink border-accent" : "border-line text-muted hover:text-ink"}`}
+                    className={`choice chip h-7 px-3 border transition-colors cursor-pointer active:scale-95 ${on ? "bg-accent text-accent-ink border-accent" : "border-line text-muted hover:text-ink"}`}
                   >
                     {m.name}
-                  </button>
+                  </SubmitButton>
                 );
               })}
             </form>
@@ -138,7 +139,7 @@ async function Services() {
             <input type="hidden" name="capacity" value={1} />
           )}
           <div className="col-span-2 sm:col-span-1 flex justify-end">
-            <button className="btn-primary btn-sm">{t.common.add}</button>
+            <SubmitButton className="btn-primary btn-sm">{t.common.add}</SubmitButton>
           </div>
         </form>
       </div>

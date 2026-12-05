@@ -27,7 +27,7 @@ export const HOME_MORE: Record<Locale, Copy> = {
       },
       {
         q: "Koliko košta?",
-        a: "Prva 3 dana su besplatna i ne treba vam kartica. Ne uzimamo proviziju od termina. Za cijenu nakon probnog perioda pišite nam na Instagramu ili WhatsAppu.",
+        a: "Prvih 14 dana je besplatno i ne treba vam kartica. Ne uzimamo proviziju od termina. Za cijenu nakon probnog perioda pišite nam na Instagramu ili WhatsAppu.",
       },
       {
         q: "Mogu li i dalje zakazivati telefonom?",
@@ -64,7 +64,7 @@ export const HOME_MORE: Record<Locale, Copy> = {
       },
       {
         q: "How much does it cost?",
-        a: "The first 3 days are free and you don't need a card. We take no commission on bookings. For the price after the trial, message us on Instagram or WhatsApp.",
+        a: "The first 14 days are free and you don't need a card. We take no commission on bookings. For the price after the trial, message us on Instagram or WhatsApp.",
       },
       {
         q: "Can I still take bookings by phone?",

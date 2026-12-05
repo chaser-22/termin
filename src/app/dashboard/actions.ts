@@ -3,18 +3,25 @@
 import { and, eq, gt, lt, ne } from "drizzle-orm";
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
-import { BOOKING_STATUSES, BUSINESS_TYPES, bookings, businesses, classTimes, serviceStaff, services, staff, workingHours } from "@/db/schema";
+import { BOOKING_STATUSES, BUSINESS_TYPES, bookings, businesses, classTimes, customers, serviceStaff, services, staff, timeOff, workingHours } from "@/db/schema";
 import { getLocale } from "@/i18n/server";
 import { requireBusiness, requireUser } from "@/lib/server/auth";
-import { createBooking } from "@/lib/server/booking";
+import { createBooking, moveBooking } from "@/lib/server/booking";
+import { notifyClientMoved } from "@/lib/server/notify";
+import { smsEnabled } from "@/lib/server/sms";
+import { emailEnabled } from "@/lib/server/email";
+import { appOrigin } from "@/lib/server/url";
 import { db } from "@/lib/server/db";
 import { createBusinessWithDefaults, isValidSlug, trialEnd, uniqueSlug } from "@/lib/server/setup";
 import { isBrandKey } from "@/lib/brand";
 import { normalizePhone } from "@/lib/phone";
-import { isDateKey, localToInstant, parseTime } from "@/lib/time";
+import { RESERVED_SLUGS } from "@/lib/slug";
+import { addDays, isDateKey, localToInstant, parseTime } from "@/lib/time";
 
-export type FormState = { ok?: boolean; error?: string } | null;
+/** `count`: bookings already in a new time off; `notified`: the client was told about a move */
+export type FormState = { ok?: boolean; error?: string; count?: number; notified?: boolean } | null;
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const optional = (v: string) => (v === "" ? null : v);
@@ -56,12 +63,14 @@ export async function createDashboardBooking(_prev: FormState, fd: FormData): Pr
   const { business } = await requireBusiness();
   const date = str(fd, "date");
   const minutes = parseTime(str(fd, "time"));
-  const phone = normalizePhone(str(fd, "phone"));
+  const rawPhone = str(fd, "phone");
+  const phone = rawPhone ? normalizePhone(rawPhone) : null;
   const name = str(fd, "name");
   const source = str(fd, "source") === "phone" ? "phone" : "walk_in";
   const ids = z.object({ serviceId: z.uuid(), staffId: z.uuid() }).safeParse({ serviceId: str(fd, "serviceId"), staffId: str(fd, "staffId") });
   if (!ids.success || !isDateKey(date) || minutes === null || name.length < 1) return { error: "invalid" };
-  if (!phone) return { error: "phone" };
+  // Someone who walks in may not give a number; a phone booking always has one
+  if (rawPhone ? !phone : source === "phone") return { error: "phone" };
 
   const result = await createBooking({
     business,
@@ -73,9 +82,85 @@ export async function createDashboardBooking(_prev: FormState, fd: FormData): Pr
     note: optional(str(fd, "note")),
     source,
   });
-  if (!result.ok) return { error: result.error === "slot_taken" ? "conflict" : "invalid" };
+  if (!result.ok) return { error: result.error === "slot_taken" ? "conflict" : result.error === "time_off" ? "timeOff" : "invalid" };
   refresh();
   return { ok: true };
+}
+
+/** Owner moves a booking to another time or person; the client hears about it. */
+export async function moveDashboardBooking(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { business } = await requireBusiness();
+  const date = str(fd, "date");
+  const minutes = parseTime(str(fd, "time"));
+  const ids = z.object({ bookingId: z.uuid(), staffId: z.uuid() }).safeParse({ bookingId: str(fd, "bookingId"), staffId: str(fd, "staffId") });
+  if (!ids.success || !isDateKey(date) || minutes === null) return { error: "invalid" };
+  const result = await moveBooking({
+    business,
+    bookingId: ids.data.bookingId,
+    startsAt: localToInstant(date, minutes, business.timezone),
+    staffId: ids.data.staffId,
+    by: "owner",
+  });
+  if (!result.ok) return { error: result.error === "slot_taken" ? "conflict" : result.error === "time_off" ? "timeOff" : "invalid" };
+  // Whether the client can be reached, so the owner knows to call them otherwise
+  const [who] = await (await db())
+    .select({ email: customers.email, phone: customers.phone })
+    .from(bookings)
+    .innerJoin(customers, eq(customers.id, bookings.customerId))
+    .where(eq(bookings.id, result.bookingId));
+  const notified = !!who && ((!!who.email && emailEnabled()) || (!who.email && !!who.phone && smsEnabled()));
+  const origin = await appOrigin();
+  after(() => notifyClientMoved(result.bookingId, origin));
+  refresh();
+  return { ok: true, notified };
+}
+
+// ---------------------------------------------------------------- time off
+
+/** Adds time off for one person/resource, or (staffId empty) the whole business. */
+export async function addTimeOff(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { business } = await requireBusiness();
+  const tz = business.timezone;
+  const from = str(fd, "from");
+  const to = str(fd, "to") || from;
+  const allDay = fd.get("allDay") === "on";
+  const staffId = str(fd, "staffId");
+  const note = optional(str(fd, "note").slice(0, 120));
+  if (!isDateKey(from) || !isDateKey(to)) return { error: "invalid" };
+  const fromMin = allDay ? 0 : parseTime(str(fd, "fromTime"));
+  const toMin = allDay ? 0 : parseTime(str(fd, "toTime"));
+  if (fromMin === null || toMin === null) return { error: "invalid" };
+  const startsAt = localToInstant(from, fromMin, tz);
+  // All day runs to the start of the day after the last one
+  const endsAt = allDay ? localToInstant(addDays(to, 1), 0, tz) : localToInstant(to, toMin, tz);
+  if (endsAt <= startsAt || endsAt.getTime() - startsAt.getTime() > 366 * 86_400_000) return { error: "invalid" };
+
+  const d = await db();
+  if (staffId) {
+    const member = await d.query.staff.findFirst({ where: and(eq(staff.id, staffId), eq(staff.businessId, business.id)) });
+    if (!member) return { error: "invalid" };
+  }
+  await d.insert(timeOff).values({ businessId: business.id, staffId: staffId || null, startsAt, endsAt, note });
+  // Bookings already in the period aren't touched; the owner is told how many there are
+  const count = await d.$count(
+    bookings,
+    and(
+      eq(bookings.businessId, business.id),
+      eq(bookings.status, "confirmed"),
+      staffId ? eq(bookings.staffId, staffId) : undefined,
+      lt(bookings.startsAt, endsAt),
+      gt(bookings.endsAt, startsAt),
+    ),
+  );
+  refresh();
+  return { ok: true, count };
+}
+
+export async function deleteTimeOff(id: string) {
+  const { business } = await requireBusiness();
+  if (!z.uuid().safeParse(id).success) return;
+  await (await db()).delete(timeOff).where(and(eq(timeOff.id, id), eq(timeOff.businessId, business.id)));
+  refresh();
 }
 
 export async function setBookingStatus(bookingId: string, status: string): Promise<FormState> {
@@ -266,6 +351,8 @@ export async function saveHours(_prev: FormState, fd: FormData): Promise<FormSta
 export async function saveSettings(_prev: FormState, fd: FormData): Promise<FormState> {
   const { business } = await requireBusiness();
   const slug = str(fd, "slug").toLowerCase();
+  // Reserved words (login, dashboard…) are well-formed, so say "taken", not "bad characters"
+  if (RESERVED_SLUGS.has(slug)) return { error: "slugTaken" };
   if (!isValidSlug(slug)) return { error: "slug" };
   const d = await db();
   if (slug !== business.slug) {

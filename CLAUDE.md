@@ -90,15 +90,17 @@ There is no `.env` file locally and none is needed. See `.env.example`.
 | `/p/[code]` | Personal invitation you send to a business |
 | `/login`, `/auth/verify` | Email-link sign-in |
 | `/dashboard` + `/services`, `/staff`, `/settings`, `/setup` | Owner area |
-| `/[slug]` | A business's public booking page; `?preview=1` saves nothing |
+| `/[slug]` | A business's public booking page; `?preview=1` saves nothing; `?reschedule=<token>` lets a client move their booking |
 | `/booking/[token]` | Client's confirmation page: view, cancel, add to calendar |
 | `/booking/[token]/calendar.ics` | Calendar file |
 | `/api/slots` | Available times |
 | `/api/cron/reminders` | Daily reminders (Vercel Cron, `0 16 * * *`, see `vercel.json`) |
 | `/privacy` | Bilingual privacy page |
+| `/robots.txt`, `/sitemap.xml` | Private areas hidden from search; sitemap lists every business page |
 
-Slugs in `RESERVED_SLUGS` (`src/lib/slug.ts`) can't be used by businesses. Any unknown top-level path
-reaches `/[slug]` and shows its own "doesn't exist" message; `src/app/not-found.tsx` handles the rest.
+Slugs in `RESERVED_SLUGS` (`src/lib/slug.ts`) can't be used by businesses. Unknown businesses, booking links
+and invite codes call `notFound()`: their own not-found pages, marked noindex. The status stays 200, because
+the response has started streaming (see `node_modules/next/dist/docs/01-app/02-guides/streaming.md`).
 
 ## Code map
 
@@ -137,13 +139,19 @@ src/app/privacy/content.ts    Privacy text and OPERATOR details
 direktno" list → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" → final sign-up block → footer.
 
 **Data model:** `users`, `login_tokens`, `sessions`, `businesses`, `invites`, `staff`, `services`,
-`service_staff`, `working_hours`, `class_times`, `customers`, `bookings`. One owner has one business.
+`service_staff`, `working_hours`, `class_times`, `time_off`, `customers`, `bookings`. One owner has one business.
+`time_off` with no `staff_id` closes the whole business. A customer's phone is optional only for walk-ins.
 Business defaults are `Europe/Podgorica` and `EUR`.
 
 **Business types:** `barber, salon, nails, beauty, massage, dentist, clinic, fitness, court, rental, other`.
 
 **Double-booking protection:** `createBooking` locks the staff row inside a transaction, then re-checks
-availability. Bookings added from the dashboard go through the same clash check.
+availability. Bookings added from the dashboard go through the same clash check. Time off counts as busy
+time (`busyFor` in `src/lib/server/booking.ts`); `moveBooking` re-checks the same way, ignoring the booking's
+own old time.
+
+**Notifications:** the owner gets an email for a new online booking, and when a client cancels or moves one.
+The client gets an email (or SMS) when the owner moves their booking, plus the day-before reminder.
 
 **Local demo data:** `/marko`, `/demo-nokti`, `/demo-stomatolog`, `/demo-masaza`, `/demo-joga`,
 `/demo-padel`, `/demo-rent`. To enter a demo dashboard, sign in at `/login` with `demo@example.com`;
@@ -205,12 +213,12 @@ corrupting it. That's why the production server hasn't been tested locally.
 ## Before going live
 
 - [ ] Replace placeholders in `src/lib/contact.ts` (Instagram, phone, email). The FAQ's price answer sends people there.
-- [ ] Set `PRICE_PER_MONTH` in `src/lib/contact.ts`. Reconsider `TRIAL_DAYS` in `src/lib/server/setup.ts`, currently 3.
+- [ ] Set `PRICE_PER_MONTH` in `src/lib/contact.ts`. The trial (`TRIAL_DAYS` in `src/lib/server/setup.ts`) is 14 days;
+  the number is also written in the copy (see the comment there).
 - [ ] Fill in `OPERATOR` in `src/app/privacy/content.ts`, and have the text checked against Montenegrin data protection law.
 - [ ] Decide on the final name and domain.
 - [ ] Deploy: Vercel + Neon. Set `DATABASE_URL`, `APP_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`, `INFOBIP_*`.
 - [ ] Note: Vercel's free Hobby plan is non-commercial; paying customers need a paid plan.
-- [ ] Add `robots.txt` and a sitemap. `/robots.txt` currently reaches the business-page route.
 
 ## Current state
 
@@ -223,7 +231,10 @@ whether bad URLs return a real 404 status in production, and how animations feel
 **Local test data:** `qa-owner@example.test` with the business "Test Studio QA" (`/test-studio-qa`) and one
 cancelled booking at Nail Studio Lena. Harmless; `npm run db:reset` removes them. Production starts empty.
 
-**Ideas not started:** web push notifications, waitlist, client accounts across businesses, staff time off,
-drag-and-drop calendar.
+**Ideas not started:** web push notifications, waitlist, client accounts across businesses, drag-and-drop calendar.
+
+**Roadmap agreed with the owner:** Phase 1 (time off, rescheduling, cancel alerts, longer trial, fixes) is done.
+Phase 2: AI setup from a price list or Instagram, richer invite links, "Powered by Termin" on booking pages.
+Phase 3: richer booking page and own domain, then an AI website builder (structured sections, not free code).
 
 `README.md` is older than this file and partly out of date; trust this file and the code.

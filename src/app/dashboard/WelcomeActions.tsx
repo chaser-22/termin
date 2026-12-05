@@ -22,7 +22,8 @@ export function ShareLink({ url, t, compact }: { url: string; t: { copyLink: str
           } catch {}
         }}
       >
-        {copied ? <Check className="size-5 animate-pop-in" /> : <Copy className="size-5" />} {copied ? t.copied : t.copyLink}
+        {copied ? <Check key="done" className="size-5 animate-pop" /> : <Copy key="copy" className="size-5 animate-pop-in" />}{" "}
+        <span key={String(copied)} className="animate-pop-in">{copied ? t.copied : t.copyLink}</span>
       </button>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(`${t.whatsappText} ${url}`)}`}
@@ -53,23 +54,35 @@ export function ChecklistHide({ label, children }: { label: string; children: Re
     () => null,
   );
   const [hidden, setHidden] = useState(false);
+  // Folding shut first, then gone (removed once the fold has finished)
+  const [folding, setFolding] = useState(false);
+  // Remembered only once it's gone: the stored value hides it on the very next render
+  const hide = () => {
+    setHidden(true);
+    try {
+      localStorage.setItem(HIDE_KEY, "1");
+    } catch {}
+  };
   if (hidden || stored) return null;
   return (
-    <div className="relative">
-      <button
-        type="button"
-        aria-label={label}
-        className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted hover:text-ink hover:bg-surface-2"
-        onClick={() => {
-          setHidden(true);
-          try {
-            localStorage.setItem(HIDE_KEY, "1");
-          } catch {}
-        }}
-      >
-        <X className="size-4" />
-      </button>
-      {children}
+    <div className="fold" data-open={folding ? undefined : ""} onTransitionEnd={(e) => folding && e.target === e.currentTarget && e.propertyName === "grid-template-rows" && hide()}>
+      {/* Room below and above for the card's shadow, which the fold would otherwise clip
+          (not at the sides: that would push past the page edge on small phones) */}
+      <div className="relative -my-6 py-6">
+        <button
+          type="button"
+          aria-label={label}
+          className="close-x absolute right-2 top-8 grid size-8 place-items-center rounded-full text-muted hover:text-ink hover:bg-surface-2"
+          onClick={() => {
+            setFolding(true);
+            // Less motion: no transition runs, so don't wait for one
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) hide();
+          }}
+        >
+          <X className="size-4" />
+        </button>
+        {children}
+      </div>
     </div>
   );
 }

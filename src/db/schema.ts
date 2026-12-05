@@ -171,6 +171,25 @@ export const classTimes = pgTable(
   (t) => [index("class_times_service_idx").on(t.serviceId)],
 );
 
+// Time when someone can't be booked: a holiday, a doctor's visit, a closed day.
+// With no staffId it covers the whole business. Existing bookings in the period
+// are left alone (the owner moves or cancels them); only new bookings are refused.
+export const timeOff = pgTable(
+  "time_off",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    staffId: uuid("staff_id").references(() => staff.id, { onDelete: "cascade" }),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("time_off_business_time_idx").on(t.businessId, t.startsAt)],
+);
+
 export const customers = pgTable(
   "customers",
   {
@@ -179,7 +198,9 @@ export const customers = pgTable(
       .notNull()
       .references(() => businesses.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    phone: text("phone").notNull(),
+    // Optional only for walk-ins added from the dashboard; online clients always give one.
+    // Several walk-ins without a phone don't clash: the unique index ignores NULLs.
+    phone: text("phone"),
     email: text("email"),
     notes: text("notes"),
     createdAt: createdAt(),
@@ -235,3 +256,4 @@ export type WorkingHours = typeof workingHours.$inferSelect;
 export type Customer = typeof customers.$inferSelect;
 export type ClassTimeRow = typeof classTimes.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
+export type TimeOff = typeof timeOff.$inferSelect;

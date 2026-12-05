@@ -12,7 +12,7 @@ vi.mock("server-only", () => ({}));
 const state = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("@/lib/server/db", () => ({ db: async () => state.db }));
 
-const { createBooking, getSlots, getSlotsRange, firstFreeSlot, cancelByToken } = await import("./booking");
+const { createBooking, getSlots, getSlotsRange, firstFreeSlot, cancelByToken, moveBooking } = await import("./booking");
 
 const TZ = "Europe/Podgorica";
 let client: PGlite;
@@ -36,6 +36,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  await db.delete(schema.timeOff);
   await db.delete(schema.classTimes);
   await db.delete(schema.serviceStaff);
   await db.delete(schema.bookings);
@@ -225,12 +226,113 @@ describe("cancelByToken", () => {
   it("cancels once and frees the time", async () => {
     const res = await book();
     if (!res.ok) throw new Error("booking failed");
-    expect(await cancelByToken(res.publicToken)).toBe(true);
-    expect(await cancelByToken(res.publicToken)).toBe(false);
+    expect(await cancelByToken(res.publicToken)).toBe(res.bookingId);
+    expect(await cancelByToken(res.publicToken)).toBeNull();
     expect(await getSlots(business, haircut.id, ana.id, monday)).toContain(at(540).toISOString());
   });
 
   it("ignores unknown tokens", async () => {
-    expect(await cancelByToken("nope")).toBe(false);
+    expect(await cancelByToken("nope")).toBeNull();
+  });
+});
+
+describe("time off", () => {
+  const off = (from: number, to: number, staffId: string | null) =>
+    db.insert(schema.timeOff).values({ businessId: business.id, staffId, startsAt: at(from), endsAt: at(to) });
+
+  it("hides one person's free times and leaves the others", async () => {
+    await off(540, 600, ana.id);
+    const anaFree = await getSlots(business, haircut.id, ana.id, monday);
+    expect(anaFree).not.toContain(at(540).toISOString());
+    expect(anaFree).not.toContain(at(570).toISOString());
+    expect(anaFree).toContain(at(600).toISOString());
+    expect(await getSlots(business, haircut.id, ivo.id, monday)).toContain(at(540).toISOString());
+  });
+
+  it("closes the whole business when no one is named", async () => {
+    await off(0, 1440, null);
+    expect(await getSlots(business, haircut.id, null, monday)).toEqual([]);
+  });
+
+  it("refuses online bookings in it as taken, and dashboard ones as time off", async () => {
+    await off(540, 600, ana.id);
+    expect(await book()).toEqual({ ok: false, error: "slot_taken" });
+    expect(await book({ source: "walk_in" })).toEqual({ ok: false, error: "time_off" });
+  });
+
+  it("doesn't count as a class place", async () => {
+    const [yoga] = await db.insert(schema.services).values({ businessId: business.id, name: "Yoga", durationMinutes: 60, capacity: 5 }).returning();
+    await db.insert(schema.classTimes).values({ serviceId: yoga.id, staffId: ana.id, weekday: 1, startMinute: 18 * 60 });
+    await off(18 * 60, 19 * 60, ana.id);
+    expect((await getSlotsRange(business, yoga.id, null, monday, 1)).days[monday]).toEqual([]);
+  });
+
+  it("belongs to its own business only", async () => {
+    const [other] = await db.insert(schema.businesses).values({ ownerId: business.ownerId, name: "Other", slug: "other2", type: "salon" }).returning();
+    await db.insert(schema.timeOff).values({ businessId: other.id, staffId: null, startsAt: at(0), endsAt: at(1440) });
+    expect(await getSlots(business, haircut.id, ana.id, monday)).toContain(at(540).toISOString());
+  });
+});
+
+describe("moveBooking", () => {
+  async function booked(over: Partial<Parameters<typeof createBooking>[0]> = {}) {
+    const res = await book(over);
+    if (!res.ok) throw new Error("booking failed");
+    return res.bookingId;
+  }
+
+  it("moves a client's booking to a free time and frees the old one", async () => {
+    const id = await booked();
+    expect(await moveBooking({ business, bookingId: id, startsAt: at(600), staffId: ana.id, by: "client" })).toEqual({ ok: true, bookingId: id });
+    const free = await getSlots(business, haircut.id, ana.id, monday);
+    expect(free).toContain(at(540).toISOString());
+    expect(free).not.toContain(at(600).toISOString());
+  });
+
+  it("lets a booking move onto time it overlaps itself", async () => {
+    const id = await booked();
+    expect((await moveBooking({ business, bookingId: id, startsAt: at(555), staffId: ana.id, by: "owner" })).ok).toBe(true);
+    // and the client may pick 09:30, which overlaps nothing but its own old time
+    const id2 = await booked({ startsAt: at(600), phone: "+38267111111" });
+    expect((await moveBooking({ business, bookingId: id2, startsAt: at(630), staffId: ana.id, by: "client" })).ok).toBe(true);
+  });
+
+  it("refuses a time someone else has", async () => {
+    await booked();
+    const id = await booked({ startsAt: at(600), phone: "+38267111111" });
+    expect(await moveBooking({ business, bookingId: id, startsAt: at(540), staffId: ana.id, by: "owner" })).toEqual({ ok: false, error: "slot_taken" });
+    expect(await moveBooking({ business, bookingId: id, startsAt: at(540), staffId: ana.id, by: "client" })).toEqual({ ok: false, error: "slot_taken" });
+  });
+
+  it("refuses the owner's move into time off, saying so", async () => {
+    const id = await booked();
+    await db.insert(schema.timeOff).values({ businessId: business.id, staffId: ana.id, startsAt: at(600), endsAt: at(660) });
+    expect(await moveBooking({ business, bookingId: id, startsAt: at(600), staffId: ana.id, by: "owner" })).toEqual({ ok: false, error: "time_off" });
+  });
+
+  it("can hand the booking to someone else and sends its reminder again", async () => {
+    const id = await booked();
+    await db.update(schema.bookings).set({ reminderSentAt: new Date() }).where(eq(schema.bookings.id, id));
+    expect((await moveBooking({ business, bookingId: id, startsAt: at(540), staffId: ivo.id, by: "owner" })).ok).toBe(true);
+    const row = await db.query.bookings.findFirst({ where: eq(schema.bookings.id, id) });
+    expect(row?.staffId).toBe(ivo.id);
+    expect(row?.reminderSentAt).toBeNull();
+  });
+
+  it("won't move cancelled bookings or another business's", async () => {
+    const id = await booked();
+    const [other] = await db.insert(schema.businesses).values({ ownerId: business.ownerId, name: "Other", slug: "other3", type: "salon" }).returning();
+    expect((await moveBooking({ business: other, bookingId: id, startsAt: at(600), staffId: null, by: "owner" })).ok).toBe(false);
+    await db.update(schema.bookings).set({ status: "cancelled" }).where(eq(schema.bookings.id, id));
+    expect(await moveBooking({ business, bookingId: id, startsAt: at(600), staffId: ana.id, by: "owner" })).toEqual({ ok: false, error: "invalid" });
+  });
+});
+
+describe("walk-ins without a phone", () => {
+  it("keeps each one as their own client", async () => {
+    expect((await book({ source: "walk_in", phone: null, name: "Prvi" })).ok).toBe(true);
+    expect((await book({ source: "walk_in", phone: null, name: "Drugi", startsAt: at(600) })).ok).toBe(true);
+    const rows = await db.select().from(schema.customers);
+    expect(rows.map((r) => r.name).sort()).toEqual(["Drugi", "Prvi"]);
   });
 });

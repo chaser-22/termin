@@ -41,12 +41,12 @@ export function FeatureTiles({
 
   return (
     <section ref={ref} id="features" aria-labelledby="features-title" className="mx-auto mt-10 w-full max-w-5xl scroll-mt-24">
-      <h2 id="features-title" className="display text-center text-[24px] sm:text-[30px] font-semibold tracking-[-0.02em]">
+      <h2 id="features-title" className="display text-center text-[24px] sm:text-[30px] font-semibold tracking-[-0.02em] reveal">
         {title}
       </h2>
       <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
-        {items.map((f) => (
-          <li key={f.kind} className="feat card overflow-hidden p-3 sm:p-4">
+        {items.map((f, i) => (
+          <li key={f.kind} className="feat card overflow-hidden p-3 sm:p-4 reveal hover:-translate-y-0.5 hover:shadow-lift" style={{ animationRangeStart: `entry ${(i % 3) * 10}%` }}>
             <div aria-hidden className="relative grid h-[104px] grid-cols-1 place-items-center overflow-hidden rounded-2xl border border-line/50 bg-bg/70">
               <Scene kind={f.kind} mini={mini} bookBoth={bookBoth} />
             </div>

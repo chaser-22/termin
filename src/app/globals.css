@@ -209,7 +209,7 @@ body::after {
 /* ------------------------------------------------------------ components */
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 h-11 text-[15px] font-semibold tracking-[-0.01em] transition-[background-color,transform,box-shadow,color,opacity,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px active:translate-y-0 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 h-11 text-[15px] font-semibold tracking-[-0.01em] transition-[background-color,transform,translate,scale,box-shadow,color,opacity,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px active:translate-y-0 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none;
 }
 @utility btn-primary {
   @apply btn bg-accent text-accent-ink hover:bg-accent-hover shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_10px_24px_-10px_var(--accent)];
@@ -234,7 +234,7 @@ body::after {
 }
 /* Frosted glass panel: the main surface of Magla */
 @utility card {
-  @apply rounded-[26px] border border-[var(--glass-border)] bg-glass backdrop-blur-2xl backdrop-saturate-150 shadow-soft transition-[box-shadow,transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)];
+  @apply rounded-[26px] border border-[var(--glass-border)] bg-glass backdrop-blur-2xl backdrop-saturate-150 shadow-soft transition-[box-shadow,transform,translate,scale,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)];
 }
 /* A translucent bar pinned to the top or bottom of the screen */
 @utility glass-bar {
@@ -897,6 +897,246 @@ input[type="radio"] {
 .enter {
   animation: enter 420ms var(--ease-out-soft) backwards;
   animation-delay: var(--d, 0ms);
+}
+
+/* ------------------------------------------------------------ small details */
+
+/* Sections further down rise into view as you scroll to them, driven by the
+   scroll position itself (no script). Uses `transform`, which no utility here
+   sets, so hover lifts (`translate`, `scale`) keep working. Browsers without
+   scroll timelines, and anyone who asked for less motion, see it in place. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+/* Something becoming the chosen one (a time, a day, a colour, a type) gives a
+   small bounce. Starts whenever the selector starts matching. */
+@keyframes select-pop {
+  0% {
+    scale: 0.92;
+  }
+  55% {
+    scale: 1.045;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@utility animate-select-pop {
+  animation: select-pop 340ms var(--ease-out-soft);
+}
+.choice[aria-pressed="true"] {
+  animation: select-pop 340ms var(--ease-out-soft);
+}
+
+/* Waiting on the server: a small ring in the button's own colour */
+@utility spinner {
+  @apply inline-block size-4 shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin;
+}
+
+/* A sun or moon turning into place */
+@keyframes spin-in {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.5;
+  }
+}
+@utility animate-spin-in {
+  animation: spin-in 420ms var(--ease-out-soft) both;
+}
+
+/* Arrows lean the way they point when their button or link is hovered */
+svg.lucide-arrow-right,
+svg.lucide-arrow-left,
+svg.lucide-arrow-down,
+svg.lucide-chevron-right {
+  transition: translate 250ms var(--ease-out-soft);
+}
+:is(a, button):hover > svg.lucide-arrow-right,
+:is(a, button):hover > svg.lucide-chevron-right {
+  translate: 3px 0;
+}
+:is(a, button):hover > svg.lucide-arrow-left {
+  translate: -3px 0;
+}
+:is(a, button):hover > svg.lucide-arrow-down {
+  translate: 0 3px;
+}
+
+/* Close buttons (×) turn a quarter on hover */
+.close-x {
+  transition:
+    rotate 250ms var(--ease-out-soft),
+    color 150ms,
+    background-color 150ms;
+}
+.close-x:hover {
+  rotate: 90deg;
+}
+
+/* Text links: an underline that draws in from the left */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition:
+    background-size 300ms var(--ease-out-soft),
+    color 150ms;
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* <details> panels slide open and shut instead of jumping (where supported) */
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    height 380ms var(--ease-out-soft),
+    opacity 300ms var(--ease-out-soft),
+    content-visibility 380ms allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+/* The little arrow next to a <summary> */
+.summary-chevron {
+  transition: rotate 300ms var(--ease-out-soft);
+}
+details[open] > summary .summary-chevron {
+  rotate: 180deg;
+}
+
+/* A panel that folds open and shut (phones' "New booking", the checklist):
+   put data-open on it when open. Hidden contents can't be tabbed into. */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 420ms var(--ease-out-soft),
+    opacity 320ms var(--ease-out-soft),
+    visibility 0s 420ms;
+}
+.fold[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 420ms var(--ease-out-soft),
+    opacity 320ms var(--ease-out-soft) 60ms,
+    visibility 0s;
+}
+.fold > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The red "now" line's dot breathes */
+@keyframes pulse-now {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 50%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+@utility animate-pulse-now {
+  animation: pulse-now 2.4s ease-out infinite;
+}
+
+/* Calendar days slide the way you move: Next from the right, Previous from the left */
+::view-transition-old(.day-next) {
+  animation:
+    140ms ease-in both vt-fade-out,
+    320ms var(--ease-out-soft) both day-out-left;
+}
+::view-transition-new(.day-next) {
+  animation:
+    220ms var(--ease-out-soft) 80ms both vt-fade-in,
+    380ms var(--ease-out-soft) both day-in-right;
+}
+::view-transition-old(.day-prev) {
+  animation:
+    140ms ease-in both vt-fade-out,
+    320ms var(--ease-out-soft) both day-out-right;
+}
+::view-transition-new(.day-prev) {
+  animation:
+    220ms var(--ease-out-soft) 80ms both vt-fade-in,
+    380ms var(--ease-out-soft) both day-in-left;
+}
+@keyframes day-out-left {
+  to {
+    translate: -36px 0;
+  }
+}
+@keyframes day-out-right {
+  to {
+    translate: 36px 0;
+  }
+}
+@keyframes day-in-right {
+  from {
+    translate: 36px 0;
+  }
+}
+@keyframes day-in-left {
+  from {
+    translate: -36px 0;
+  }
+}
+
+/* The booking panel slides away when closed */
+::view-transition-old(.panel-out) {
+  animation: 200ms ease-in both panel-out;
+}
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    translate: 0 16px;
+    filter: blur(2px);
+  }
+}
+
+/* Switching light and dark: the new look spreads in a circle from the button
+   (ThemeSwitch sets data-vt and the circle's centre). Everything is captured as
+   one picture so the header and the sliding pills change with the page. */
+html[data-vt="theme"] * {
+  view-transition-name: none !important;
+}
+html[data-vt="theme"]::view-transition-old(root) {
+  animation: none;
+}
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: theme-reveal 560ms var(--ease-out-soft) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0));
+  }
 }
 
 /* Phones: keep the background still to save battery */

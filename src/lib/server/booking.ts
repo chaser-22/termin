@@ -1,6 +1,6 @@
 import "server-only";
-import { and, asc, eq, gt, inArray, lt, ne } from "drizzle-orm";
-import { bookings, businesses, classTimes, customers, services, serviceStaff, staff, workingHours, type Business, type BookingSource, type Service } from "@/db/schema";
+import { and, asc, eq, gt, inArray, isNull, lt, ne, or } from "drizzle-orm";
+import { bookings, businesses, classTimes, customers, services, serviceStaff, staff, timeOff, workingHours, type Business, type BookingSource, type Service } from "@/db/schema";
 import type { Locale } from "@/i18n/dict";
 import { availableStarts, fits, mergeStaffSlots, placesTaken } from "@/lib/slots";
 import { addDays, dateKeyOf, localToInstant, todayKey, type DateKey } from "@/lib/time";
@@ -19,19 +19,45 @@ function dayBounds(date: DateKey, timeZone: string) {
   return { start: localToInstant(date, 0, timeZone), end: localToInstant(addDays(date, 1), 0, timeZone) };
 }
 
-async function busyFor(conn: Conn, staffIds: string[], from: Date, to: Date) {
+type Busy = { staffId: string; serviceId?: string; startsAt: Date; endsAt: Date; off?: true };
+
+/**
+ * Time that's taken for each person/resource between from and to: their
+ * bookings, plus time off (their own and the whole business's). Time off has
+ * no service, so it never counts as a shared class place. `exclude` leaves one
+ * booking out, so a booking being moved doesn't block its own new time.
+ */
+async function busyFor(conn: Conn, businessId: string, staffIds: string[], from: Date, to: Date, exclude?: string): Promise<Busy[]> {
   if (staffIds.length === 0) return [];
-  return conn
-    .select({ staffId: bookings.staffId, serviceId: bookings.serviceId, startsAt: bookings.startsAt, endsAt: bookings.endsAt })
-    .from(bookings)
-    .where(
-      and(
-        inArray(bookings.staffId, staffIds),
-        ne(bookings.status, "cancelled"),
-        lt(bookings.startsAt, to),
-        gt(bookings.endsAt, from),
+  const [booked, off] = await Promise.all([
+    conn
+      .select({ staffId: bookings.staffId, serviceId: bookings.serviceId, startsAt: bookings.startsAt, endsAt: bookings.endsAt })
+      .from(bookings)
+      .where(
+        and(
+          inArray(bookings.staffId, staffIds),
+          ne(bookings.status, "cancelled"),
+          lt(bookings.startsAt, to),
+          gt(bookings.endsAt, from),
+          exclude ? ne(bookings.id, exclude) : undefined,
+        ),
       ),
-    );
+    conn
+      .select({ staffId: timeOff.staffId, startsAt: timeOff.startsAt, endsAt: timeOff.endsAt })
+      .from(timeOff)
+      .where(
+        and(
+          eq(timeOff.businessId, businessId),
+          or(isNull(timeOff.staffId), inArray(timeOff.staffId, staffIds)),
+          lt(timeOff.startsAt, to),
+          gt(timeOff.endsAt, from),
+        ),
+      ),
+  ]);
+  const offPerStaff = off.flatMap((o) =>
+    (o.staffId ? [o.staffId] : staffIds).map((staffId) => ({ staffId, startsAt: o.startsAt, endsAt: o.endsAt, off: true as const })),
+  );
+  return [...booked, ...offPerStaff];
 }
 
 /**
@@ -60,13 +86,13 @@ type DaySlots = { starts: string[]; left: Record<string, number> };
  * Free starts for `service` from `first` to `last` (inclusive), per day, in
  * three queries. For a class, the people are those on its schedule.
  */
-async function computeSlots(conn: Conn, business: Business, service: Service, staffIds: string[], first: DateKey, last: DateKey, now: Date) {
+async function computeSlots(conn: Conn, business: Business, service: Service, staffIds: string[], first: DateKey, last: DateKey, now: Date, exclude?: string) {
   const schedule = await conn.select().from(classTimes).where(eq(classTimes.serviceId, service.id));
   const isScheduled = schedule.length > 0;
   const ids = isScheduled ? staffIds.filter((id) => schedule.some((c) => c.staffId === id)) : staffIds;
   const [hours, busy] = await Promise.all([
     ids.length ? conn.select().from(workingHours).where(inArray(workingHours.staffId, ids)) : [],
-    busyFor(conn, ids, dayBounds(first, business.timezone).start, dayBounds(last, business.timezone).end),
+    busyFor(conn, business.id, ids, dayBounds(first, business.timezone).start, dayBounds(last, business.timezone).end, exclude),
   ]);
   const result: Record<DateKey, DaySlots> = {};
   for (let date = first; date <= last; date = addDays(date, 1)) {
@@ -122,7 +148,7 @@ export async function getSlots(business: Business, serviceId: string, staffId: s
  * booking window). Days with no times are included as []. `left` has places
  * left per start, for classes only.
  */
-export async function getSlotsRange(business: Business, serviceId: string, staffId: string | null, from: DateKey, days: number) {
+export async function getSlotsRange(business: Business, serviceId: string, staffId: string | null, from: DateKey, days: number, exclude?: string) {
   const now = new Date();
   const range = bookableRange(business, now);
   const first = from < range.first ? range.first : from;
@@ -136,7 +162,7 @@ export async function getSlotsRange(business: Business, serviceId: string, staff
   const service = await activeService(d, business, serviceId);
   if (!service) return { days: result, left };
   const staffIds = await activeStaffIds(d, business.id, staffId, service.id);
-  const computed = await computeSlots(d, business, service, staffIds, first, last, now);
+  const computed = await computeSlots(d, business, service, staffIds, first, last, now, exclude);
   for (const [date, day] of Object.entries(computed)) {
     result[date] = day.starts;
     Object.assign(left, day.left);
@@ -165,7 +191,8 @@ export type CreateBookingInput = {
   staffId: string | null;
   startsAt: Date;
   name: string;
-  phone: string;
+  /** Required online; walk-ins from the dashboard may leave it out */
+  phone: string | null;
   email?: string | null;
   note?: string | null;
   source: BookingSource;
@@ -175,7 +202,7 @@ export type CreateBookingInput = {
 
 export type CreateBookingResult =
   | { ok: true; publicToken: string; bookingId: string }
-  | { ok: false; error: "slot_taken" | "invalid" };
+  | { ok: false; error: "slot_taken" | "time_off" | "invalid" };
 
 /**
  * Creates a booking if the time is still free. Online bookings must match an
@@ -203,6 +230,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
     // business itself may book anyone from the dashboard.
     const candidates = await activeStaffIds(tx, input.business.id, input.staffId, input.source === "online" ? service.id : undefined);
     let chosen: string | null = null;
+    let blockedByTimeOff = false;
     for (const staffId of candidates) {
       await tx.select({ id: staff.id }).from(staff).where(eq(staff.id, staffId)).for("update");
       if (input.source === "online") {
@@ -212,23 +240,29 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
           break;
         }
       } else {
-        const busy = await busyFor(tx, [staffId], startsAt, endsAt);
+        const busy = await busyFor(tx, input.business.id, [staffId], startsAt, endsAt);
         if (fits(startsAt, endsAt, busy, service.capacity, service.id)) {
           chosen = staffId;
           break;
         }
+        // Free of bookings but inside time off: say so, rather than "already booked"
+        if (fits(startsAt, endsAt, busy.filter((b) => !b.off), service.capacity, service.id)) blockedByTimeOff = true;
       }
     }
-    if (!chosen) return { ok: false as const, error: "slot_taken" as const };
+    if (!chosen) return { ok: false as const, error: blockedByTimeOff ? ("time_off" as const) : ("slot_taken" as const) };
 
-    const [customer] = await tx
-      .insert(customers)
-      .values({ businessId: input.business.id, name: input.name, phone: input.phone, email: input.email || null })
-      .onConflictDoUpdate({
-        target: [customers.businessId, customers.phone],
-        set: input.email ? { name: input.name, email: input.email } : { name: input.name },
-      })
-      .returning();
+    // A known phone means a returning client: update their details instead of duplicating them
+    const values = { businessId: input.business.id, name: input.name, phone: input.phone, email: input.email || null };
+    const [customer] = input.phone
+      ? await tx
+          .insert(customers)
+          .values(values)
+          .onConflictDoUpdate({
+            target: [customers.businessId, customers.phone],
+            set: input.email ? { name: input.name, email: input.email } : { name: input.name },
+          })
+          .returning()
+      : await tx.insert(customers).values(values).returning();
 
     const publicToken = randomToken(18);
     const [booking] = await tx
@@ -262,8 +296,8 @@ export async function getBookingByToken(token: string) {
   return row ?? null;
 }
 
-/** Customer-side cancel from their private link. Only future bookings. */
-export async function cancelByToken(token: string): Promise<boolean> {
+/** Customer-side cancel from their private link. Only future bookings. Returns the booking's id, or null. */
+export async function cancelByToken(token: string): Promise<string | null> {
   const d = await db();
   const now = new Date();
   const rows = await d
@@ -271,5 +305,66 @@ export async function cancelByToken(token: string): Promise<boolean> {
     .set({ status: "cancelled", cancelledAt: now })
     .where(and(eq(bookings.publicToken, token), eq(bookings.status, "confirmed"), gt(bookings.startsAt, now)))
     .returning({ id: bookings.id });
-  return rows.length > 0;
+  return rows[0]?.id ?? null;
+}
+
+export type MoveResult = { ok: true; bookingId: string } | { ok: false; error: "slot_taken" | "time_off" | "invalid" };
+
+/**
+ * Moves a confirmed, future booking to a new start (and optionally another
+ * person/resource). The client (`by: "client"`) can only pick a time the
+ * booking page would offer; the owner only needs the person to be free. The
+ * booking's own old time never blocks the move. Its reminder is sent again.
+ */
+export async function moveBooking(input: {
+  business: Business;
+  bookingId: string;
+  startsAt: Date;
+  staffId: string | null;
+  by: "client" | "owner";
+}): Promise<MoveResult> {
+  const d = await db();
+  const now = new Date();
+  const booking = await d.query.bookings.findFirst({
+    where: and(eq(bookings.id, input.bookingId), eq(bookings.businessId, input.business.id)),
+  });
+  if (!booking || booking.status !== "confirmed" || booking.startsAt <= now) return { ok: false, error: "invalid" };
+  const service = await d.query.services.findFirst({ where: eq(services.id, booking.serviceId) });
+  if (!service) return { ok: false, error: "invalid" };
+
+  const startsAt = input.startsAt;
+  const endsAt = new Date(startsAt.getTime() + service.durationMinutes * 60_000);
+  const date = dateKeyOf(startsAt, input.business.timezone);
+  if (input.by === "client") {
+    const range = bookableRange(input.business, now);
+    if (date < range.first || date > range.last) return { ok: false, error: "invalid" };
+  } else if (startsAt <= now) {
+    return { ok: false, error: "invalid" };
+  }
+
+  return d.transaction(async (tx) => {
+    const candidates = await activeStaffIds(tx, input.business.id, input.staffId, input.by === "client" ? service.id : undefined);
+    let chosen: string | null = null;
+    let blockedByTimeOff = false;
+    for (const staffId of candidates) {
+      await tx.select({ id: staff.id }).from(staff).where(eq(staff.id, staffId)).for("update");
+      if (input.by === "client") {
+        const day = (await computeSlots(tx, input.business, service, [staffId], date, date, now, booking.id))[date];
+        if (day.starts.includes(startsAt.toISOString())) {
+          chosen = staffId;
+          break;
+        }
+      } else {
+        const busy = await busyFor(tx, input.business.id, [staffId], startsAt, endsAt, booking.id);
+        if (fits(startsAt, endsAt, busy, service.capacity, service.id)) {
+          chosen = staffId;
+          break;
+        }
+        if (fits(startsAt, endsAt, busy.filter((b) => !b.off), service.capacity, service.id)) blockedByTimeOff = true;
+      }
+    }
+    if (!chosen) return { ok: false as const, error: blockedByTimeOff ? ("time_off" as const) : ("slot_taken" as const) };
+    await tx.update(bookings).set({ startsAt, endsAt, staffId: chosen, reminderSentAt: null }).where(eq(bookings.id, booking.id));
+    return { ok: true as const, bookingId: booking.id };
+  });
 }

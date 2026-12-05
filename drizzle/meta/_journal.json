@@ -43,6 +43,13 @@
       "when": 1793387831526,
       "tag": "0005_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796479883280,
+      "tag": "0006_time_off_walkins",
+      "breakpoints": true
     }
   ]
 }

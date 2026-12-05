@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { PageTransition } from "@/components/PageTransition";
 import { confirmLogin } from "@/app/actions";
 import { getDict } from "@/i18n/server";
+import { ArrowRight } from "lucide-react";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Prijava", robots: { index: false } };
 
@@ -23,12 +25,14 @@ async function Verify({ searchParams }: { searchParams: Promise<Record<string, s
   const { token } = await searchParams;
   const { t } = await getDict();
   if (typeof token !== "string" || !token) {
-    return <p className="card p-6 w-full max-w-sm text-center text-muted">{t.auth.invalidLink}</p>;
+    return <p className="card p-6 w-full max-w-sm text-center text-muted animate-rise">{t.auth.invalidLink}</p>;
   }
   return (
-    <form action={confirmLogin.bind(null, token)} className="card p-6 w-full max-w-sm space-y-4 text-center">
-      <h1 className="display text-[36px]">{t.auth.continueTitle}</h1>
-      <button className="btn-primary w-full">{t.auth.continueButton}</button>
+    <form action={confirmLogin.bind(null, token)} className="card p-6 w-full max-w-sm space-y-4 text-center animate-rise">
+      <h1 className="display text-[36px] animate-rise [animation-delay:60ms]">{t.auth.continueTitle}</h1>
+      <SubmitButton className="btn-primary w-full animate-rise [animation-delay:120ms]">
+        {t.auth.continueButton} <ArrowRight className="size-4" />
+      </SubmitButton>
     </form>
   );
 }

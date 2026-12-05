@@ -1,9 +1,10 @@
 "use client";
 
-import { useContext, useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Clock, RotateCcw, Sparkles, Users } from "lucide-react";
-import { bookAppointment } from "@/app/actions";
+import { bookAppointment, rescheduleAppointment } from "@/app/actions";
+import type { Reschedule } from "./page";
 import { PreviewContext } from "./preview";
 import type { Dict } from "@/i18n/dict";
 import { Odometer } from "@/components/Odometer";
@@ -24,6 +25,8 @@ type Props = {
   services: ServiceOption[];
   staff: StaffOption[];
   days: DayOption[];
+  /** A client moving their booking: service fixed, no details to fill in */
+  reschedule?: Reschedule;
   t: T;
 };
 
@@ -82,16 +85,18 @@ const initials = (name: string) =>
 
 // ------------------------------------------------------------ flow
 
-export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, services, staff: allStaff, days, t }: Props) {
-  const [serviceId, setServiceId] = useState<string | null>(services.length === 1 ? services[0].id : null);
-  const [staffId, setStaffId] = useState<string>(allStaff.length === 1 ? allStaff[0].id : "any");
-  const [pickedDate, setPickedDate] = useState<string | null>(null);
+export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, services, staff: allStaff, days, reschedule, t }: Props) {
+  const [serviceId, setServiceId] = useState<string | null>(reschedule?.serviceId ?? (services.length === 1 ? services[0].id : null));
+  const [staffId, setStaffId] = useState<string>(reschedule?.staffId ?? (allStaff.length === 1 ? allStaff[0].id : "any"));
+  // Moving a booking starts on its current day
+  const [pickedDate, setPickedDate] = useState<string | null>(reschedule?.date ?? null);
   // Free times keyed by service|staff|chunk start, each a map of day → ISO starts
   const [cache, setCache] = useState<Record<string, Record<string, string[]>>>({});
   // Places left per start (ISO), for classes
   const [left, setLeft] = useState<Record<string, number>>({});
   const [selection, setSelection] = useState<{ key: string; slot: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const dayStrip = useRef<HTMLDivElement>(null);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
   // Only the people/resources that do the chosen service
@@ -144,7 +149,8 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
     if (!service || !date || !key || cache[key] !== undefined) return;
     const from = key.split("|")[2];
     const ctrl = new AbortController();
-    fetch(`/api/slots?b=${encodeURIComponent(slug)}&s=${service.id}&st=${staffId}&d=${from}&days=${CHUNK_DAYS}`, { signal: ctrl.signal })
+    const own = reschedule ? `&x=${encodeURIComponent(reschedule.token)}` : "";
+    fetch(`/api/slots?b=${encodeURIComponent(slug)}&s=${service.id}&st=${staffId}&d=${from}&days=${CHUNK_DAYS}${own}`, { signal: ctrl.signal })
       .then((r) => r.json())
       .then((data: { days?: Record<string, string[]>; left?: Record<string, number> }) => {
         setCache((c) => ({ ...c, [key]: data.days ?? {} }));
@@ -154,7 +160,19 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
         if (e.name !== "AbortError") setCache((c) => ({ ...c, [key]: {} }));
       });
     return () => ctrl.abort();
-  }, [slug, service, staffId, date, key, cache]);
+  }, [slug, service, staffId, date, key, cache, reschedule]);
+
+  useEffect(() => {
+    const strip = dayStrip.current;
+    const day = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!strip || !day) return;
+    const left = day.offsetLeft - strip.offsetLeft;
+    if (left < strip.scrollLeft || left + day.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      const smooth = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+      strip.scrollTo({ left: left - (strip.clientWidth - day.offsetWidth) / 2, behavior: smooth ? "smooth" : "auto" });
+    }
+    // Also after a time is chosen: "next free" may pick the day already selected but scrolled away
+  }, [date, service, slot]);
 
   const timeFmt = useMemo(
     () => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }),
@@ -213,8 +231,20 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
 
   return (
     <div className="space-y-4">
+      {/* Moving a booking: what it is now */}
+      {reschedule && (
+        <div className="card p-4 pl-5 flex items-center gap-3 animate-rise">
+          <span className="grid place-items-center size-9 shrink-0 rounded-full bg-accent text-accent-ink">
+            <RotateCcw className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold">{reschedule.title}</span>
+            <span className="block text-[13px] text-muted">{reschedule.current}</span>
+          </span>
+        </div>
+      )}
       {/* Returning client: one tap to book the same thing */}
-      {lastService && !service && (
+      {lastService && !service && !reschedule && (
         <button
           type="button"
           onClick={() => {
@@ -280,7 +310,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
         </section>
       ) : (
         <section className="card p-4 pl-5 flex items-center gap-3 animate-rise">
-          <span className="grid place-items-center size-7 shrink-0 rounded-full bg-accent text-accent-ink">
+          <span className="grid place-items-center size-7 shrink-0 rounded-full bg-accent text-accent-ink animate-pop">
             <Check className="size-3.5" strokeWidth={3} />
           </span>
           <span className="min-w-0 flex-1">
@@ -289,8 +319,8 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
               {formatDuration(service.durationMinutes, t.common.minutes)} · {formatPrice(service.priceCents, t.common.priceOnRequest)}
             </span>
           </span>
-          {services.length > 1 && (
-            <button type="button" onClick={() => setServiceId(null)} className="btn-ghost btn-sm text-accent">
+          {services.length > 1 && !reschedule && (
+            <button type="button" onClick={() => setServiceId(null)} className="btn-ghost btn-sm text-accent hover:text-accent">
               {t.book.change}
             </button>
           )}
@@ -305,15 +335,15 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
             {[{ id: "any", name: byResource ? t.book.anyResource : t.book.anyStaff }, ...staff].map((s) => {
               const active = staffId === s.id;
               return (
-                <button key={s.id} type="button" onClick={() => setStaffId(s.id)} className="group shrink-0 w-[76px] flex flex-col items-center gap-2 cursor-pointer">
+                <button key={s.id} type="button" onClick={() => setStaffId(s.id)} aria-pressed={active} className="group shrink-0 w-[76px] flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-[scale]">
                   <span
                     className={`grid place-items-center size-14 rounded-full text-[15px] font-bold transition ${
-                      active ? "bg-accent text-accent-ink ring-4 ring-accent/20" : "bg-glass-strong border border-[var(--glass-border)] text-ink group-hover:bg-accent-soft"
+                      active ? "bg-accent text-accent-ink ring-4 ring-accent/20 animate-select-pop" : "bg-glass-strong border border-[var(--glass-border)] text-ink group-hover:bg-accent-soft group-hover:-translate-y-0.5"
                     }`}
                   >
                     {s.id === "any" ? <Sparkles className="size-5" /> : initials(s.name)}
                   </span>
-                  <span className={`text-[13px] leading-tight text-center ${active ? "font-semibold" : "text-muted"}`}>{s.name}</span>
+                  <span className={`text-[13px] leading-tight text-center transition-colors ${active ? "font-semibold" : "text-muted"}`}>{s.name}</span>
                 </button>
               );
             })}
@@ -325,7 +355,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
       {service && (
         <section className="card animate-rise">
           <StepHeader n={n.time} title={t.book.chooseTime} done={!!slot} />
-          <div className="flex gap-2 overflow-x-auto px-5 pb-4 snap-x [scrollbar-width:none]">
+          <div ref={dayStrip} className="flex gap-2 overflow-x-auto px-5 pb-4 snap-x [scrollbar-width:none]">
             {days.map((d) => {
               const open = openDays.includes(d);
               const known = open ? slotsOn(d.key) : NONE;
@@ -336,8 +366,9 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
                   key={d.key}
                   type="button"
                   disabled={!open || full}
+                  aria-pressed={selected}
                   onClick={() => setPickedDate(d.key)}
-                  className={`relative snap-start shrink-0 w-[58px] pt-2 pb-3 rounded-2xl border text-center transition cursor-pointer disabled:cursor-default ${
+                  className={`choice relative snap-start shrink-0 w-[58px] pt-2 pb-3 rounded-2xl border text-center transition duration-200 cursor-pointer active:scale-95 disabled:cursor-default ${
                     selected
                       ? "bg-ink border-ink text-bg shadow-lift"
                       : open && !full
@@ -349,7 +380,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
                   <span className="block text-[22px] font-semibold leading-tight tabular-nums">{d.day}</span>
                   <span className="block text-[11px] opacity-75">{t.months[d.month - 1]}</span>
                   {known && known.length > 0 && (
-                    <span className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 size-1 rounded-full ${selected ? "bg-bg" : "bg-accent"}`} />
+                    <span className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 size-1 rounded-full animate-pop-in transition-colors ${selected ? "bg-bg" : "bg-accent"}`} />
                   )}
                 </button>
               );
@@ -363,7 +394,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
                 ))}
               </div>
             ) : slots.length === 0 ? (
-              <p className="text-muted py-8 text-center">{t.book.noSlots}</p>
+              <p className="text-muted py-8 text-center animate-pop-in">{t.book.noSlots}</p>
             ) : (
               <div className="space-y-4">
                 {groups.map((g) => (
@@ -374,11 +405,12 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
                         <button
                           key={s}
                           type="button"
+                          aria-pressed={slot === s}
                           onClick={() => {
                             setError(null);
                             if (key && date) setSelection({ key: `${key}|${date}`, slot: s });
                           }}
-                          className={`${service.capacity > 1 ? "h-14" : "h-11"} rounded-xl border text-[15px] font-semibold tabular-nums transition active:scale-95 cursor-pointer flex flex-col items-center justify-center leading-tight ${
+                          className={`choice ${service.capacity > 1 ? "h-14" : "h-11"} rounded-xl border text-[15px] font-semibold tabular-nums transition active:scale-95 cursor-pointer flex flex-col items-center justify-center leading-tight ${
                             slot === s
                               ? "bg-accent border-accent text-accent-ink shadow-[0_8px_20px_-8px_var(--accent)]"
                               : "border-[var(--glass-border)] bg-glass-strong backdrop-blur-md hover:border-accent hover:text-accent"
@@ -401,8 +433,29 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
         </section>
       )}
 
+      {/* Moving: just confirm the new time */}
+      {reschedule && service && slot && key && date && (
+        <RescheduleStep
+          token={reschedule.token}
+          staffId={staffId === "any" ? null : staffId}
+          slot={slot}
+          time={timeFmt.format(new Date(slot))}
+          summary={[selectedDay ? dayPhrase(selectedDay.key) : "", chosenStaff?.name ?? ""].filter(Boolean).join(" · ")}
+          labels={{ confirm: reschedule.confirm, confirming: reschedule.confirming, error: t.common.error }}
+          onSlotTaken={() => {
+            setError(t.book.slotTaken);
+            setSelection(null);
+            setCache((c) => {
+              const next = { ...c };
+              delete next[key];
+              return next;
+            });
+          }}
+        />
+      )}
+
       {/* 4. Details, with the pill turning into the confirm button */}
-      {service && slot && key && date && (
+      {!reschedule && service && slot && key && date && (
         <DetailsStep
           n={n.details}
           slug={slug}
@@ -426,7 +479,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
           }}
         />
       )}
-      {error && !slot && <p className="text-danger text-sm text-center animate-pop-in">{error}</p>}
+      {error && !slot && <p key={error} className="text-danger text-sm text-center animate-pop-in">{error}</p>}
 
       {/* Floating pill: always the next step, until a time is chosen */}
       {!slot && nextFree && (
@@ -554,11 +607,13 @@ function DetailsStep({
           <div className="min-w-0 flex-1 leading-tight">
             <div className="text-[12.5px] opacity-85 truncate">{summary}</div>
             <Odometer value={time} className="display mt-1 text-[28px] text-[var(--pill-time)]" />
-            {error && <div className="text-[12px] text-[var(--pill-error)] mt-1">{error}</div>}
+            {error && <div key={error} className="text-[12px] text-[var(--pill-error)] mt-1 animate-pop-in">{error}</div>}
           </div>
           <button form="book-form" type="submit" className="btn-primary h-12 px-5 shrink-0" disabled={submitting}>
             {submitting ? (
-              t.book.confirming
+              <>
+                <span className="spinner" aria-hidden /> {t.book.confirming}
+              </>
             ) : (
               <>
                 {t.book.confirm.split(" ")[0]} <Check className="size-4" />
@@ -571,15 +626,72 @@ function DetailsStep({
   );
 }
 
+// ------------------------------------------------------------ moving a booking
+
+function RescheduleStep({
+  token,
+  staffId,
+  slot,
+  time,
+  summary,
+  labels,
+  onSlotTaken,
+}: {
+  token: string;
+  staffId: string | null;
+  slot: string;
+  time: string;
+  summary: string;
+  labels: { confirm: string; confirming: string; error: string };
+  onSlotTaken: () => void;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [moving, startMove] = useTransition();
+
+  function move() {
+    setError(null);
+    startMove(async () => {
+      const res = await rescheduleAppointment({ token, startsAt: slot, staffId });
+      if (res.ok) router.push(`/booking/${token}`);
+      else if (res.error === "slot_taken") onSlotTaken();
+      else setError(labels.error);
+    });
+  }
+
+  return (
+    <FloatingPill>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1 leading-tight">
+          <div className="text-[12.5px] opacity-85 truncate">{summary}</div>
+          <Odometer value={time} className="display mt-1 text-[28px] text-[var(--pill-time)]" />
+          {error && <div key={error} className="text-[12px] text-[var(--pill-error)] mt-1 animate-pop-in">{error}</div>}
+        </div>
+        <button type="button" onClick={move} className="btn-primary h-12 px-5 shrink-0" disabled={moving}>
+          {moving ? (
+            <>
+              <span className="spinner" aria-hidden /> {labels.confirming}
+            </>
+          ) : (
+            <>
+              {labels.confirm} <Check className="size-4" />
+            </>
+          )}
+        </button>
+      </div>
+    </FloatingPill>
+  );
+}
+
 function StepHeader({ n, title, done }: { n: number; title: string; done: boolean }) {
   return (
     <div className="flex items-center gap-3 px-5 pt-5 pb-3">
       <span
-        className={`grid place-items-center size-7 rounded-full text-xs font-bold transition-colors ${
+        className={`grid place-items-center size-7 rounded-full text-xs font-bold transition-colors duration-300 ${
           done ? "bg-accent text-accent-ink" : "border border-line text-muted"
         }`}
       >
-        {done ? <Check className="size-3.5" strokeWidth={3} /> : n}
+        {done ? <Check key="done" className="size-3.5 animate-pop" strokeWidth={3} /> : <span key="n" className="animate-pop-in">{n}</span>}
       </span>
       <h2 className="display text-[20px] flex-1">{title}</h2>
     </div>

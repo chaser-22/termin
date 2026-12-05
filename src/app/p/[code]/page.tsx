@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { ArrowDown } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
@@ -29,11 +30,12 @@ async function Invite({ params }: { params: Promise<{ code: string }> }) {
   const { t } = await getDict();
   const d = await db();
   const invite = await d.query.invites.findFirst({ where: eq(invites.code, code) });
-  if (!invite || invite.usedAt) {
+  if (!invite) notFound();
+  if (invite.usedAt) {
     return (
       <main className="flex-1 grid place-items-center px-4 py-20">
-        <div className="card p-8 max-w-sm text-center space-y-4">
-          <p className="text-muted">{invite ? t.trial.inviteUsed : t.book.notFound}</p>
+        <div className="card p-8 max-w-sm text-center space-y-4 animate-rise">
+          <p className="text-muted">{t.trial.inviteUsed}</p>
           <Link href="/login" className="btn-primary w-full">{t.trial.signIn}</Link>
         </div>
       </main>

@@ -22,12 +22,12 @@ export function HomeMore({ locale, t }: { locale: Locale; t: Dict }) {
   return (
     <>
       <section aria-labelledby="steps-title" className="mx-auto mt-20 w-full max-w-5xl">
-        <h2 id="steps-title" className={`${heading} scroll-mt-24`}>
+        <h2 id="steps-title" className={`${heading} scroll-mt-24 reveal`}>
           {h.stepsTitle}
         </h2>
         <ol className="mt-6 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
           {steps.map((s, i) => (
-            <li key={s.title} className="card p-5 sm:p-6">
+            <li key={s.title} className="card p-5 sm:p-6 reveal" style={{ animationRangeStart: `entry ${i * 12}%` }}>
               <span className="grid size-9 place-items-center rounded-full bg-accent font-bold text-accent-ink">{i + 1}</span>
               <h3 className="mt-4 text-[16px] font-semibold leading-snug tracking-[-0.01em]">{s.title}</h3>
               <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{s.body}</p>
@@ -37,17 +37,17 @@ export function HomeMore({ locale, t }: { locale: Locale; t: Dict }) {
       </section>
 
       <section aria-labelledby="faq-title" className="mx-auto mt-20 w-full max-w-3xl">
-        <h2 id="faq-title" className={`${heading} scroll-mt-24`}>
+        <h2 id="faq-title" className={`${heading} scroll-mt-24 reveal`}>
           {m.faqTitle}
         </h2>
         <div className="mt-6 space-y-2">
           {m.faq.map((f, i) => (
-            <FaqItem key={i} question={f.q}>
+            <FaqItem key={i} question={f.q} className="reveal">
               {f.a}
               {f.privacy && (
                 <>
                   {" "}
-                  <Link href="/privacy" className="text-ink underline underline-offset-4 hover:text-accent">
+                  <Link href="/privacy" className="text-ink underline underline-offset-4 transition-colors hover:text-accent">
                     {m.privacyMore}
                   </Link>
                 </>
@@ -57,7 +57,7 @@ export function HomeMore({ locale, t }: { locale: Locale; t: Dict }) {
         </div>
       </section>
 
-      <section className="card relative mx-auto mt-20 w-full max-w-5xl overflow-hidden px-6 py-12 text-center sm:py-16">
+      <section className="card reveal relative mx-auto mt-20 w-full max-w-5xl overflow-hidden px-6 py-12 text-center sm:py-16">
         <div
           aria-hidden
           className="pointer-events-none absolute -top-48 left-1/2 size-[560px] max-w-full -translate-x-1/2 rounded-full opacity-25 blur-3xl"
@@ -69,7 +69,7 @@ export function HomeMore({ locale, t }: { locale: Locale; t: Dict }) {
           {t.trial.startTitle} <ArrowRight className="size-4" />
         </Link>
         <p className="relative mt-5 text-[14px]">
-          <a href={CONTACT_LINKS.instagram} target="_blank" rel="noreferrer" className="text-muted underline-offset-4 hover:text-ink hover:underline">
+          <a href={CONTACT_LINKS.instagram} target="_blank" rel="noreferrer" className="link-draw text-muted hover:text-ink">
             {m.setUpForYou}
           </a>
         </p>

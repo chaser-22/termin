@@ -22,7 +22,9 @@ export type NewBusiness = {
   trialEndsAt?: Date | null;
 };
 
-export const TRIAL_DAYS = 3;
+// Also written out in the copy: "14 dana besplatno" in src/i18n/dict.ts (home.trust,
+// home.tryFree, trial.reassurance) and the price answer in src/app/homeEnd.ts
+export const TRIAL_DAYS = 14;
 export const trialEnd = () => new Date(Date.now() + TRIAL_DAYS * 86_400_000);
 
 /** A free web address made from the business name, with a number added if it is taken. */

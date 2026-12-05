@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
+import { ChevronDown } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import Link from "next/link";
 import { and, asc, eq, gt, inArray, lt } from "drizzle-orm";
-import { bookings, customers, services, staff, workingHours, type BookingStatus } from "@/db/schema";
+import { bookings, customers, services, staff, timeOff, workingHours, type BookingStatus } from "@/db/schema";
 import { getDict } from "@/i18n/server";
 import type { Dict } from "@/i18n/dict";
 import { requireBusiness } from "@/lib/server/auth";
@@ -12,6 +13,7 @@ import { addDays, formatMinutes, formatTime, isDateKey, isoWeekday, localToInsta
 import { appOrigin } from "@/lib/server/url";
 import { BookingActions } from "./BookingActions";
 import { NewBookingForm } from "./NewBookingForm";
+import { MoveBooking } from "./MoveBooking";
 import { Odometer } from "@/components/Odometer";
 import { Welcome } from "./Welcome";
 
@@ -47,7 +49,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
   const d = await db();
   const dayStart = localToInstant(date, 0, tz);
   const dayEnd = localToInstant(addDays(date, 1), 0, tz);
-  const [allStaff, serviceRows, dayBookings] = await Promise.all([
+  const [allStaff, serviceRows, dayBookings, dayOff] = await Promise.all([
     d.select().from(staff).where(eq(staff.businessId, business.id)).orderBy(asc(staff.sortOrder), asc(staff.createdAt)),
     d.select().from(services).where(eq(services.businessId, business.id)).orderBy(asc(services.sortOrder)),
     d
@@ -56,6 +58,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
       .innerJoin(customers, eq(customers.id, bookings.customerId))
       .where(and(eq(bookings.businessId, business.id), lt(bookings.startsAt, dayEnd), gt(bookings.endsAt, dayStart)))
       .orderBy(asc(bookings.startsAt)),
+    d.select().from(timeOff).where(and(eq(timeOff.businessId, business.id), lt(timeOff.startsAt, dayEnd), gt(timeOff.endsAt, dayStart))),
   ]);
   // Hidden staff still appear on days they have bookings, so nothing disappears
   const staffRows = allStaff.filter((s) => s.active || dayBookings.some(({ booking }) => booking.staffId === s.id));
@@ -104,11 +107,18 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
       {/* Day header */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1">
-          <Link href={hrefFor({ date: addDays(date, -1) })} className="btn-secondary btn-sm w-9 px-0" aria-label="Previous day">‹</Link>
-          <Link href={hrefFor({ date: today })} className="btn-secondary btn-sm">{t.common.today}</Link>
-          <Link href={hrefFor({ date: addDays(date, 1) })} className="btn-secondary btn-sm w-9 px-0" aria-label="Next day">›</Link>
+          <Link href={hrefFor({ date: addDays(date, -1) })} transitionTypes={["day-prev"]} className="btn-secondary btn-sm w-9 px-0" aria-label="Previous day">‹</Link>
+          <Link href={hrefFor({ date: today })} transitionTypes={[today < date ? "day-prev" : "day-next"]} className="btn-secondary btn-sm">{t.common.today}</Link>
+          <Link href={hrefFor({ date: addDays(date, 1) })} transitionTypes={["day-next"]} className="btn-secondary btn-sm w-9 px-0" aria-label="Next day">›</Link>
         </div>
-        <h1 className="display text-[30px]">{formatDateLong(date, t, locale)}</h1>
+        <ViewTransition
+            key={date}
+            enter={{ "day-next": "day-next", "day-prev": "day-prev", default: "none" }}
+            exit={{ "day-next": "day-next", "day-prev": "day-prev", default: "none" }}
+            default="none"
+          >
+            <h1 className="display text-[30px]">{formatDateLong(date, t, locale)}</h1>
+          </ViewTransition>
         <div className="ml-auto flex items-center gap-4 text-sm text-muted">
           <span>
             <Odometer value={String(active.length)} className="font-bold text-ink" /> {t.dash.bookingsToday}
@@ -119,6 +129,12 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
       <div className="grid gap-5 lg:grid-cols-[1fr_320px] items-start">
         <div className="space-y-3 min-w-0">
         {/* Time grid */}
+        <ViewTransition
+            key={date}
+            enter={{ "day-next": "day-next", "day-prev": "day-prev", default: "none" }}
+            exit={{ "day-next": "day-next", "day-prev": "day-prev", default: "none" }}
+            default="none"
+          >
         <div className="card overflow-x-auto">
           {staffRows.length === 0 ? (
             <p className="p-8 text-center text-muted">{date === today && !anyBooking ? t.trial.noBookings : t.dash.noBookings}</p>
@@ -151,8 +167,30 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
                       {Array.from({ length: (endMin - startMin) / 60 }).map((_, i) => (
                         <div key={i} className="absolute inset-x-0 border-t border-line/70" style={{ top: i * 60 * PX_PER_MIN }} />
                       ))}
+                      {/* Time off: striped, under any bookings that were already there */}
+                      {dayOff
+                        .filter((o) => o.staffId === null || o.staffId === s.id)
+                        .map((o) => {
+                          const from = Math.max(startMin, o.startsAt <= dayStart ? 0 : minutesOfDay(o.startsAt, tz));
+                          const to = Math.min(endMin, o.endsAt >= dayEnd ? 1440 : minutesOfDay(o.endsAt, tz));
+                          if (to <= from) return null;
+                          return (
+                            <div
+                              key={o.id}
+                              className="absolute inset-x-0 overflow-hidden px-2 py-1 text-[11px] font-semibold text-muted pointer-events-none animate-pop-in"
+                              style={{
+                                top: (from - startMin) * PX_PER_MIN,
+                                height: (to - from) * PX_PER_MIN,
+                                background: "repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 14%, transparent) 0 6px, transparent 6px 12px)",
+                              }}
+                            >
+                              {t.dash.offLabel}
+                              {o.note ? ` · ${o.note}` : ""}
+                            </div>
+                          );
+                        })}
                       {groupForGrid(dayBookings.filter(({ booking }) => booking.staffId === s.id && booking.status !== "cancelled"))
-                        .map(({ booking, customer, count }) => {
+                        .map(({ booking, customer, count }, i) => {
                           const top = (minutesOfDay(booking.startsAt, tz) - startMin) * PX_PER_MIN;
                           const h = Math.max(22, (booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000 * PX_PER_MIN - 2);
                           const service = serviceById.get(booking.serviceId);
@@ -163,10 +201,10 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
                               key={booking.id}
                               href={hrefFor({ b: booking.id })}
                               scroll={false}
-                              className={`absolute inset-x-1 rounded-lg border px-2 py-1 text-xs leading-tight overflow-hidden animate-pop-in hover:shadow-md hover:-translate-y-px transition-[box-shadow,transform] duration-200 ${STATUS_STYLE[booking.status]} ${
+                              className={`absolute inset-x-1 rounded-lg border px-2 py-1 text-xs leading-tight overflow-hidden animate-pop-in hover:shadow-md hover:-translate-y-px transition-[box-shadow,translate] duration-200 ${STATUS_STYLE[booking.status]} ${
                                 booking.id === selectedId || inSelectedClass ? "ring-2 ring-accent" : ""
                               }`}
-                              style={{ top: top + 1, height: h }}
+                              style={{ top: top + 1, height: h, animationDelay: `${120 + i * 40}ms` }}
                             >
                               <span className="font-semibold tabular-nums">{formatTime(booking.startsAt, tz)}</span>{" "}
                               {isClass ? (
@@ -185,16 +223,19 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
                 })}
                 {nowMin !== null && nowMin >= startMin && nowMin <= endMin && (
                   <div className="absolute left-14 right-0 border-t-2 border-danger pointer-events-none" style={{ top: (nowMin - startMin) * PX_PER_MIN }}>
-                    <span className="absolute -left-1.5 -top-[5px] size-2 rounded-full bg-danger" />
+                    <span className="absolute -left-1.5 -top-[5px] size-2 rounded-full bg-danger animate-pulse-now" />
                   </div>
                 )}
               </div>
             </div>
           )}
         </div>
+        </ViewTransition>
         {cancelled.length > 0 && (
           <details className="px-1" open={cancelled.some(({ booking }) => booking.id === selectedId)}>
-            <summary className="cursor-pointer text-sm text-muted list-none hover:text-ink">{t.dash.cancelledList} ({cancelled.length})</summary>
+            <summary className="cursor-pointer text-sm text-muted list-none hover:text-ink transition-colors inline-flex items-center gap-1">
+              {t.dash.cancelledList} ({cancelled.length}) <ChevronDown className="summary-chevron size-3.5" />
+            </summary>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {cancelled.map(({ booking, customer }) => (
                 <li key={booking.id}>
@@ -228,7 +269,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
                         className={`flex justify-between rounded-lg px-2 py-1 hover:bg-surface ${booking.id === selectedId ? "bg-surface font-semibold" : ""} ${booking.status === "cancelled" ? "line-through text-muted" : ""}`}
                       >
                         {customer.name}
-                        <span className="text-muted tabular-nums">{customer.phone}</span>
+                        <span className="text-muted tabular-nums">{customer.phone ?? ""}</span>
                       </Link>
                     </li>
                   ))}
@@ -236,6 +277,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
             </div>
           )}
           {selected && (
+            <ViewTransition exit="panel-out" default="none">
             <SelectedBooking
               key={selected.booking.id}
               data={selected}
@@ -245,7 +287,10 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
               tz={tz}
               t={t}
               closeHref={hrefFor({})}
+              date={date}
+              staff={staffRows.filter((s) => s.active).map((s) => ({ id: s.id, name: s.name }))}
             />
+            </ViewTransition>
           )}
           <NewBookingForm
             date={date}
@@ -268,6 +313,8 @@ function SelectedBooking({
   tz,
   t,
   closeHref,
+  date,
+  staff: team,
 }: {
   data: { booking: typeof bookings.$inferSelect; customer: typeof customers.$inferSelect };
   serviceName: string;
@@ -276,6 +323,8 @@ function SelectedBooking({
   tz: string;
   t: Dict;
   closeHref: string;
+  date: string;
+  staff: { id: string; name: string }[];
 }) {
   const { booking, customer } = data;
   const statusLabel: Record<BookingStatus, string> = {
@@ -284,7 +333,7 @@ function SelectedBooking({
     no_show: t.dash.statusNoShow,
     completed: t.dash.statusCompleted,
   };
-  const digits = customer.phone.replace(/\D/g, "");
+  const digits = customer.phone?.replace(/\D/g, "") ?? "";
   const time = formatTime(booking.startsAt, tz);
   const reminder = encodeURIComponent(`${businessName}: ${serviceName}, ${time}.`);
   return (
@@ -296,18 +345,27 @@ function SelectedBooking({
             {time}–{formatTime(booking.endsAt, tz)} · {serviceName} · {staffName}
           </p>
         </div>
-        <Link href={closeHref} scroll={false} className="text-muted hover:text-ink text-lg leading-none" aria-label={t.common.close}>×</Link>
+        <Link href={closeHref} scroll={false} className="close-x grid size-8 -mr-1.5 -mt-1 place-items-center rounded-full text-muted hover:text-ink hover:bg-surface-2 text-lg leading-none" aria-label={t.common.close}>×</Link>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <span className="chip bg-surface-2 text-ink">{statusLabel[booking.status]}</span>
+        <span key={booking.status} className="chip bg-surface-2 text-ink animate-pop-in">{statusLabel[booking.status]}</span>
       </div>
-      {booking.note && <p className="text-sm rounded-lg bg-warn-soft text-warn px-3 py-2">{booking.note}</p>}
-      <div className="grid grid-cols-3 gap-2">
-        <a href={`tel:${customer.phone}`} className="btn-secondary btn-sm">Tel</a>
-        <a href={`viber://chat?number=%2B${digits}`} className="btn-secondary btn-sm">Viber</a>
-        <a href={`https://wa.me/${digits}?text=${reminder}`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm">WhatsApp</a>
-      </div>
-      <p className="text-xs text-muted tabular-nums">{customer.phone}</p>
+      {booking.note && <p className="text-sm rounded-lg bg-warn-soft text-warn px-3 py-2 animate-rise [animation-delay:120ms]">{booking.note}</p>}
+      {customer.phone ? (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            <a href={`tel:${customer.phone}`} className="btn-secondary btn-sm">Tel</a>
+            <a href={`viber://chat?number=%2B${digits}`} className="btn-secondary btn-sm">Viber</a>
+            <a href={`https://wa.me/${digits}?text=${reminder}`} target="_blank" rel="noreferrer" className="btn-secondary btn-sm">WhatsApp</a>
+          </div>
+          <p className="text-xs text-muted tabular-nums">{customer.phone}</p>
+        </>
+      ) : (
+        <p className="text-xs text-muted">{t.dash.noPhone}</p>
+      )}
+      {booking.status === "confirmed" && booking.startsAt > new Date() && (
+        <MoveBooking bookingId={booking.id} date={date} time={time} staffId={booking.staffId} staff={team} t={{ dash: t.dash, common: t.common }} />
+      )}
       <BookingActions
         key={booking.id}
         id={booking.id}

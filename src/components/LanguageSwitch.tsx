@@ -24,7 +24,7 @@ export function LanguageSwitch({ current, large }: { current: Locale; large?: bo
             key={l}
             type="button"
             onClick={() => start(() => setLanguage(l))}
-            className={`relative isolate rounded-md px-2.5 py-1 transition-colors duration-300 cursor-pointer ${large ? "lg:rounded-lg lg:px-3.5 lg:py-0" : ""} ${
+            className={`relative isolate rounded-md px-2.5 py-1 transition-[color,scale] duration-300 active:scale-95 cursor-pointer ${large ? "lg:rounded-lg lg:px-3.5 lg:py-0" : ""} ${
               l === current ? "text-bg" : "text-muted hover:text-ink"
             }`}
             aria-pressed={l === current}

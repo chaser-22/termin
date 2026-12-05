@@ -31,9 +31,9 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
         </span>
         <h1 className="display text-[34px] mt-6">{t.trial.checkEmail}</h1>
         <p className="mt-2 text-lg text-muted">{t.trial.checkEmailBody}</p>
-        <p className="mt-4 text-sm text-muted">{state.email}</p>
+        <p className="mt-4 text-sm text-muted animate-rise [animation-delay:160ms]">{state.email}</p>
         {state.devLink && (
-          <div className="mt-6 rounded-xl bg-warn-soft text-warn text-sm p-3.5 space-y-2 text-left">
+          <div className="mt-6 rounded-xl bg-warn-soft text-warn text-sm p-3.5 space-y-2 text-left animate-pop-in [animation-delay:240ms]">
             <p>{t.auth.devLink}</p>
             <a href={state.devLink} className="btn-primary btn-sm w-full">
               {t.auth.devSignIn} {state.email}
@@ -52,8 +52,8 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
         {invite ? (
           <>
             <input type="hidden" name="invite" value={invite.code} />
-            <p className="card px-4 py-3.5 flex items-center justify-between font-semibold">
-              {invite.name} <Check className="size-5 text-ok" />
+            <p className="card px-4 py-3.5 flex items-center justify-between font-semibold animate-pop-in">
+              {invite.name} <Check className="size-5 text-ok animate-pop [animation-delay:200ms]" />
             </p>
           </>
         ) : (
@@ -70,16 +70,16 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
                   {types.find((x) => x.type === type)?.label}
                 </span>
                 <input type="hidden" name="type" value={type} />
-                <button type="button" onClick={() => setPicking(true)} className="text-muted underline underline-offset-4 hover:text-ink">
+                <button type="button" onClick={() => setPicking(true)} className="text-muted underline underline-offset-4 transition-colors hover:text-ink">
                   {t.trial.change}
                 </button>
               </p>
             ) : (
-            <fieldset>
+            <fieldset className={picking ? "animate-pop-in" : ""}>
               <legend className="label">{t.trial.businessType}</legend>
               <div className="grid grid-cols-3 gap-2">
                 {types.map((x) => (
-                  <label key={x.type} className="card cursor-pointer px-2 py-3 flex flex-col items-center gap-1.5 text-sm font-semibold has-[:checked]:ring-2 has-[:checked]:ring-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+                  <label key={x.type} className="card cursor-pointer px-2 py-3 flex flex-col items-center gap-1.5 text-sm font-semibold hover:-translate-y-0.5 active:scale-[0.97] has-[:checked]:ring-2 has-[:checked]:ring-accent has-[:checked]:animate-select-pop has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
                     <input type="radio" name="type" value={x.type} required checked={type === x.type} onChange={() => setType(x.type)} className="sr-only" />
                     <VerticalIcon icon={x.icon} className="size-5 text-accent" />
                     {x.label}
@@ -107,11 +107,11 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
         </div>
         {state.status === "error" && <p className="text-sm text-danger animate-pop-in">{t.common.error}</p>}
         <button className="btn-primary w-full h-14 text-base" disabled={pending}>
-          {pending ? t.common.loading : t.trial.sendLink}
+          {pending && <span className="spinner" aria-hidden />} {pending ? t.common.loading : t.trial.sendLink}
         </button>
         <p className="text-center text-sm text-muted">{t.trial.linkHint}</p>
         <p className="text-center text-xs text-muted">
-          <a href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
+          <a href="/privacy" target="_blank" className="link-draw hover:text-ink">
             {t.book.privacy}
           </a>
         </p>

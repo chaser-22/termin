@@ -9,12 +9,12 @@ import { z } from "zod";
 import { BUSINESS_TYPES, businesses, invites } from "@/db/schema";
 import { DICTS, isLocale } from "@/i18n/dict";
 import { getDict } from "@/i18n/server";
-import { consumeLoginToken, createLoginToken, signOut, type Activation } from "@/lib/server/auth";
+import { consumeLoginToken, createLoginToken, LOGIN_TOKEN_MINUTES, signOut, type Activation } from "@/lib/server/auth";
 import { createBusinessWithDefaults, trialEnd, uniqueSlug } from "@/lib/server/setup";
-import { cancelByToken, createBooking } from "@/lib/server/booking";
+import { cancelByToken, createBooking, getBookingByToken, moveBooking } from "@/lib/server/booking";
 import { db } from "@/lib/server/db";
 import { emailEnabled, sendEmail } from "@/lib/server/email";
-import { notifyOwner } from "@/lib/server/notify";
+import { notifyOwner, notifyOwnerOfClientChange } from "@/lib/server/notify";
 import { appOrigin } from "@/lib/server/url";
 import { normalizePhone } from "@/lib/phone";
 import { formatDateLong } from "@/lib/format";
@@ -69,7 +69,8 @@ export async function bookAppointment(input: z.input<typeof bookSchema>): Promis
       source: "online",
       locale,
     });
-    if (!result.ok) return result;
+    // Online bookings are checked against offered times, so time off shows up as "taken"
+    if (!result.ok) return { ok: false, error: result.error === "invalid" ? "invalid" : "slot_taken" };
 
     const origin = await appOrigin();
     // Sent after the response, so slow emails don't slow the booking.
@@ -92,8 +93,37 @@ export async function bookAppointment(input: z.input<typeof bookSchema>): Promis
 }
 
 export async function cancelBooking(token: string) {
-  await cancelByToken(token);
+  const id = await cancelByToken(token);
+  if (id) {
+    const origin = await appOrigin();
+    after(() => notifyOwnerOfClientChange(id, origin, "cancelled"));
+  }
   revalidatePath(`/booking/${token}`);
+}
+
+const moveSchema = z.object({ token: z.string().min(10).max(64), startsAt: z.iso.datetime(), staffId: z.uuid().nullable() });
+
+export type MoveState = { ok: true } | { ok: false; error: "slot_taken" | "invalid" };
+
+/** The client picks a new time from their booking link; the owner hears about it. */
+export async function rescheduleAppointment(input: z.input<typeof moveSchema>): Promise<MoveState> {
+  const parsed = moveSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const found = await getBookingByToken(parsed.data.token);
+  if (!found) return { ok: false, error: "invalid" };
+  const was = found.booking.startsAt;
+  const result = await moveBooking({
+    business: found.business,
+    bookingId: found.booking.id,
+    startsAt: new Date(parsed.data.startsAt),
+    staffId: parsed.data.staffId,
+    by: "client",
+  });
+  if (!result.ok) return { ok: false, error: result.error === "invalid" ? "invalid" : "slot_taken" };
+  const origin = await appOrigin();
+  after(() => notifyOwnerOfClientChange(result.bookingId, origin, "moved", was));
+  revalidatePath(`/booking/${parsed.data.token}`);
+  return { ok: true };
 }
 
 export type LoginState = { status: "idle" } | { status: "sent"; email: string; devLink?: string } | { status: "error" };
@@ -112,7 +142,7 @@ async function sendLoginLink(email: string, activation?: Activation): Promise<Lo
   const sent = await sendEmail({
     to: email,
     subject: `${t.appName}: ${t.auth.loginTitle}`,
-    text: `${t.auth.loginBody}\n\n${link}\n`,
+    text: `${t.notify.loginEmail.replace("{m}", String(LOGIN_TOKEN_MINUTES))}\n\n${link}\n\n${t.notify.loginEmailIgnore}\n`,
   });
   // Without an email provider in development, show the link on screen.
   const devLink = !sent && !emailEnabled() && process.env.NODE_ENV !== "production" ? link : undefined;

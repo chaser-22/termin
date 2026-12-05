@@ -31,35 +31,35 @@ export function HoursForm({ staffId, days, t }: { staffId: string; days: DayHour
               {t.weekdays[i]}
             </label>
             {open[i] ? (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
+              <div className="flex flex-wrap items-center gap-2 text-sm animate-pop-in">
                 <input name={`from-${w}`} type="time" step={300} defaultValue={day.from} className="input h-9 w-28 tabular-nums" aria-label={t.dash.from} />
                 <span className="text-muted">–</span>
                 <input name={`to-${w}`} type="time" step={300} defaultValue={day.to} className="input h-9 w-28 tabular-nums" aria-label={t.dash.to} />
                 {showBreak[i] ? (
-                  <span className="flex items-center gap-2 text-muted">
+                  <span className="flex items-center gap-2 text-muted animate-pop-in">
                     ⏸
                     <input name={`bfrom-${w}`} type="time" step={300} defaultValue={day.breakFrom || "13:00"} className="input h-9 w-28 tabular-nums" />
                     –
                     <input name={`bto-${w}`} type="time" step={300} defaultValue={day.breakTo || "14:00"} className="input h-9 w-28 tabular-nums" />
-                    <button type="button" className="text-muted hover:text-ink px-1 cursor-pointer" onClick={() => setShowBreak(showBreak.map((v, j) => (j === i ? false : v)))}>
+                    <button type="button" className="close-x grid size-7 place-items-center rounded-full text-muted hover:text-ink hover:bg-surface-2 cursor-pointer" onClick={() => setShowBreak(showBreak.map((v, j) => (j === i ? false : v)))}>
                       ×
                     </button>
                   </span>
                 ) : (
-                  <button type="button" className="text-accent text-sm font-medium cursor-pointer" onClick={() => setShowBreak(showBreak.map((v, j) => (j === i ? true : v)))}>
+                  <button type="button" className="link-draw text-accent text-sm font-medium cursor-pointer" onClick={() => setShowBreak(showBreak.map((v, j) => (j === i ? true : v)))}>
                     + {t.dash.addBreak}
                   </button>
                 )}
               </div>
             ) : (
-              <span className="text-sm text-muted">{t.dash.dayOff}</span>
+              <span className="text-sm text-muted animate-pop-in">{t.dash.dayOff}</span>
             )}
           </div>
         );
       })}
       <div className="flex items-center gap-3 pt-2">
-        <button className="btn-primary btn-sm" disabled={pending}>{pending ? t.common.loading : t.common.save}</button>
-        {state?.ok && <span className="text-sm text-ok animate-pop-in">{t.common.saved}</span>}
+        <button className="btn-primary btn-sm" disabled={pending}>{pending && <span className="spinner" aria-hidden />} {pending ? t.common.loading : t.common.save}</button>
+        {state?.ok && !pending && <span className="text-sm text-ok animate-pop-in">{t.common.saved}</span>}
         {state?.error && <span className="text-sm text-danger animate-pop-in">{t.dash.invalidHours}</span>}
       </div>
     </form>

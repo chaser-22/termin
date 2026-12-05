@@ -9,28 +9,32 @@ type Labels = { completed: string; noShow: string; cancel: string; restore: stri
 export function BookingActions({ id, status, labels }: { id: string; status: BookingStatus; labels: Labels }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const set = (s: BookingStatus) =>
+  const [pressed, setPressed] = useState<BookingStatus | null>(null);
+  const set = (s: BookingStatus) => {
+    // Outside the transition, so the pressed button shows its spinner at once
+    setPressed(s);
     start(async () => {
       const res = await setBookingStatus(id, s);
       setError(res?.error === "restoreConflict" ? labels.restoreConflict : res?.error ? labels.error : null);
     });
+  };
 
   return (
     <div className="space-y-2">
       {status !== "confirmed" ? (
         <button className="btn-secondary btn-sm w-full" disabled={pending} onClick={() => set("confirmed")}>
-          {labels.restore}
+          {pending && pressed === "confirmed" && <span className="spinner" aria-hidden />} {labels.restore}
         </button>
       ) : (
         <div className="grid grid-cols-3 gap-2">
           <button className="btn-secondary btn-sm text-ok" disabled={pending} onClick={() => set("completed")}>
-            {labels.completed}
+            {pending && pressed === "completed" ? <span className="spinner" aria-hidden /> : labels.completed}
           </button>
           <button className="btn-secondary btn-sm" disabled={pending} onClick={() => set("no_show")}>
-            {labels.noShow}
+            {pending && pressed === "no_show" ? <span className="spinner" aria-hidden /> : labels.noShow}
           </button>
           <button className="btn-secondary btn-sm text-danger" disabled={pending} onClick={() => set("cancelled")}>
-            {labels.cancel}
+            {pending && pressed === "cancelled" ? <span className="spinner" aria-hidden /> : labels.cancel}
           </button>
         </div>
       )}

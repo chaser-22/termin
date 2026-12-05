@@ -25,22 +25,22 @@ async function Privacy() {
   const updated = new Intl.DateTimeFormat(locale === "me" ? "sr-Latn-ME" : "en-GB", { dateStyle: "long" }).format(new Date(`${UPDATED}T12:00:00Z`));
   return (
     <div className="flex-1 flex flex-col">
-      <header className="mx-auto w-full max-w-2xl px-5 py-4 flex items-center justify-between gap-3">
+      <header className="mx-auto w-full max-w-2xl px-5 py-4 flex items-center justify-between gap-3 animate-rise">
         <Link href="/" className="btn-ghost btn-sm -ml-2">
           <ArrowLeft className="size-4" /> {t.appName}
         </Link>
         <LanguageSwitch current={locale} />
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-4 pb-16">
-        <h1 className="display text-[34px] sm:text-[44px]">{p.title}</h1>
-        <p className="mt-3 text-[17px] leading-relaxed text-muted">{p.intro}</p>
-        <p className="mt-2 text-sm text-muted">
+        <h1 className="display text-[34px] sm:text-[44px] animate-rise [animation-delay:60ms]">{p.title}</h1>
+        <p className="mt-3 text-[17px] leading-relaxed text-muted animate-rise [animation-delay:120ms]">{p.intro}</p>
+        <p className="mt-2 text-sm text-muted animate-rise [animation-delay:160ms]">
           {p.updated}: {updated}
         </p>
 
         <div className="mt-8 space-y-4">
           {p.sections.map((s) => (
-            <section key={s.title} className="card p-5 sm:p-6">
+            <section key={s.title} className="card p-5 sm:p-6 reveal">
               <h2 className="text-lg font-semibold tracking-tight">{s.title}</h2>
               {s.items && (
                 <ul className="mt-3 space-y-2 text-[15px] leading-relaxed">
@@ -61,10 +61,10 @@ async function Privacy() {
           ))}
         </div>
 
-        <section className="mt-6 rounded-[26px] border border-line p-5 sm:p-6">
+        <section className="mt-6 rounded-[26px] border border-line p-5 sm:p-6 reveal">
           <p className="font-semibold">{OPERATOR.name}</p>
           {OPERATOR.address && <p className="text-muted">{OPERATOR.address}</p>}
-          <a href={`mailto:${CONTACT.email}`} className="mt-2 inline-flex items-center gap-2 font-medium text-accent">
+          <a href={`mailto:${CONTACT.email}`} className="link-draw mt-2 inline-flex items-center gap-2 font-medium text-accent">
             <Mail className="size-4" /> {CONTACT.email}
           </a>
         </section>
