@@ -29,13 +29,13 @@ export type Vertical = {
   sub: Text;
   mock: MockData;
   /** First beat of the homepage story: how a client finds the booking page */
-  arrive: { kind: "qr" | "instagram" | "chat"; caption: Text; handle?: string };
+  arrive: { caption: Text };
 };
 
 export const VERTICALS: Vertical[] = [
   {
     slug: "stomatolozi",
-    arrive: { kind: "qr", caption: { me: "Pacijent skenira QR kod na recepciji", en: "A patient scans the QR code at reception" } },
+    arrive: { caption: { me: "Pacijent skenira QR kod na recepciji", en: "A patient scans the QR code at reception" } },
     icon: "tooth",
     setupType: "dentist",
     demo: "/demo-stomatolog",
@@ -65,7 +65,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "nokti",
-    arrive: { kind: "instagram", handle: "nailstudio.lena", caption: { me: "Klijentkinja klikne link u vašoj Instagram biografiji", en: "A client taps the link in your Instagram bio" } },
+    arrive: { caption: { me: "Klijentkinja skenira QR kod na vratima studija", en: "A client scans the QR code on the studio door" } },
     icon: "sparkles",
     setupType: "nails",
     demo: "/demo-nokti",
@@ -95,7 +95,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "berbernice",
-    arrive: { kind: "qr", caption: { me: "Klijent skenira QR kod na vratima", en: "A client scans the QR code on the door" } },
+    arrive: { caption: { me: "Klijent skenira QR kod na vratima", en: "A client scans the QR code on the door" } },
     icon: "scissors",
     setupType: "barber",
     demo: "/marko",
@@ -125,7 +125,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "masaza",
-    arrive: { kind: "qr", caption: { me: "Gost skenira QR kod u hotelskoj sobi", en: "A guest scans the QR code in their hotel room" } },
+    arrive: { caption: { me: "Gost skenira QR kod u hotelskoj sobi", en: "A guest scans the QR code in their hotel room" } },
     icon: "flower",
     setupType: "massage",
     demo: "/demo-masaza",
@@ -155,7 +155,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "fitness",
-    arrive: { kind: "instagram", handle: "joga.kotor", caption: { me: "Član klikne link u vašoj Instagram biografiji", en: "A member taps the link in your Instagram bio" } },
+    arrive: { caption: { me: "Član skenira QR kod na ulazu u salu", en: "A member scans the QR code at the studio entrance" } },
     icon: "dumbbell",
     setupType: "fitness",
     demo: "/demo-joga",
@@ -184,7 +184,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "tereni",
-    arrive: { kind: "chat", caption: { me: "Igrač otvori link iz grupe za dogovor", en: "A player opens the link shared in the group chat" } },
+    arrive: { caption: { me: "Igrač skenira QR kod na ogradi terena", en: "A player scans the QR code on the court fence" } },
     icon: "trophy",
     setupType: "court",
     demo: "/demo-padel",
@@ -212,7 +212,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "iznajmljivanje",
-    arrive: { kind: "qr", caption: { me: "Turista skenira QR kod na biciklu", en: "A tourist scans the QR code on the bike" } },
+    arrive: { caption: { me: "Turista skenira QR kod na biciklu", en: "A tourist scans the QR code on the bike" } },
     icon: "bike",
     setupType: "rental",
     demo: "/demo-rent",

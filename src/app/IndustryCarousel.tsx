@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Bell, Check, ChevronLeft, ChevronRight, Clock, Link2, Users } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Link2, Mail, Users } from "lucide-react";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import type { Vertical } from "@/lib/verticals";
 
@@ -19,11 +19,13 @@ export type CarouselCard = {
     typeLabel: string;
     items: { name: string; meta: string; price?: string; left?: number }[];
     nextFree: { day: string; time: string };
-    arrive: { kind: "qr" | "instagram" | "chat"; caption: string; handle?: string; link: string };
+    arrive: { caption: string; link: string };
+    /** The two columns of the owner's calendar: staff, rooms, courts */
+    cols: [string, string];
   };
 };
 
-type Labels = { example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string };
+type Labels = { pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string };
 
 /** The times shown around the next free one in the little booking demo */
 function nearbyTimes(time: string): string[] {
@@ -164,26 +166,26 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                   <span className="flex min-w-0 flex-col">
                     <SideLabel n={1}>{labels.clientSide}</SideLabel>
                     <span className="swipe-preview relative block flex-1 overflow-hidden rounded-[26px] border border-line/60 bg-bg/75 p-3 min-[360px]:p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
-                      <ArriveScene arrive={c.preview.arrive} initial={c.preview.initial} name={c.preview.name} />
-                      <span className="flex items-center gap-3">
-                        <span className="grid shrink-0 place-items-center size-10 rounded-full bg-accent text-accent-ink display text-[19px] ring-4 ring-[color-mix(in_srgb,var(--accent)_18%,transparent)]">{c.preview.initial}</span>
-                        <span className="min-w-0">
-                          <span className="block line-clamp-2 font-semibold text-[15.5px] leading-tight tracking-[-0.01em]">{c.preview.name}</span>
-                          <span className="mt-0.5 block truncate text-[11.5px] text-muted">{c.preview.typeLabel}</span>
-                        </span>
+                      <ArriveScene arrive={c.preview.arrive} name={c.preview.name} />
+                      {/* The booking page, as a client sees it: logo, type, name, services */}
+                      <span className="flex flex-col items-center text-center">
+                        <span className="grid shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink display text-[20px] ring-4 ring-[color-mix(in_srgb,var(--accent)_18%,transparent)]">{c.preview.initial}</span>
+                        <span className="mt-2 block max-w-full truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted">{c.preview.typeLabel}</span>
+                        <span className="mt-0.5 block line-clamp-2 display text-[19px] font-semibold leading-tight tracking-[-0.02em]">{c.preview.name}</span>
                       </span>
-                      <span className="mt-3 block space-y-1.5">
+                      <span className="mt-3 block text-center text-[13.5px] font-semibold">{c.preview.items.some((it) => it.left !== undefined) ? labels.pickClass : labels.pickService}</span>
+                      <span className="mt-2 grid grid-cols-2 gap-2">
                         {c.preview.items.map((it, n) => (
                           // Phones show two services so both sides fit; desktop shows all
-                          <span key={it.name} className={`${n >= 2 ? "hidden lg:flex" : "flex"} ${n === 0 ? "demo-pick" : ""} relative items-center justify-between gap-3 rounded-2xl border border-line/50 bg-surface/70 px-3 py-1.5 text-[13.5px]`}>
-                            <span className="min-w-0">
-                              <span className="block line-clamp-2 font-medium leading-snug">{it.name}</span>
-                              <span className="mt-0.5 flex items-center gap-1 text-[11.5px] text-muted tabular-nums">
+                          <span key={it.name} className={`${n >= 2 ? "hidden lg:flex" : "flex"} ${n === 0 ? "demo-pick" : ""} relative min-h-[66px] flex-col justify-between gap-2 rounded-2xl border border-line/50 bg-surface/70 px-3 py-2 text-[13.5px]`}>
+                            <span className="block line-clamp-2 font-semibold leading-snug">{it.name}</span>
+                            <span className="flex items-end justify-between gap-2">
+                              <span className="flex items-center gap-1 text-[11px] text-muted tabular-nums">
                                 {it.left !== undefined ? <Users className="size-3" /> : <Clock className="size-3" />}
                                 {it.left !== undefined ? `${it.meta} · ${it.left} ${labels.placesLeft}` : it.meta}
                               </span>
+                              {it.price && <span className="shrink-0 text-[14px] font-semibold tabular-nums">{it.price}</span>}
                             </span>
-                            {it.price && <span className="shrink-0 text-[14px] font-semibold tabular-nums">{it.price}</span>}
                           </span>
                         ))}
                       </span>
@@ -326,63 +328,40 @@ export function QrPattern({ seed }: { seed: string }) {
   );
 }
 
-/** Beat 1: how a client gets to the booking page */
-function ArriveScene({ arrive, initial, name }: { arrive: NonNullable<CarouselCard["preview"]>["arrive"]; initial: string; name: string }) {
+/** Beat 1: a client scans the business's QR code (the one Termin gives them to print) */
+function ArriveScene({ arrive, name }: { arrive: NonNullable<CarouselCard["preview"]>["arrive"]; name: string }) {
   return (
-    <span aria-hidden className="demo-arrive absolute inset-0 z-10 flex flex-col items-center justify-center gap-9 rounded-[inherit] bg-bg p-5 text-center">
-      {arrive.kind === "qr" && (
-        <span className="relative grid place-items-center">
-          <span className="block size-[132px] rounded-[22px] bg-surface p-3 text-ink shadow-lift ring-1 ring-line">
+    <span aria-hidden className="demo-arrive absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 rounded-[inherit] bg-bg p-5 text-center">
+      <span className="relative grid place-items-center">
+        {/* the printed sticker: QR code and the business name */}
+        <span className="relative block rounded-[22px] bg-surface p-3 text-ink shadow-lift ring-1 ring-line">
+          <span className="block size-[118px]">
             <QrPattern seed={name} />
           </span>
-          {/* a phone comes up and scans */}
-          <span className="demo-phone absolute -bottom-7 -right-14 block h-[100px] w-[56px] rounded-[14px] border-[3px] border-ink/80 bg-bg shadow-lift">
-            <span className="absolute inset-x-2 top-3 bottom-3 overflow-hidden rounded-[8px] bg-accent-soft">
-              <span className="demo-scan absolute inset-x-0 h-[2px] bg-accent shadow-[0_0_12px_var(--accent)]" />
-            </span>
+          <span className="mt-2 block max-w-[118px] truncate text-center text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted">{name}</span>
+          {/* the camera locks on */}
+          <span className="demo-qrframe absolute -inset-1.5 rounded-[26px] ring-[3px] ring-accent" />
+        </span>
+        {/* a phone comes up and scans */}
+        <span className="demo-phone absolute -bottom-8 -right-[68px] block h-[124px] w-[68px] rounded-[16px] border-[3px] border-ink/80 bg-bg shadow-lift">
+          <span className="absolute inset-x-1.5 top-4 bottom-3 overflow-hidden rounded-[9px] bg-accent-soft">
+            <span className="absolute inset-3 rounded-[6px] ring-2 ring-accent/70" />
+            <span className="demo-scan absolute inset-x-0 h-[2px] bg-accent shadow-[0_0_12px_var(--accent)]" />
           </span>
         </span>
-      )}
-      {arrive.kind === "instagram" && (
-        <span className="w-full max-w-[250px] rounded-[22px] bg-surface p-3 min-[360px]:p-4 text-left shadow-lift ring-1 ring-line">
-          <span className="flex items-center gap-3">
-            <span className="grid size-10 min-[360px]:size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink display text-[18px] min-[360px]:text-[20px] ring-2 ring-accent ring-offset-2 ring-offset-surface">{initial}</span>
-            <span className="min-w-0">
-              <span className="block truncate text-[12.5px] min-[360px]:text-[13.5px] font-semibold">{arrive.handle}</span>
-              <span className="mt-1.5 flex gap-1.5">
-                <span className="block h-1.5 w-8 rounded-full bg-line" />
-                <span className="block h-1.5 w-8 rounded-full bg-line" />
-                <span className="block h-1.5 w-8 rounded-full bg-line" />
-              </span>
-            </span>
-          </span>
-          <span className="mt-3 block text-[12px] font-semibold">{name}</span>
-          <span className="mt-1 block h-1.5 w-4/5 rounded-full bg-line" />
-          <span className="demo-link relative mt-2 inline-flex items-center gap-1 rounded-md px-1 text-[12px] font-semibold text-accent">
-            <Link2 className="size-3.5" /> {arrive.link}
-          </span>
-        </span>
-      )}
-      {arrive.kind === "chat" && (
-        <span className="w-full max-w-[250px] space-y-2 text-left">
-          <span className="block w-3/4 rounded-[16px] rounded-bl-md bg-surface px-3.5 py-2 text-[12.5px] shadow-soft ring-1 ring-line">
-            <span className="block h-1.5 w-full rounded-full bg-line" />
-            <span className="mt-1.5 block h-1.5 w-2/3 rounded-full bg-line" />
-          </span>
-          <span className="demo-link relative ml-auto block w-[88%] rounded-[16px] rounded-br-md bg-accent px-3.5 py-2.5 text-[12.5px] text-accent-ink shadow-soft">
-            <span className="flex items-center gap-1.5 font-semibold">
-              <Link2 className="size-3.5" /> {arrive.link}
-            </span>
-            <span className="mt-0.5 block opacity-85">{name}</span>
-          </span>
-        </span>
-      )}
+      </span>
+      {/* what the phone offers, like the camera's link banner */}
+      <span className="demo-banner mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-[12.5px] font-semibold text-accent-ink shadow-lift">
+        <Link2 className="size-3.5 shrink-0" />
+        <span className="truncate">{arrive.link}</span>
+      </span>
       <span className="max-w-[240px] text-[14px] font-medium leading-snug">{arrive.caption}</span>
     </span>
   );
 }
 
-/** The owner's side: today's calendar, where the client's booking lands. */
+/** The owner's side: the calendar as the dashboard shows it, one column per person or
+ *  room, and the client's booking landing in a free slot. */
 function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["preview"]>; labels: Labels }) {
   const at = (d: number) => {
     const [h, m] = preview.nextFree.time.split(":").map(Number);
@@ -390,47 +369,73 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
     return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
   };
   const service = preview.items[0]?.name ?? "";
+  const ROW = 40; // px per hour
+  const busy: [number, number][] = [[0, 0], [0, 3], [1, 1], [1, 3]]; // [column, row]
   return (
     <span className="flex min-w-0 flex-col">
       <SideLabel n={2} owner>
         {labels.ownerSide}
       </SideLabel>
       <span className="demo-owner-panel relative block flex-1 overflow-hidden rounded-[26px] border border-line/60 bg-surface/60 p-3 min-[360px]:p-4">
-        {/* The title bar; the notification drops in over it, never over the rows */}
-        <span className="relative block h-[52px]">
-          <span className="absolute inset-0 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
-            {labels.yourCalendar}
-            <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] tracking-normal text-bg normal-case">{labels.today}</span>
+        {/* The title bar like the dashboard's; the email alert drops in over it, never over the grid */}
+        <span className="relative block h-[44px]">
+          <span className="absolute inset-0 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">{labels.yourCalendar}</span>
+            <span className="flex items-center gap-1">
+              <span className="grid size-6 place-items-center rounded-full border border-line/70 text-muted">
+                <ChevronLeft className="size-3.5" />
+              </span>
+              <span className="rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-bg">{labels.today}</span>
+              <span className="grid size-6 place-items-center rounded-full border border-line/70 text-muted">
+                <ChevronRight className="size-3.5" />
+              </span>
+            </span>
           </span>
           <span className="demo-toast absolute inset-0 z-10 flex items-center gap-2.5 rounded-2xl bg-surface px-2.5 shadow-lift ring-1 ring-line">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
-              <Bell className="size-4" />
+              <Mail className="size-4" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block text-[12.5px] font-semibold">{labels.newBooking}</span>
-              <span className="block line-clamp-2 text-[11.5px] leading-tight text-muted">
+              <span className="block text-[12.5px] font-semibold">Email · {labels.newBooking}</span>
+              <span className="block truncate text-[11.5px] leading-tight text-muted">
                 {at(0)} · Ana · {service}
               </span>
             </span>
           </span>
         </span>
-        <span className="mt-2 block space-y-1.5">
-          {[
-            { time: at(-60), kind: "busy" as const },
-            { time: at(0), kind: "new" as const },
-            { time: at(60), kind: "free" as const },
-            { time: at(120), kind: "busy" as const },
-          ].map((r, n) => (
-            <span key={r.time} className={`${n === 3 ? "hidden lg:flex" : "flex"} items-center gap-2.5 text-[12px]`}>
-              <span className={`w-10 shrink-0 tabular-nums ${r.kind === "new" ? "font-semibold" : "text-muted"}`}>{r.time}</span>
-              {r.kind === "busy" && <span className="flex-1 rounded-lg bg-line/60 px-2.5 py-1.5 text-muted">{labels.busy}</span>}
-              {r.kind === "free" && <span className="flex-1 rounded-lg border border-dashed border-line px-2.5 py-1.5">&nbsp;</span>}
-              {r.kind === "new" && (
-                <span className="relative flex-1 overflow-hidden rounded-lg border border-dashed border-line px-2.5 py-1.5">
-                  <span className="demo-slot-fill absolute inset-0 bg-accent" />
-                  <span className="demo-slot-text relative block line-clamp-2 font-semibold leading-snug text-accent-ink">Ana · {service}</span>
-                </span>
-              )}
+        <span className="mt-2 grid grid-cols-[34px_minmax(0,1fr)_minmax(0,1fr)] gap-x-1.5">
+          <span className="block">
+            <span className="block h-6" />
+            {[-60, 0, 60, 120].map((d) => (
+              <span key={d} className="block text-[11px] tabular-nums text-muted" style={{ height: ROW }}>
+                {at(d)}
+              </span>
+            ))}
+          </span>
+          {[0, 1].map((col) => (
+            <span key={col} className="block min-w-0">
+              <span className="block h-6 truncate px-0.5 text-[11.5px] font-semibold text-muted">{preview.cols[col]}</span>
+              <span
+                className="relative block overflow-hidden rounded-xl border border-line/50 bg-[repeating-linear-gradient(to_bottom,transparent_0_39px,color-mix(in_srgb,var(--line)_70%,transparent)_39px_40px)]"
+                style={{ height: ROW * 4 }}
+              >
+                {busy
+                  .filter(([c]) => c === col)
+                  .map(([, row]) => (
+                    <span key={row} className="absolute inset-x-1 flex items-center rounded-lg bg-line/60 px-2 text-[11.5px] text-muted" style={{ top: row * ROW + 4, height: ROW - 8 }}>
+                      {labels.busy}
+                    </span>
+                  ))}
+                {col === 0 && (
+                  // the client's booking lands here
+                  <span className="absolute inset-x-1 overflow-hidden rounded-lg border border-dashed border-line" style={{ top: ROW + 4, height: ROW - 8 }}>
+                    <span className="demo-slot-fill absolute inset-0 bg-accent" />
+                    <span className="demo-slot-text relative flex h-full items-center px-2 text-[11.5px] font-semibold leading-tight text-accent-ink">
+                      <span className="line-clamp-2">Ana · {service}</span>
+                    </span>
+                  </span>
+                )}
+              </span>
             </span>
           ))}
         </span>

@@ -28,6 +28,17 @@ export default function Home() {
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
+/** The two columns of the owner's calendar: staff, rooms, courts */
+const DEMO_COLS: Record<string, Record<"me" | "en", [string, string]>> = {
+  nokti: { me: ["Lena", "Mia"], en: ["Lena", "Mia"] },
+  berbernice: { me: ["Marko", "Nemanja"], en: ["Marko", "Nemanja"] },
+  masaza: { me: ["Soba 1", "Soba 2"], en: ["Room 1", "Room 2"] },
+  stomatolozi: { me: ["Ordinacija 1", "Ordinacija 2"], en: ["Room 1", "Room 2"] },
+  fitness: { me: ["Sala 1", "Sala 2"], en: ["Studio 1", "Studio 2"] },
+  tereni: { me: ["Teren 1", "Teren 2"], en: ["Court 1", "Court 2"] },
+  iznajmljivanje: { me: ["Bicikli", "Kajaci"], en: ["Bikes", "Kayaks"] },
+};
+
 // For visitors from the Termin Instagram bio: one sentence, then a demo for their kind of business.
 async function Landing() {
   const { locale, t } = await getDict();
@@ -45,7 +56,8 @@ async function Landing() {
         typeLabel: v.mock.typeLabel[locale],
         items: v.mock.items.slice(0, 4).map((it) => ({ name: it.name[locale], meta: it.meta, price: it.price, left: it.left })),
         nextFree: { day: v.mock.pill.day[locale], time: v.mock.pill.time },
-        arrive: { kind: v.arrive.kind, caption: v.arrive.caption[locale], handle: v.arrive.handle, link: `termin.me/${slugify(v.mock.name)}` },
+        arrive: { caption: v.arrive.caption[locale], link: `termin.me/${slugify(v.mock.name)}` },
+        cols: DEMO_COLS[v.slug]?.[locale] ?? ["", ""],
       },
     })),
     { slug: "other", href: "/start", icon: "more" as const, title: h.other, line: h.otherLine },
@@ -119,6 +131,8 @@ async function Landing() {
             <IndustryCarousel
               cards={cards}
               labels={{
+                pickService: h.pickService,
+                pickClass: h.pickClass,
                 example: h.example,
                 nextFree: t.book.nextFree,
                 open: h.seeHow,

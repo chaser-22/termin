@@ -543,21 +543,22 @@ input[type="radio"] {
   }
 }
 
-/* Split story: the centred card shows both sides of one booking at once.
-   0-14%   how the client arrives (QR code, Instagram link or group chat)
-   18-48%  they pick a service and a time, and tap Potvrdi
-   48-58%  a dot travels from Potvrdi to the owner's calendar
-   58-94%  the owner gets the notification and the slot fills, while the
-           client sees "booked"
-   One shared timeline (--loop); only the centred card plays; nothing moves
-   for reduced motion (the card is then just both static screens). */
+/* Split story: the centred card shows both sides of one booking at once, on one
+   shared 11 s timeline (--loop). Only the centred card plays; nothing moves for
+   reduced motion (the card is then just both static screens).
+   0-22%   a client scans the QR code on the business's sticker with their phone
+   26-60%  the booking page opens: they pick a service and a time, and tap Potvrdi
+   57-66%  a dot travels from Potvrdi to the owner's calendar
+   64-95%  the owner gets the email and the slot fills, while the client sees "booked" */
 .swipe {
-  --loop: 7s;
+  --loop: 11s;
 }
 .demo-times,
 .demo-booked,
 .demo-confirm,
 .demo-arrive,
+.demo-banner,
+.demo-qrframe,
 .split-dot {
   opacity: 0;
   pointer-events: none;
@@ -568,7 +569,6 @@ input[type="radio"] {
 }
 .demo-pick::after,
 .demo-time::after,
-.demo-link::after,
 .demo-confirm::after {
   /* the tap */
   content: "";
@@ -590,12 +590,11 @@ input[type="radio"] {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .swipe-card[aria-current] :is(.demo-arrive, .demo-phone, .demo-scan, .demo-pick, .demo-next, .demo-times, .demo-time, .demo-confirm, .demo-booked, .demo-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
+  .swipe-card[aria-current] :is(.demo-arrive, .demo-phone, .demo-scan, .demo-banner, .demo-qrframe, .demo-pick, .demo-next, .demo-times, .demo-time, .demo-confirm, .demo-booked, .demo-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
     animation-duration: var(--loop);
     animation-iteration-count: infinite;
     animation-timing-function: var(--ease-out-soft);
   }
-  .swipe-card[aria-current] .demo-link::after,
   .swipe-card[aria-current] .demo-pick::after,
   .swipe-card[aria-current] .demo-time::after,
   .swipe-card[aria-current] .demo-confirm::after {
@@ -606,7 +605,8 @@ input[type="radio"] {
   .swipe-card[aria-current] .demo-arrive { animation-name: demo-arrive; }
   .swipe-card[aria-current] .demo-phone { animation-name: demo-phone; }
   .swipe-card[aria-current] .demo-scan { animation-name: demo-scan; }
-  .swipe-card[aria-current] .demo-link::after { animation-name: demo-tap-0; }
+  .swipe-card[aria-current] .demo-qrframe { animation-name: demo-qrframe; }
+  .swipe-card[aria-current] .demo-banner { animation-name: demo-banner; }
   .swipe-card[aria-current] .demo-pick { animation-name: demo-pick; }
   .swipe-card[aria-current] .demo-pick::after { animation-name: demo-tap-1; }
   .swipe-card[aria-current] .demo-next { animation-name: demo-next; }
@@ -643,35 +643,41 @@ input[type="radio"] {
   from { opacity: 0; }
 }
 
-/* ---- 1. arrive */
+/* ---- 1. the client scans the QR code */
 @keyframes demo-arrive {
-  0%, 12% { opacity: 1; }
-  16%, 96% { opacity: 0; }
+  0%, 21% { opacity: 1; }
+  25%, 97% { opacity: 0; }
   100% { opacity: 1; }
 }
 @keyframes demo-phone {
-  0% { translate: 18px 40px; rotate: 8deg; opacity: 0; }
+  0% { translate: 18px 46px; rotate: 8deg; opacity: 0; }
   5%, 100% { translate: 0 0; rotate: -6deg; opacity: 1; }
 }
 @keyframes demo-scan {
-  0%, 4% { top: 0; opacity: 0; }
-  5% { opacity: 1; }
-  11% { top: calc(100% - 2px); opacity: 1; }
-  12%, 100% { top: calc(100% - 2px); opacity: 0; }
+  0%, 6% { top: 0; opacity: 0; }
+  8% { opacity: 1; }
+  15% { top: calc(100% - 2px); opacity: 1; }
+  16%, 100% { top: calc(100% - 2px); opacity: 0; }
 }
-@keyframes demo-tap-0 {
-  0%, 7% { opacity: 0; scale: 0.9; }
-  9% { opacity: 0.3; scale: 1; }
-  14%, 100% { opacity: 0; scale: 1.08; }
+/* the camera locks onto the code, then the link appears */
+@keyframes demo-qrframe {
+  0%, 14% { opacity: 0; scale: 1.08; }
+  17%, 23% { opacity: 1; scale: 1; }
+  26%, 100% { opacity: 0; scale: 1; }
+}
+@keyframes demo-banner {
+  0%, 16% { opacity: 0; translate: 0 8px; }
+  19%, 22% { opacity: 1; translate: 0 0; }
+  25%, 100% { opacity: 0; translate: 0 0; }
 }
 
-/* ---- 2. book */
+/* ---- 2. the booking page: pick a service, pick a time, confirm */
 @keyframes demo-pick {
-  0%, 19% {
+  0%, 29% {
     border-color: color-mix(in srgb, var(--line) 50%, transparent);
     background-color: color-mix(in srgb, var(--surface) 70%, transparent);
   }
-  21%, 94% {
+  31%, 94% {
     border-color: var(--accent);
     background-color: var(--accent-soft);
   }
@@ -681,99 +687,99 @@ input[type="radio"] {
   }
 }
 @keyframes demo-tap-1 {
-  0%, 18% { opacity: 0; scale: 0.9; }
-  20% { opacity: 0.35; scale: 1; }
-  26%, 100% { opacity: 0; scale: 1.04; }
+  0%, 28% { opacity: 0; scale: 0.9; }
+  30% { opacity: 0.35; scale: 1; }
+  36%, 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes demo-next {
-  0%, 24% { opacity: 1; translate: 0 0; }
-  27%, 96% { opacity: 0; translate: 0 -14px; }
+  0%, 34% { opacity: 1; translate: 0 0; }
+  37%, 96% { opacity: 0; translate: 0 -14px; }
   100% { opacity: 1; translate: 0 0; }
 }
 @keyframes demo-times {
-  0%, 26% { opacity: 0; translate: 0 14px; }
-  29%, 38% { opacity: 1; translate: 0 0; }
-  41%, 100% { opacity: 0; translate: 0 -14px; }
+  0%, 36% { opacity: 0; translate: 0 14px; }
+  39%, 47% { opacity: 1; translate: 0 0; }
+  50%, 100% { opacity: 0; translate: 0 -14px; }
 }
 @keyframes demo-time {
-  0%, 32% { background-color: transparent; color: inherit; }
-  34%, 100% { background-color: var(--accent); color: var(--accent-ink); }
+  0%, 42% { background-color: transparent; color: inherit; }
+  44%, 100% { background-color: var(--accent); color: var(--accent-ink); }
 }
 @keyframes demo-tap-2 {
-  0%, 32% { opacity: 0; scale: 0.8; }
-  34% { opacity: 0.5; scale: 1; }
-  40%, 100% { opacity: 0; scale: 1.5; }
+  0%, 42% { opacity: 0; scale: 0.8; }
+  44% { opacity: 0.5; scale: 1; }
+  50%, 100% { opacity: 0; scale: 1.5; }
 }
 @keyframes demo-confirm {
-  0%, 40% { opacity: 0; scale: 0.9; }
-  43% { opacity: 1; scale: 1; }
-  47% { opacity: 1; scale: 1; }
-  49% { opacity: 1; scale: 0.94; }
-  51% { opacity: 1; scale: 1; }
-  54%, 100% { opacity: 0; scale: 1; }
+  0%, 49% { opacity: 0; scale: 0.9; }
+  52% { opacity: 1; scale: 1; }
+  55% { opacity: 1; scale: 1; }
+  57% { opacity: 1; scale: 0.94; }
+  59% { opacity: 1; scale: 1; }
+  62%, 100% { opacity: 0; scale: 1; }
 }
 @keyframes demo-tap-3 {
-  0%, 47% { opacity: 0; }
-  49% { opacity: 0.25; }
-  54%, 100% { opacity: 0; }
+  0%, 55% { opacity: 0; }
+  57% { opacity: 0.25; }
+  62%, 100% { opacity: 0; }
 }
 @keyframes demo-booked {
-  0%, 53% { opacity: 0; translate: 0 14px; }
-  57%, 94% { opacity: 1; translate: 0 0; }
+  0%, 61% { opacity: 0; translate: 0 14px; }
+  65%, 94% { opacity: 1; translate: 0 0; }
   98%, 100% { opacity: 0; translate: 0 0; }
 }
 @keyframes demo-check {
-  0%, 55% { scale: 0.4; }
-  60% { scale: 1.12; }
-  64%, 100% { scale: 1; }
+  0%, 63% { scale: 0.4; }
+  68% { scale: 1.12; }
+  72%, 100% { scale: 1; }
 }
 
 /* ---- 3. it travels to the owner */
 @keyframes split-dot-y {
-  0%, 48% { top: 0; opacity: 0; }
-  50% { top: 0; opacity: 1; }
-  57% { top: 100%; opacity: 1; }
-  60%, 100% { top: 100%; opacity: 0; }
+  0%, 56% { top: 0; opacity: 0; }
+  58% { top: 0; opacity: 1; }
+  65% { top: 100%; opacity: 1; }
+  68%, 100% { top: 100%; opacity: 0; }
 }
 @keyframes split-dot-x {
-  0%, 48% { left: 0; opacity: 0; }
-  50% { left: 0; opacity: 1; }
-  57% { left: 100%; opacity: 1; }
-  60%, 100% { left: 100%; opacity: 0; }
+  0%, 56% { left: 0; opacity: 0; }
+  58% { left: 0; opacity: 1; }
+  65% { left: 100%; opacity: 1; }
+  68%, 100% { left: 100%; opacity: 0; }
 }
 
 /* ---- 4. the owner sees it */
 @keyframes demo-toast {
-  0%, 57% { opacity: 0; translate: 0 -12px; }
-  61%, 92% { opacity: 1; translate: 0 0; }
+  0%, 65% { opacity: 0; translate: 0 -12px; }
+  69%, 92% { opacity: 1; translate: 0 0; }
   97%, 100% { opacity: 0; translate: 0 -12px; }
 }
 @keyframes demo-slot-fill {
-  0%, 62% { scale: 0 1; }
-  68%, 94% { scale: 1 1; }
+  0%, 70% { scale: 0 1; }
+  76%, 94% { scale: 1 1; }
   99%, 100% { scale: 0 1; }
 }
 @keyframes demo-slot-text {
-  0%, 65% { opacity: 0; }
-  70%, 94% { opacity: 1; }
+  0%, 73% { opacity: 0; }
+  78%, 94% { opacity: 1; }
   98%, 100% { opacity: 0; }
 }
 /* the owner's label lights up as the booking lands */
 @keyframes demo-owner-label {
-  0%, 57% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
-  61% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
-  66%, 84% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
-  90%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  0%, 65% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  69% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
+  74%, 86% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
+  92%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
 }
 @keyframes demo-owner-label-n {
-  0%, 57% { background-color: var(--accent); color: var(--accent-ink); }
-  61%, 84% { background-color: var(--accent-ink); color: var(--accent); }
-  90%, 100% { background-color: var(--accent); color: var(--accent-ink); }
+  0%, 65% { background-color: var(--accent); color: var(--accent-ink); }
+  69%, 86% { background-color: var(--accent-ink); color: var(--accent); }
+  92%, 100% { background-color: var(--accent); color: var(--accent-ink); }
 }
 @keyframes demo-owner-glow {
-  0%, 57% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
-  61% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
-  80%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  0%, 65% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  69% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+  86%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
 }
 
 /* "What else you get" tiles: a 4s loop each, only while the tile is on screen.
