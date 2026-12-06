@@ -29,13 +29,13 @@ export type Vertical = {
   sub: Text;
   mock: MockData;
   /** First beat of the homepage story: how a client finds the booking page */
-  arrive: { kind: "instagram" | "web"; caption: Text };
+  arrive: { caption: Text };
 };
 
 export const VERTICALS: Vertical[] = [
   {
     slug: "stomatolozi",
-    arrive: { kind: "web", caption: { me: "Pacijent otvara vašu web stranicu i klikne na zakazivanje", en: "A patient opens your website and taps to book" } },
+    arrive: { caption: { me: "Pacijent klikne link u vašem Instagram profilu", en: "A patient taps the link in your Instagram profile" } },
     icon: "tooth",
     setupType: "dentist",
     demo: "/demo-stomatolog",
@@ -65,7 +65,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "nokti",
-    arrive: { kind: "instagram", caption: { me: "Klijentkinja klikne link u vašem Instagram profilu", en: "A client taps the link in your Instagram profile" } },
+    arrive: { caption: { me: "Klijentkinja klikne link u vašem Instagram profilu", en: "A client taps the link in your Instagram profile" } },
     icon: "sparkles",
     setupType: "nails",
     demo: "/demo-nokti",
@@ -95,7 +95,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "berbernice",
-    arrive: { kind: "instagram", caption: { me: "Klijent klikne link u vašem Instagram profilu", en: "A client taps the link in your Instagram profile" } },
+    arrive: { caption: { me: "Klijent klikne link u vašem Instagram profilu", en: "A client taps the link in your Instagram profile" } },
     icon: "scissors",
     setupType: "barber",
     demo: "/marko",
@@ -125,7 +125,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "masaza",
-    arrive: { kind: "web", caption: { me: "Gost otvara vašu web stranicu i klikne na zakazivanje", en: "A guest opens your website and taps to book" } },
+    arrive: { caption: { me: "Gost klikne link u vašem Instagram profilu", en: "A guest taps the link in your Instagram profile" } },
     icon: "flower",
     setupType: "massage",
     demo: "/demo-masaza",
@@ -155,7 +155,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "fitness",
-    arrive: { kind: "instagram", caption: { me: "Član klikne link u vašem Instagram profilu", en: "A member taps the link in your Instagram profile" } },
+    arrive: { caption: { me: "Član klikne link u vašem Instagram profilu", en: "A member taps the link in your Instagram profile" } },
     icon: "dumbbell",
     setupType: "fitness",
     demo: "/demo-joga",
@@ -184,7 +184,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "tereni",
-    arrive: { kind: "instagram", caption: { me: "Igrač klikne link u vašem Instagram profilu", en: "A player taps the link in your Instagram profile" } },
+    arrive: { caption: { me: "Igrač klikne link u vašem Instagram profilu", en: "A player taps the link in your Instagram profile" } },
     icon: "trophy",
     setupType: "court",
     demo: "/demo-padel",
@@ -212,7 +212,7 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "iznajmljivanje",
-    arrive: { kind: "web", caption: { me: "Turista otvara vašu web stranicu i klikne na zakazivanje", en: "A tourist opens your website and taps to book" } },
+    arrive: { caption: { me: "Turista klikne link u vašem Instagram profilu", en: "A tourist taps the link in your Instagram profile" } },
     icon: "bike",
     setupType: "rental",
     demo: "/demo-rent",

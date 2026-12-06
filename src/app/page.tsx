@@ -56,7 +56,7 @@ async function Landing() {
         typeLabel: v.mock.typeLabel[locale],
         items: v.mock.items.slice(0, 4).map((it) => ({ name: it.name[locale], meta: it.meta, price: it.price, left: it.left })),
         nextFree: { day: v.mock.pill.day[locale], time: v.mock.pill.time },
-        arrive: { kind: v.arrive.kind, cta: locale === "me" ? "Zakažite online" : "Book online", caption: v.arrive.caption[locale], link: `termin.me/${slugify(v.mock.name)}` },
+        arrive: { caption: v.arrive.caption[locale], link: `termin.me/${slugify(v.mock.name)}` },
         cols: DEMO_COLS[v.slug]?.[locale] ?? ["", ""],
       },
     })),

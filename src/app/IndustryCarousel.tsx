@@ -19,7 +19,7 @@ export type CarouselCard = {
     typeLabel: string;
     items: { name: string; meta: string; price?: string; left?: number }[];
     nextFree: { day: string; time: string };
-    arrive: { kind: "instagram" | "web"; cta: string; caption: string; link: string };
+    arrive: { caption: string; link: string };
     /** The two columns of the owner's calendar: staff, rooms, courts */
     cols: [string, string];
   };
@@ -166,7 +166,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                   <span className="flex min-w-0 flex-col">
                     <SideLabel n={1}>{labels.clientSide}</SideLabel>
                     <span className="swipe-preview relative block flex-1 overflow-hidden rounded-[26px] border border-line/60 bg-bg/75 p-3 min-[360px]:p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
-                      <ArriveScene arrive={c.preview.arrive} name={c.preview.name} />
+                      <ArriveScene arrive={c.preview.arrive} name={c.preview.name} bio={c.preview.typeLabel} initial={c.preview.initial} />
                       {/* The booking page, as a client sees it: logo, type, name, services */}
                       <span className="flex flex-col items-center text-center">
                         <span className="grid shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink display text-[20px] ring-4 ring-[color-mix(in_srgb,var(--accent)_18%,transparent)]">{c.preview.initial}</span>
@@ -329,54 +329,42 @@ export function QrPattern({ seed }: { seed: string }) {
 }
 
 /** Beat 1: a client scans the business's QR code (the one Termin gives them to print) */
-function ArriveScene({ arrive, name }: { arrive: NonNullable<CarouselCard["preview"]>["arrive"]; name: string }) {
+function ArriveScene({ arrive, name, bio, initial }: { arrive: NonNullable<CarouselCard["preview"]>["arrive"]; name: string; bio: string; initial: string }) {
   const handle = arrive.link.replace("termin.me/", "");
   return (
-    <span aria-hidden className="demo-arrive absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 rounded-[inherit] bg-bg p-5 text-center">
-      <span className="relative block w-full max-w-[250px]">
-        {arrive.kind === "instagram" ? (
-          /* an Instagram profile with the booking link in the bio */
-          <span className="block rounded-[22px] bg-surface p-4 text-left text-ink shadow-lift ring-1 ring-line">
-            <span className="flex items-center gap-3">
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink display text-[20px] ring-2 ring-offset-2 ring-offset-surface ring-accent">{name.charAt(0)}</span>
-              <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-semibold">@{handle}</span>
-                <span className="mt-1 flex gap-3 text-[10.5px] text-muted"><span><b className="text-ink">248</b> posts</span><span><b className="text-ink">1.9k</b> followers</span></span>
-              </span>
-            </span>
-            <span className="mt-2.5 block truncate text-[12px] font-semibold">{name}</span>
-            <span className="relative mt-1.5 block">
-              <span className="inline-flex max-w-full items-center gap-1.5 text-[12.5px] font-semibold text-[#2f6fdb]">
-                <Link2 className="size-3.5 shrink-0" />
-                <span className="truncate">{arrive.link}</span>
-              </span>
-              <span className="demo-qrframe absolute -inset-x-1.5 -inset-y-1 rounded-lg ring-[3px] ring-accent" />
-              <span className="demo-phone absolute left-14 -top-1 block size-8 rounded-full bg-ink/25 ring-2 ring-ink/40" />
-            </span>
+    <span aria-hidden className="demo-arrive absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-bg p-4 text-center">
+      {/* an Instagram profile, with the booking link in the bio */}
+      <span className="block w-full max-w-[260px] rounded-[22px] bg-surface p-3.5 text-left text-ink shadow-lift ring-1 ring-line">
+        <span className="flex items-center justify-between text-[12px] font-semibold">
+          <span className="truncate">{handle}</span>
+          <span className="flex gap-0.5"><span className="size-1 rounded-full bg-ink" /><span className="size-1 rounded-full bg-ink" /><span className="size-1 rounded-full bg-ink" /></span>
+        </span>
+        <span className="mt-2.5 flex items-center gap-3">
+          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-accent text-accent-ink display text-[22px] ring-2 ring-offset-2 ring-offset-surface ring-accent">{initial}</span>
+          <span className="grid flex-1 grid-cols-3 text-center leading-tight">
+            <span><b className="block text-[13px]">248</b><span className="text-[9.5px] text-muted">posts</span></span>
+            <span><b className="block text-[13px]">1.9k</b><span className="text-[9.5px] text-muted">followers</span></span>
+            <span><b className="block text-[13px]">310</b><span className="text-[9.5px] text-muted">following</span></span>
           </span>
-        ) : (
-          /* the business's own web page with a booking button */
-          <span className="block overflow-hidden rounded-[18px] bg-surface text-left text-ink shadow-lift ring-1 ring-line">
-            <span className="flex items-center gap-1.5 border-b border-line/70 bg-bg/60 px-3 py-2">
-              <span className="size-2 rounded-full bg-line" /><span className="size-2 rounded-full bg-line" /><span className="size-2 rounded-full bg-line" />
-              <span className="ml-1.5 min-w-0 flex-1 truncate rounded-full bg-surface px-2.5 py-0.5 text-[10.5px] text-muted ring-1 ring-line/70">{handle}.me</span>
-            </span>
-            <span className="block p-4">
-              <span className="block truncate display text-[17px] font-semibold leading-tight">{name}</span>
-              <span className="mt-2 block h-1.5 w-4/5 rounded-full bg-line/70" />
-              <span className="mt-1.5 block h-1.5 w-3/5 rounded-full bg-line/70" />
-              <span className="relative mt-3.5 inline-block">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-[12.5px] font-semibold text-accent-ink">
-                  <Link2 className="size-3.5" /> {arrive.cta}
-                </span>
-                <span className="demo-qrframe absolute -inset-1 rounded-full ring-[3px] ring-accent" />
-                <span className="demo-phone absolute right-3 -top-1 block size-8 rounded-full bg-ink/25 ring-2 ring-ink/40" />
-              </span>
-            </span>
+        </span>
+        <span className="mt-2 block truncate text-[12px] font-semibold">{name}</span>
+        <span className="block truncate text-[11px] text-muted">{bio}</span>
+        <span className="relative mt-1 block">
+          <span className="inline-flex max-w-full items-center gap-1 text-[12px] font-semibold text-[#2f6fdb]">
+            <Link2 className="size-3.5 shrink-0" />
+            <span className="truncate">{arrive.link}</span>
           </span>
-        )}
+          <span className="demo-qrframe absolute -inset-x-1.5 -inset-y-1 rounded-lg ring-[3px] ring-accent" />
+          {/* a fingertip lands on the link and presses it */}
+          <span className="demo-phone absolute left-14 -top-1 block size-8 rounded-full bg-ink/25 ring-2 ring-ink/40" />
+        </span>
+        <span className="mt-2.5 grid grid-cols-3 gap-1">
+          {[0, 1, 2].map((k) => (
+            <span key={k} className="aspect-square rounded-md bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_45%,transparent))]" style={{ opacity: 1 - k * 0.18 }} />
+          ))}
+        </span>
       </span>
-      <span className="max-w-[250px] text-[14px] font-medium leading-snug">{arrive.caption}</span>
+      <span className="max-w-[250px] text-[13.5px] font-medium leading-snug">{arrive.caption}</span>
     </span>
   );
 }
