@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users, BatteryFull, Wifi, Calendar, Camera, Cloud, Compass, MapPin, MessageCircle, Music, Phone, Settings, ChevronDown, SquarePlus, Menu, Image as ImageIcon, Calculator, StickyNote, Wallet } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users, BatteryFull, Wifi, Calendar, Camera, Cloud, Compass, MapPin, MessageCircle, Music, Phone, Settings, ChevronDown, SquarePlus, Menu, Image as ImageIcon, Calculator, StickyNote, Wallet, House, Search, Clapperboard, User } from "lucide-react";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import type { Vertical } from "@/lib/verticals";
 
@@ -413,59 +413,65 @@ function HomeScene() {
   );
 }
 
+/** The Instagram app, full screen on the phone: the business's profile with the booking
+ *  link in the bio. A fingertip presses the link. */
 function ArriveScene({ arrive, name, bio, initial }: { arrive: NonNullable<CarouselCard["preview"]>["arrive"]; name: string; bio: string; initial: string }) {
   const handle = arrive.link.replace("termin.me/", "");
   return (
-    <span aria-hidden className="demo-arrive absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-bg p-4 pt-12 text-center">
-      {/* an Instagram profile, with the booking link in the bio */}
-      <span className="block w-full max-w-[310px] rounded-[24px] bg-surface p-4 text-left text-ink shadow-lift ring-1 ring-line">
-        <span className="flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-1 text-[15px] font-bold">
-            <span className="truncate">{handle}</span>
-            <ChevronDown className="size-4 shrink-0" />
-          </span>
-          <span className="flex shrink-0 items-center gap-3">
-            <SquarePlus className="size-[18px]" />
-            <Menu className="size-[18px]" />
-          </span>
+    <span aria-hidden className="demo-arrive absolute inset-0 z-10 flex flex-col rounded-[inherit] bg-bg px-4 pb-6 pt-11 text-left text-ink">
+      <span className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-1 text-[16px] font-bold">
+          <span className="truncate">{handle}</span>
+          <ChevronDown className="size-4 shrink-0" />
         </span>
-        <span className="mt-3 flex items-center gap-4">
-          <span className="grid size-[68px] shrink-0 place-items-center rounded-full bg-accent text-accent-ink display text-[26px] ring-2 ring-offset-2 ring-offset-surface ring-accent">{initial}</span>
-          <span className="grid flex-1 grid-cols-3 text-center leading-tight">
-            <span><b className="block text-[15px]">248</b><span className="text-[11px] text-muted">posts</span></span>
-            <span><b className="block text-[15px]">1.9k</b><span className="text-[11px] text-muted">followers</span></span>
-            <span><b className="block text-[15px]">310</b><span className="text-[11px] text-muted">following</span></span>
-          </span>
-        </span>
-        <span className="mt-2.5 block truncate text-[14px] font-semibold">{name}</span>
-        <span className="block truncate text-[12.5px] text-muted">{bio}</span>
-        <span className="block truncate text-[13px]">{arrive.bio2}</span>
-        <span className="relative mt-1 block">
-          <span className="inline-flex max-w-full items-center gap-1.5 text-[13.5px] font-semibold text-[#2f6fdb]">
-            <Link2 className="size-3.5 shrink-0" />
-            <span className="truncate">{arrive.link}</span>
-          </span>
-          <span className="demo-qrframe absolute -inset-x-1.5 -inset-y-1 rounded-lg ring-[3px] ring-accent" />
-          {/* a fingertip lands on the link and presses it */}
-          <span className="demo-phone absolute left-16 -top-1 block size-9 rounded-full bg-ink/25 ring-2 ring-ink/40" />
-        </span>
-        <span className="mt-2.5 grid grid-cols-[1fr_1fr_34px] gap-1.5 text-center text-[13px] font-semibold">
-          <span className="rounded-lg bg-[#0095f6] py-1.5 text-white">{arrive.follow}</span>
-          <span className="rounded-lg bg-line/60 py-1.5">{arrive.message}</span>
-          <span className="grid place-items-center rounded-lg bg-line/60"><ChevronDown className="size-4" /></span>
-        </span>
-        <span className="mt-3 hidden gap-3 lg:flex">
-          {[0, 1, 2, 3].map((k) => (
-            <span key={k} className="size-11 rounded-full bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_45%,transparent))] ring-1 ring-line" style={{ opacity: 1 - k * 0.15 }} />
-          ))}
-        </span>
-        <span className="mt-3 hidden grid-cols-3 gap-1 lg:grid">
-          {[0, 1, 2].map((k) => (
-            <span key={k} className="aspect-square rounded-sm bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_45%,transparent))]" style={{ opacity: 1 - k * 0.18 }} />
-          ))}
+        <span className="flex shrink-0 items-center gap-3.5">
+          <SquarePlus className="size-5" />
+          <Menu className="size-5" />
         </span>
       </span>
-      <span className="max-w-[290px] text-[16px] font-semibold leading-snug">{arrive.caption}</span>
+      <span className="mt-3 flex items-center gap-4">
+        <span className="grid size-[74px] shrink-0 place-items-center rounded-full bg-accent text-accent-ink display text-[28px] ring-2 ring-offset-2 ring-offset-bg ring-accent">{initial}</span>
+        <span className="grid flex-1 grid-cols-3 text-center leading-tight">
+          <span><b className="block text-[16px]">248</b><span className="text-[11.5px] text-muted">posts</span></span>
+          <span><b className="block text-[16px]">1.9k</b><span className="text-[11.5px] text-muted">followers</span></span>
+          <span><b className="block text-[16px]">310</b><span className="text-[11.5px] text-muted">following</span></span>
+        </span>
+      </span>
+      <span className="mt-2.5 block truncate text-[14px] font-semibold">{name}</span>
+      <span className="block truncate text-[13px] text-muted">{bio}</span>
+      <span className="block truncate text-[13.5px]">{arrive.bio2}</span>
+      <span className="relative mt-1 block">
+        <span className="inline-flex max-w-full items-center gap-1.5 text-[14px] font-semibold text-[#2f9bff]">
+          <Link2 className="size-3.5 shrink-0" />
+          <span className="truncate">{arrive.link}</span>
+        </span>
+        <span className="demo-qrframe absolute -inset-x-1.5 -inset-y-1 rounded-lg ring-[3px] ring-accent" />
+        {/* a fingertip lands on the link and presses it */}
+        <span className="demo-phone absolute left-16 -top-1 block size-9 rounded-full bg-ink/25 ring-2 ring-ink/40" />
+      </span>
+      <span className="mt-3 grid grid-cols-[1fr_1fr_36px] gap-1.5 text-center text-[13.5px] font-semibold">
+        <span className="rounded-lg bg-[#0095f6] py-1.5 text-white">{arrive.follow}</span>
+        <span className="rounded-lg bg-line/60 py-1.5">{arrive.message}</span>
+        <span className="grid place-items-center rounded-lg bg-line/60"><ChevronDown className="size-4" /></span>
+      </span>
+      <span className="mt-3 hidden gap-3 lg:flex">
+        {[0, 1, 2, 3].map((k) => (
+          <span key={k} className="size-12 rounded-full bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_45%,transparent))] ring-1 ring-line" style={{ opacity: 1 - k * 0.15 }} />
+        ))}
+      </span>
+      <span className="mt-3 grid min-h-0 flex-1 grid-cols-3 content-start gap-0.5 overflow-hidden border-t border-line/60 pt-0.5">
+        {Array.from({ length: 9 }).map((_, k) => (
+          <span key={k} className="aspect-square bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_45%,transparent))]" style={{ opacity: 1 - (k % 4) * 0.12 }} />
+        ))}
+      </span>
+      {/* the app's tab bar */}
+      <span className="flex shrink-0 justify-around border-t border-line/60 pt-2.5">
+        <House className="size-[22px]" />
+        <Search className="size-[22px] text-muted" />
+        <SquarePlus className="size-[22px] text-muted" />
+        <Clapperboard className="size-[22px] text-muted" />
+        <User className="size-[22px] text-muted" />
+      </span>
     </span>
   );
 }
