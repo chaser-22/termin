@@ -57,6 +57,7 @@ type Labels = {
 // reaches the client, 3 the client cancels and the slot is free again.
 const STEP_AT = [0, 700, 1400, 2000, 2400, 4700, 6700];
 const SLIDE_MS = 9000;
+const WORD_MS = 2000;
 const MOMENT_STEP = [0, 4, 5, 6]; // first step of each moment
 // With reduced motion nothing moves: show the owner seeing the booking
 const REDUCED_STEP = 4;
@@ -70,8 +71,9 @@ const BUSY: [number, number][] = [[0, 0], [1, 3], [0, 4]];
 // screen and in background tabs; pills jump straight to an industry.
 export function IndustryDemo({ slides, labels, startHref, contactHref }: { slides: DemoSlide[]; labels: Labels; startHref: string; contactHref: string }) {
   const [index, setIndex] = useState(0);
-  // The word that just left rolls up; all others wait below
-  const [prev, setPrev] = useState(-1);
+  // The headline word swaps every 2 s on its own clock; the demo below runs its own story
+  const [word, setWord] = useState(0);
+  const [wordPrev, setWordPrev] = useState(-1);
   const [step, setStep] = useState(0);
   const [held, setHeld] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -104,6 +106,18 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
     return () => (io.disconnect(), document.removeEventListener("visibilitychange", sync));
   }, []);
 
+  // Swap the headline word while the page is in view; with reduced motion it stays on the first
+  useEffect(() => {
+    if (!visible || reduce) return;
+    const id = setInterval(() => {
+      setWord((w) => {
+        setWordPrev(w);
+        return (w + 1) % slides.length;
+      });
+    }, WORD_MS);
+    return () => clearInterval(id);
+  }, [visible, reduce, slides.length]);
+
   // Continue the story from the current step, so a pause resumes where it stopped
   useEffect(() => {
     if (!playing) return;
@@ -111,8 +125,6 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
     const timers = STEP_AT.slice(step + 1).map((at, i) => setTimeout(() => setStep(step + 1 + i), at - base));
     timers.push(setTimeout(() => go((index + 1) % slides.length), SLIDE_MS - base));
     return () => timers.forEach(clearTimeout);
-    // Re-planned on every step change; `go` only sets state
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, step, index, slides.length]);
 
   // Keep the active pill in view inside its own row, without moving the page
@@ -125,7 +137,6 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
   }, [index, reduce]);
 
   function go(i: number) {
-    setPrev(index);
     setIndex(i);
     setStep(0);
   }
@@ -197,13 +208,13 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
   return (
     <section ref={root} aria-labelledby="pick" className="idemo mx-auto w-full max-w-5xl" data-playing={playing || undefined}>
       {/* Industry colour for the demo itself; the sign-up button stays Termin teal */}
-      <div data-accent={s.slug} className="text-center">
+      <div data-accent={slides[word].slug} className="text-center">
         <h1 id="pick" className="display scroll-mt-24 text-[clamp(1.9rem,8.4vw,3.2rem)] font-semibold leading-[1.04] tracking-[-0.035em] lg:text-[3.1rem]">
           {labels.title}{" "}
           {/* The changing word: screen readers hear the current one only */}
           <span className="idemo-rotor relative block h-[1.12em] overflow-hidden text-accent">
             {slides.map((x, i) => (
-              <span key={x.slug} className="absolute inset-x-0 whitespace-nowrap" data-pos={i === index ? "in" : i === prev ? "up" : "down"} aria-hidden={i !== index}>
+              <span key={x.slug} className="absolute inset-x-0 whitespace-nowrap" data-pos={i === word ? "in" : i === wordPrev ? "up" : "down"} aria-hidden={i !== word}>
                 {x.word}
               </span>
             ))}
