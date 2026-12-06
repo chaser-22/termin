@@ -165,7 +165,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                   {/* ---- the client */}
                   <span className="flex min-w-0 flex-col">
                     <SideLabel n={1} icon={<Smartphone className="size-4" />}>{labels.clientSide}</SideLabel>
-                    <span className="swipe-preview relative mx-auto flex w-full max-w-[360px] flex-1 flex-col overflow-hidden rounded-[48px] border-[10px] border-[#1a1d22] bg-bg px-3 pb-7 pt-10 min-[360px]:px-4 shadow-lift ring-[3px] ring-ink/35 lg:min-h-[520px]">
+                    <span className="swipe-preview relative mx-auto flex w-full max-w-[360px] flex-1 flex-col overflow-hidden rounded-[48px] border-[10px] border-[#1a1d22] bg-bg px-3 pb-7 pt-10 min-[360px]:px-4 shadow-lift ring-[3px] ring-ink/35 lg:min-h-[560px]">
                       {/* the phone: status bar and home bar */}
                       <span aria-hidden className="absolute inset-x-6 top-2.5 z-20 flex items-center justify-between text-[11px] font-semibold tabular-nums"><span>9:41</span><span className="flex items-center gap-1"><Wifi className="size-3" /><BatteryFull className="size-4" /></span></span>
                       <span aria-hidden className="absolute bottom-2 left-1/2 z-20 h-1 w-24 -translate-x-1/2 rounded-full bg-ink/40" />
@@ -386,17 +386,17 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
   };
   const service = preview.items[0]?.name ?? "";
   const ROW = 40; // px per hour
-  const busy: [number, number][] = [[0, 0], [0, 3], [1, 1], [1, 3], [0, 4]]; // [column, row]
+  const busy: [number, number][] = [[0, 0], [0, 3], [1, 1], [1, 3], [0, 5], [1, 4]]; // [column, row]
   return (
     <span className="flex min-w-0 flex-col">
       <SideLabel n={2} owner icon={<Laptop className="size-4" />}>
         {labels.ownerSide}
       </SideLabel>
       {/* the laptop: lid with the dashboard on its screen, and the base under it */}
-      <span className="mx-auto my-auto flex w-full max-w-[740px] flex-col lg:pb-10">
-      <span className="relative flex flex-col rounded-t-[22px] border-[10px] border-b-0 border-[#1a1d22] bg-[#1a1d22] ring-[3px] ring-b-0 ring-ink/35">
+      <span className="mx-auto flex w-full max-w-[740px] flex-1 flex-col">
+      <span className="relative flex flex-1 flex-col rounded-t-[22px] border-[10px] border-b-0 border-[#1a1d22] bg-[#1a1d22] ring-[3px] ring-b-0 ring-ink/35">
       <span aria-hidden className="absolute -top-[5px] left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-bg/50" />
-      <span className="demo-owner-panel relative block overflow-hidden rounded-t-[12px] border border-line/60 bg-surface p-3 min-[360px]:p-4 sm:p-5">
+      <span className="demo-owner-panel relative block flex-1 overflow-hidden rounded-t-[12px] border border-line/60 bg-surface p-3 min-[360px]:p-4 sm:p-5">
         {/* The title bar like the dashboard's; the email alert drops in over it, never over the grid */}
         <span className="relative block h-[48px]">
           <span className="absolute inset-0 flex items-center justify-between gap-2">
@@ -430,7 +430,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         <span className="mt-2 grid grid-cols-[34px_minmax(0,1fr)_minmax(0,1fr)] gap-x-1.5">
           <span className="block">
             <span className="block h-6" />
-            {[-60, 0, 60, 120, 180].map((d) => (
+            {[-60, 0, 60, 120, 180, 240].map((d) => (
               <span key={d} className="block text-[11px] tabular-nums text-muted" style={{ height: ROW }}>
                 {at(d)}
               </span>
@@ -441,7 +441,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
               <span className="block h-6 truncate px-0.5 text-[11.5px] font-semibold text-muted">{preview.cols[col]}</span>
               <span
                 className="relative block overflow-hidden rounded-xl border border-line/50 bg-[repeating-linear-gradient(to_bottom,transparent_0_39px,color-mix(in_srgb,var(--line)_70%,transparent)_39px_40px)]"
-                style={{ height: ROW * 5 }}
+                style={{ height: ROW * 6 }}
               >
                 {busy
                   .filter(([c]) => c === col)
@@ -465,17 +465,8 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         </span>
       </span>
       </span>
-      {/* the keyboard deck */}
-      <span aria-hidden className="relative -mx-3 block rounded-b-[22px] rounded-t-[3px] bg-gradient-to-b from-[#e3e6ea] to-[#a3aab2] px-5 pb-3 pt-2.5 shadow-lift">
+      <span aria-hidden className="relative -mx-3 block h-4 rounded-b-[20px] rounded-t-[3px] bg-gradient-to-b from-[#e3e6ea] to-[#9aa1a9] shadow-lift">
         <span className="absolute left-1/2 top-0 h-1.5 w-24 -translate-x-1/2 rounded-b-md bg-black/20" />
-        {[14, 13, 12].map((n, r) => (
-          <span key={r} className="mt-1 flex gap-1 first:mt-1.5">
-            {Array.from({ length: n }).map((_, k) => (
-              <span key={k} className="h-3 flex-1 rounded-[3px] bg-black/15" />
-            ))}
-          </span>
-        ))}
-        <span className="mx-auto mt-2 block h-6 w-28 rounded-md bg-black/10" />
       </span>
       </span>
     </span>
