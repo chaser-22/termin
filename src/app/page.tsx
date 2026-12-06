@@ -1,6 +1,6 @@
-import { Fragment, Suspense, type CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { HtmlLang } from "@/components/HtmlLang";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
@@ -30,6 +30,17 @@ const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 // Nails, barbers and salons first: they're who Termin is sold to first
 const DEMO_ORDER = ["nokti", "berbernice", "masaza", "stomatolozi", "fitness", "tereni", "iznajmljivanje"];
 
+/** The two columns of the owner's calendar: staff, rooms, courts */
+const DEMO_COLS: Record<string, Record<"me" | "en", [string, string]>> = {
+  nokti: { me: ["Lena", "Mia"], en: ["Lena", "Mia"] },
+  berbernice: { me: ["Marko", "Nemanja"], en: ["Marko", "Nemanja"] },
+  masaza: { me: ["Soba 1", "Soba 2"], en: ["Room 1", "Room 2"] },
+  stomatolozi: { me: ["Ordinacija 1", "Ordinacija 2"], en: ["Room 1", "Room 2"] },
+  fitness: { me: ["Sala 1", "Sala 2"], en: ["Studio 1", "Studio 2"] },
+  tereni: { me: ["Teren 1", "Teren 2"], en: ["Court 1", "Court 2"] },
+  iznajmljivanje: { me: ["Bicikli", "Kajaci"], en: ["Bikes", "Kayaks"] },
+};
+
 /** The next free time with its half-hour neighbours, for the demo's time row */
 function nearbyTimes(time: string): string[] {
   const [hh, mm] = time.split(":").map(Number);
@@ -56,10 +67,9 @@ async function Landing() {
     day: `${t.book.nextFree} · ${v.mock.pill.day[locale].split(" · ")[0].toLowerCase()}`,
     times: nearbyTimes(v.mock.pill.time),
     caption: v.arrive.caption[locale],
+    cols: DEMO_COLS[v.slug][locale],
+    startHour: Math.max(0, Number(v.mock.pill.time.slice(0, 2)) - 2),
   }));
-  // "Vaš posao. Vaši termini. Jednostavno." reads as three beats
-  const beats = h.heroTitle.split(/(?<=\.)\s+/);
-
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
       <HtmlLang locale={locale} title={h.pageTitle} />
@@ -87,35 +97,6 @@ async function Landing() {
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 flex flex-col pt-3 sm:pt-6 pb-16">
-        <div className="text-center">
-          <h1 className="display mx-auto max-w-[15ch] sm:max-w-none text-[clamp(1.85rem,7.4vw,3.3rem)] xl:text-[3.75rem] font-semibold leading-[1.04] tracking-[-0.038em]">
-            {beats.map((b, i) => (
-              <Fragment key={b}>
-                {i > 0 && " "}
-                <span className={`enter inline-block ${i === beats.length - 1 ? "text-accent" : ""}`} style={delay(i * 70)}>
-                  {b}
-                </span>
-              </Fragment>
-            ))}
-          </h1>
-          <p className="enter mx-auto mt-3 max-w-[30ch] sm:max-w-none text-[18px] sm:text-[21px] leading-snug text-muted text-balance" style={delay(220)}>
-            {h.heroBody}
-          </p>
-          {/* One clear next step, then the three answers an owner wants first: trial, no card, no commission */}
-          <div className="enter mt-6 sm:mt-8 flex flex-col items-center gap-3" style={delay(250)}>
-            <Link href="/start" className="btn-primary h-12 px-7 text-[16px]">
-              {t.trial.startTitle} <ArrowRight className="size-4" />
-            </Link>
-            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
-              {h.trust.map((x) => (
-                <li key={x} className="flex items-center gap-1.5">
-                  <Check className="size-3.5 text-accent" strokeWidth={2.5} /> {x}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
         <style>{VERTICALS.map((v) => brandCss(v.accent, `[data-accent="${v.slug}"]`)).join("")}</style>
         <div className="enter" style={delay(320)}>
           <IndustryDemo
@@ -123,9 +104,18 @@ async function Landing() {
             startHref="/start"
             contactHref={CONTACT_LINKS.instagram}
             labels={{
-              eyebrow: h.seeHow,
               title: h.demoTitle,
+              sub: h.demoSub,
               steps: h.demoSteps,
+              trust: h.trust,
+              remind: h.remindTitle,
+              cancelled: h.bookingCancelled,
+              slotFreed: h.slotFreed,
+              slotFree: h.slotFree,
+              calendar: h.yourCalendar,
+              today: h.calToday,
+              busy: h.busy,
+              industries: h.seeHow,
               pickService: h.pickService,
               pickClass: h.pickClass,
               booked: h.booked,

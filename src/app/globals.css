@@ -858,57 +858,123 @@ html[data-vt="theme"]::view-transition-new(root) {
   }
 }
 
-/* ---- Homepage industry demo (IndustryDemo.tsx): state classes set by the component */
-.idemo-phone {
-  background: #050807;
-  border: 1px solid #2e3b38;
-  box-shadow: 0 0 0 6px #0a100f, 0 30px 80px -24px color-mix(in srgb, var(--accent) 40%, transparent);
-  transition: box-shadow 0.6s;
-}
+/* ---- Homepage industry demo (IndustryDemo.tsx): the component sets data-m (moment 0-3),
+   data-view (which screen the phone shows) and data-p (how far the booking has got, 0-3) */
 .idemo-rotor > span {
   transition: translate 0.55s var(--ease-out-soft), opacity 0.4s;
 }
 .idemo-rotor > [data-pos="up"] { translate: 0 -100%; opacity: 0; }
 .idemo-rotor > [data-pos="down"] { translate: 0 100%; opacity: 0; }
-.idemo-item,
-.idemo-time {
-  border-color: color-mix(in srgb, var(--line) 80%, transparent);
-  background: var(--surface-2);
-  transition: border-color 0.3s, background-color 0.3s, color 0.3s, scale 0.2s;
-}
-.idemo-item.is-picked { border-color: var(--accent); background: var(--accent-soft); }
-.idemo-time.is-picked { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-.idemo-done { translate: 0 140%; transition: translate 0.5s var(--ease-out-soft); }
-.idemo-done.is-on { translate: 0 0; }
-.idemo-toast { translate: 0 -170%; transition: translate 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
-.idemo-toast.is-on { translate: 0 0; }
 .idemo-pills { scrollbar-width: none; }
 .idemo-pills::-webkit-scrollbar { display: none; }
 .idemo-bar { width: 0; }
+
+.idemo-stage { position: relative; --row: 58px; }
+.idemo-laptop { display: none; }
+.idemo-phone {
+  position: relative;
+  width: 272px;
+  height: 528px;
+  padding: 11px;
+  border-radius: 40px;
+  background: #050807;
+  border: 1px solid #2e3b38;
+  box-shadow: 0 0 0 5px #0a100f, 0 30px 80px -24px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.idemo-screen { position: relative; height: 100%; overflow: hidden; border-radius: 30px; background: var(--surface); text-align: left; }
+.idemo-notch { position: absolute; top: 8px; left: 50%; z-index: 9; translate: -50% 0; width: 84px; height: 22px; border-radius: 99px; background: #050807; }
+.idemo-view { position: absolute; inset: 0; padding: 46px 14px 14px; transition: opacity 0.45s, translate 0.45s var(--ease-out-soft); }
+.idemo-v-owner { --row: 50px; opacity: 0; translate: 30px 0; pointer-events: none; }
+.idemo-stage[data-view="owner"] .idemo-v-client { opacity: 0; translate: -30px 0; }
+.idemo-stage[data-view="owner"] .idemo-v-owner { opacity: 1; translate: 0 0; }
+
+/* Client side: pick a service, pick a time, booked, later cancelled */
+.idemo-item,
+.idemo-time {
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background: var(--surface-2);
+  transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+}
+.idemo-stage:not([data-p="0"]) .idemo-item.is-first { border-color: var(--accent); background: var(--accent-soft); }
+.idemo-stage[data-p="2"] .idemo-time.is-pick,
+.idemo-stage[data-p="3"] .idemo-time.is-pick { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.idemo-done {
+  position: absolute; left: 14px; right: 14px; bottom: 14px;
+  display: flex; align-items: center; gap: 10px; padding: 11px; border-radius: 18px;
+  background: var(--ink); color: var(--bg);
+  translate: 0 140%;
+  transition: translate 0.5s var(--ease-out-soft), background-color 0.3s;
+}
+.idemo-stage[data-p="3"][data-m="0"] .idemo-done,
+.idemo-stage[data-m="1"] .idemo-done,
+.idemo-stage[data-m="2"] .idemo-done,
+.idemo-stage[data-m="3"] .idemo-done { translate: 0 0; }
+.idemo-done > .t-cancel, .idemo-stage[data-m="3"] .idemo-done > .t-book { display: none; }
+.idemo-stage[data-m="3"] .idemo-done > .t-cancel { display: block; }
+.idemo-tick { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); }
+.idemo-stage[data-m="3"] .idemo-tick { background: #b4475c; color: #fff; }
+
+/* Notifications: the client's reminder, the owner's new booking */
+.idemo-remind,
+.idemo-toast {
+  position: absolute; z-index: 8; display: flex; gap: 9px; padding: 10px 11px; border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-2) 96%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  translate: 0 -190%;
+  transition: translate 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.idemo-remind { top: 38px; left: 9px; right: 9px; }
+.idemo-v-owner .idemo-toast { top: 38px; left: 9px; right: 9px; }
+.idemo-stage[data-m="2"] .idemo-remind,
+.idemo-stage[data-m="1"] .idemo-toast { translate: 0 0; }
+.idemo-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: #6fc0c7; color: #08191b; font: 800 15px var(--font-display-face), sans-serif; }
+
+/* The owner's calendar: on the laptop, and on the phone's second screen */
+.idemo-v-owner .idemo-cal { margin-top: 56px; }
+.idemo-cal { font-size: 12px; }
+.idemo-grid { display: grid; grid-template-columns: 38px 1fr 1fr; gap: 0 6px; }
+.idemo-gut > div { height: var(--row); padding-top: 2px; font-size: 10.5px; color: var(--muted); }
+.idemo-gut > div:first-child { height: auto; padding-top: 0; }
+.idemo-colh { padding: 0 2px 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.idemo-col {
+  position: relative; height: calc(var(--row) * 5); overflow: hidden; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px) var(--row));
+}
+.idemo-blk { position: absolute; left: 4px; right: 4px; height: calc(var(--row) - 8px); padding: 6px 8px; border-radius: 9px; background: var(--surface-2); color: var(--muted); font-size: 11.5px; }
+.idemo-newb, .idemo-freeb { top: calc(var(--row) * 2 + 4px); }
+.idemo-newb { background: var(--accent); color: var(--accent-ink); font-weight: 600; opacity: 0; scale: 0.9; transition: opacity 0.4s, scale 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.2), box-shadow 0.4s; }
+.idemo-newb small { display: block; font-weight: 500; opacity: 0.8; }
+.idemo-stage[data-m="1"] .idemo-newb,
+.idemo-stage[data-m="2"] .idemo-newb { opacity: 1; scale: 1; }
+.idemo-stage[data-m="1"] .idemo-newb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
+.idemo-freeb { border: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent); background: transparent; color: var(--accent); opacity: 0; transition: opacity 0.4s; }
+.idemo-stage[data-m="3"] .idemo-freeb { opacity: 1; }
+
+/* Laptop and up: the owner's calendar on a laptop, the client's phone in front of it */
+@media (min-width: 900px) {
+  .idemo-stage { height: 470px; }
+  .idemo-laptop { display: block; position: absolute; right: 0; top: 0; width: 640px; }
+  .idemo-lid { padding: 12px 12px 14px; border-radius: 18px 18px 6px 6px; background: #060b0a; border: 1px solid #2e3b38; box-shadow: 0 40px 90px -30px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .idemo-lscreen { position: relative; --row: 54px; height: 366px; padding: 14px 16px; overflow: hidden; border-radius: 10px; background: var(--surface); }
+  .idemo-lbase { height: 12px; margin: 0 -40px; border-radius: 0 0 18px 18px; background: linear-gradient(#1b2523, #0c1311); border: 1px solid #2e3b38; border-top: 0; }
+  .idemo-lscreen .idemo-toast { top: 10px; right: 12px; width: 235px; }
+  .idemo-phonewrap { position: absolute; left: 30px; bottom: 0; z-index: 5; }
+  .idemo-phone { width: 244px; height: 456px; rotate: -2.5deg; }
+  .idemo-stage[data-view="owner"] .idemo-v-client { opacity: 1; translate: 0 0; }
+  .idemo-v-owner { display: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .idemo-slide { animation: idemo-in 0.55s var(--ease-out-soft); }
-  /* the tap */
-  .is-picked::after {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    border-radius: inherit;
-    border: 2px solid var(--accent);
-    pointer-events: none;
-    animation: idemo-tap 0.6s ease-out forwards;
-  }
-  .idemo-bar { animation: idemo-fill 5.6s linear forwards paused; }
+  .idemo-bar { animation: idemo-fill 9s linear forwards paused; }
   .idemo[data-playing] .idemo-bar { animation-play-state: running; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .idemo-rotor > span, .idemo-done, .idemo-toast { transition: none; }
+  .idemo-rotor > span, .idemo-done, .idemo-toast, .idemo-remind, .idemo-view, .idemo-newb, .idemo-freeb { transition: none; }
 }
 @keyframes idemo-in {
-  from { translate: 24% 0; opacity: 0; }
-}
-@keyframes idemo-tap {
-  from { opacity: 0.9; scale: 0.96; }
-  to { opacity: 0; scale: 1.08; }
+  from { opacity: 0; }
 }
 @keyframes idemo-fill {
   to { width: 100%; }
