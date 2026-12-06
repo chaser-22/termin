@@ -231,7 +231,7 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
       </div>
 
       <div className="contents" data-accent={s.slug}>
-        <div className="idemo-stage mx-auto mt-6 w-full max-w-[940px] lg:mt-5" data-m={moment} data-view={moment === 1 || moment === 3 ? "owner" : "client"} data-p={progress}>
+        <div className="idemo-stage mx-auto mt-6 w-full max-w-[940px] lg:mt-6" data-m={moment} data-view={moment === 1 || moment === 3 ? "owner" : "client"} data-p={progress}>
           {/* The owner's laptop (wide screens) */}
           <div className="idemo-laptop" aria-hidden {...hold}>
             <div className="idemo-lid">

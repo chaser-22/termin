@@ -953,16 +953,16 @@ html[data-vt="theme"]::view-transition-new(root) {
 .idemo-freeb { border: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent); background: transparent; color: var(--accent); opacity: 0; transition: opacity 0.4s; }
 .idemo-stage[data-m="3"] .idemo-freeb { opacity: 1; }
 
-/* Laptop and up: the owner's calendar on a laptop, the client's phone in front of it */
+/* Laptop and up: the owner's laptop and the client's phone side by side, centred */
 @media (min-width: 900px) {
-  .idemo-stage { height: 500px; }
-  .idemo-laptop { display: block; position: absolute; right: 0; top: 0; width: 640px; }
+  .idemo-stage { display: flex; align-items: flex-end; justify-content: center; gap: 56px; }
+  .idemo-laptop { display: block; width: 560px; }
   .idemo-lid { padding: 12px 12px 14px; border-radius: 18px 18px 6px 6px; background: #060b0a; border: 1px solid #2e3b38; box-shadow: 0 40px 90px -30px color-mix(in srgb, var(--accent) 35%, transparent); }
-  .idemo-lscreen { position: relative; --row: 54px; height: 366px; padding: 14px 16px; overflow: hidden; border-radius: 10px; background: var(--surface); }
-  .idemo-lbase { height: 12px; margin: 0 -40px; border-radius: 0 0 18px 18px; background: linear-gradient(#1b2523, #0c1311); border: 1px solid #2e3b38; border-top: 0; }
+  .idemo-lscreen { position: relative; --row: 50px; height: 336px; padding: 14px 16px; overflow: hidden; border-radius: 10px; background: var(--surface); }
+  .idemo-lbase { height: 12px; margin: 0 -28px; border-radius: 0 0 18px 18px; background: linear-gradient(#1b2523, #0c1311); border: 1px solid #2e3b38; border-top: 0; }
   .idemo-lscreen .idemo-toast { top: 10px; right: 12px; width: 235px; }
-  .idemo-phonewrap { position: absolute; left: 30px; bottom: 0; z-index: 5; }
-  .idemo-phone { width: 244px; height: 456px; rotate: -2.5deg; }
+  .idemo-phonewrap { order: -1; }
+  .idemo-phone { width: 244px; height: 456px; }
   .idemo-stage[data-view="owner"] .idemo-v-client { opacity: 1; translate: 0 0; }
   .idemo-v-owner { display: none; }
 }
