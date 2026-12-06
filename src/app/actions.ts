@@ -11,6 +11,7 @@ import { DICTS, isLocale } from "@/i18n/dict";
 import { getDict } from "@/i18n/server";
 import { consumeLoginToken, createLoginToken, LOGIN_TOKEN_MINUTES, signOut, type Activation } from "@/lib/server/auth";
 import { createBusinessWithDefaults, trialEnd, uniqueSlug } from "@/lib/server/setup";
+import { SETUP_TRIAL_DAYS } from "@/lib/plans";
 import { cancelByToken, createBooking, getBookingByToken, moveBooking } from "@/lib/server/booking";
 import { db } from "@/lib/server/db";
 import { emailEnabled, sendEmail } from "@/lib/server/email";
@@ -163,6 +164,19 @@ export async function confirmLogin(token: string) {
 async function activateBusiness(userId: string, a: Activation) {
   const d = await db();
   if (await d.query.businesses.findFirst({ where: eq(businesses.ownerId, userId) })) return;
+  // An invite for a page you pre-built: it becomes theirs, with the longer setup trial
+  if (a.invite) {
+    const invite = await d.query.invites.findFirst({ where: eq(invites.code, a.invite) });
+    const draft = invite?.businessId ? await d.query.businesses.findFirst({ where: eq(businesses.id, invite.businessId) }) : undefined;
+    if (invite && draft?.draft) {
+      await d
+        .update(businesses)
+        .set({ ownerId: userId, draft: false, trialEndsAt: new Date(Date.now() + SETUP_TRIAL_DAYS * 86_400_000) })
+        .where(eq(businesses.id, draft.id));
+      await d.update(invites).set({ usedAt: new Date() }).where(eq(invites.code, invite.code));
+      return;
+    }
+  }
   const { locale } = await getDict();
   const business = await createBusinessWithDefaults(d, {
     ownerId: userId,

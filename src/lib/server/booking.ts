@@ -216,6 +216,8 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
     where: and(eq(services.id, input.serviceId), eq(services.businessId, input.business.id)),
   });
   if (!service || (input.source === "online" && !service.active)) return { ok: false, error: "invalid" };
+  // A pre-built page nobody has claimed takes no real bookings
+  if (input.business.draft) return { ok: false, error: "invalid" };
 
   const startsAt = input.startsAt;
   const endsAt = new Date(startsAt.getTime() + service.durationMinutes * 60_000);

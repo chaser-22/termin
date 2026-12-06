@@ -68,6 +68,13 @@ export const businesses = pgTable("businesses", {
   // First-day checklist
   servicesSeenAt: timestamp("services_seen_at", { withTimezone: true }),
   linkSharedAt: timestamp("link_shared_at", { withTimezone: true }),
+  // A page you pre-built for a studio you're contacting: not bookable or listed
+  // until its owner claims it through the invite link (see /admin/new)
+  draft: boolean("draft").notNull().default(false),
+  instagram: text("instagram"),
+  // Billing: the plan they pay for and how far it's paid (see src/lib/plans.ts)
+  plan: text("plan").$type<PlanKey>(),
+  paidUntil: timestamp("paid_until", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -249,7 +256,51 @@ export const bookings = pgTable(
   ],
 );
 
+export const PLAN_KEYS = ["solo", "studio", "klinika", "sezona"] as const;
+export type PlanKey = (typeof PLAN_KEYS)[number];
+export const BILLING_PERIODS = ["year", "quarter", "season"] as const;
+export type BillingPeriod = (typeof BILLING_PERIODS)[number];
+export const INVOICE_KINDS = ["proforma", "invoice"] as const;
+export type InvoiceKind = (typeof INVOICE_KINDS)[number];
+export type InvoiceLine = { label: string; amountCents: number };
+
+// Pro-forma invoices (predračun) a business pays by bank transfer, and the final
+// invoices (račun) issued once they've paid. The buyer is copied in at issue time.
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<InvoiceKind>().notNull(),
+    // PR-2027-001 for pro-formas, R-2027-001 for invoices
+    number: text("number").notNull().unique(),
+    plan: text("plan").$type<PlanKey>().notNull(),
+    period: text("period").$type<BillingPeriod>().notNull(),
+    periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+    lines: jsonb("lines").$type<InvoiceLine[]>().notNull(),
+    totalCents: integer("total_cents").notNull(),
+    buyerName: text("buyer_name").notNull(),
+    buyerAddress: text("buyer_address"),
+    issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    // The pro-forma an invoice settles
+    proformaId: uuid("proforma_id"),
+    // Secret part of the link the owner opens to view and print it
+    publicToken: text("public_token").notNull().unique(),
+    // Renewal pro-formas: when the 7-day reminder went out
+    remindedAt: timestamp("reminded_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("invoices_business_idx").on(t.businessId)],
+);
+
 export type Business = typeof businesses.$inferSelect;
+export type Invoice = typeof invoices.$inferSelect;
 export type Staff = typeof staff.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type WorkingHours = typeof workingHours.$inferSelect;

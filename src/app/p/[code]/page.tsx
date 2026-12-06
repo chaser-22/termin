@@ -41,7 +41,9 @@ async function Invite({ params }: { params: Promise<{ code: string }> }) {
       </main>
     );
   }
-  const demo = await d.query.businesses.findFirst({ where: eq(businesses.slug, demoSlugFor(invite.type)) });
+  // Their own pre-built page if you made one, otherwise the demo business with their name on it
+  const prebuilt = invite.businessId ? await d.query.businesses.findFirst({ where: eq(businesses.id, invite.businessId) }) : undefined;
+  const demo = prebuilt ?? (await d.query.businesses.findFirst({ where: eq(businesses.slug, demoSlugFor(invite.type)) }));
 
   return (
     <div className="flex-1">
@@ -52,11 +54,15 @@ async function Invite({ params }: { params: Promise<{ code: string }> }) {
         <a href="#preview" className="mt-7 btn-primary h-13 px-8 text-base animate-rise [animation-delay:180ms]">
           {t.trial.seePage} <ArrowDown className="size-4" />
         </a>
-        <p className="mt-4 text-sm text-muted animate-rise [animation-delay:220ms]">{t.trial.reassurance}</p>
+        <p className="mt-4 text-sm text-muted animate-rise [animation-delay:220ms]">{prebuilt ? t.trial.reassuranceSetup : t.trial.reassurance}</p>
       </section>
       <div id="preview" className="scroll-mt-4">
         <InvitePreview startHref={`/start?invite=${invite.code}`} t={t.trial}>
-          {demo ? <BookingPage business={demo} displayName={invite.businessName} displayType={invite.type} /> : null}
+          {prebuilt ? (
+            <BookingPage business={prebuilt} preview />
+          ) : demo ? (
+            <BookingPage business={demo} displayName={invite.businessName} displayType={invite.type} />
+          ) : null}
         </InvitePreview>
       </div>
     </div>

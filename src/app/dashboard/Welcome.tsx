@@ -33,7 +33,9 @@ export function Welcome({
 }) {
   const tr = t.trial;
   const terms = termsFor(business.type);
-  const daysLeft = business.trialEndsAt
+  // Paying customers no longer see the trial countdown or the "continue" card
+  const paid = !!business.paidUntil && business.paidUntil > now;
+  const daysLeft = business.trialEndsAt && !paid
     ? Math.ceil((business.trialEndsAt.getTime() - now.getTime()) / DAY)
     : null;
   const steps = [

@@ -5,7 +5,7 @@ import { appOrigin } from "@/lib/server/url";
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const origin = await appOrigin();
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/dashboard", "/api/", "/auth/", "/booking/", "/p/", "/login", "/start"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/dashboard", "/api/", "/auth/", "/booking/", "/p/", "/login", "/start", "/admin", "/invoice/"] },
     sitemap: `${origin}/sitemap.xml`,
   };
 }

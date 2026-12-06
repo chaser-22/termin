@@ -9,7 +9,8 @@ import type { Vertical } from "@/lib/verticals";
 import type { BusinessType } from "@/lib/slug";
 
 type Props = {
-  invite?: { code: string; name: string };
+  /** prebuilt: you already made their page, so the setup trial applies */
+  invite?: { code: string; name: string; prebuilt?: boolean };
   defaultType?: BusinessType;
   namePlaceholder?: string;
   types: { type: BusinessType; icon: Vertical["icon"] | "more"; label: string }[];
@@ -47,7 +48,7 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
   return (
     <form action={action} className="animate-rise">
       <h1 className="display text-[34px] text-center">{invite ? t.trial.oneStep : t.trial.startTitle}</h1>
-      <p className="mt-2 text-center text-sm text-muted">{t.trial.reassurance}</p>
+      <p className="mt-2 text-center text-sm text-muted">{invite?.prebuilt ? t.trial.reassuranceSetup : t.trial.reassurance}</p>
       <div className="mt-8 space-y-5">
         {invite ? (
           <>

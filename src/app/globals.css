@@ -1167,6 +1167,17 @@ html[data-vt="theme"]::view-transition-new(root) {
   }
 }
 
+/* Printing (invoices): plain white paper, no fog or glows behind it */
+@media print {
+  body {
+    background: #fff;
+  }
+  body::before,
+  body::after {
+    display: none;
+  }
+}
+
 /* A gentle up-and-down drift, for the phone in the homepage picture */
 @keyframes float {
   50% {

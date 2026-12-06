@@ -20,6 +20,11 @@ export type NewBusiness = {
   address?: string | null;
   locale: Locale;
   trialEndsAt?: Date | null;
+  /** Use these instead of the starter services (the demo-page generator) */
+  services?: { name: string; durationMinutes: number; priceCents: number | null }[];
+  /** Pre-built for an owner who hasn't claimed it yet */
+  draft?: boolean;
+  instagram?: string | null;
 };
 
 // Also written out in the copy: "14 dana besplatno" in src/i18n/dict.ts (home.trust,
@@ -48,6 +53,8 @@ export async function createBusinessWithDefaults(db: Db, input: NewBusiness) {
         phone: input.phone ?? null,
         address: input.address ?? null,
         trialEndsAt: input.trialEndsAt ?? null,
+        draft: input.draft ?? false,
+        instagram: input.instagram ?? null,
       })
       .returning();
     // People-based businesses start with the owner; courts and rentals with two resources
@@ -56,13 +63,16 @@ export async function createBusinessWithDefaults(db: Db, input: NewBusiness) {
       : [{ businessId: business.id, name: input.ownerName, kind: "person" as const, sortOrder: 0 }];
     const created = await tx.insert(staff).values(bookables).returning();
     await tx.insert(workingHours).values(created.flatMap((b) => defaultHours(input.type).map((h) => ({ ...h, staffId: b.id }))));
+    const ownServices = input.services?.length
+      ? input.services.map((s, i) => ({ name: s.name, durationMinutes: s.durationMinutes, priceCents: s.priceCents, sortOrder: i }))
+      : null;
     const createdServices = await tx
       .insert(services)
-      .values(templateServices(input.type, input.locale).map((s) => ({ ...s, businessId: business.id })))
+      .values((ownServices ?? templateServices(input.type, input.locale)).map((s) => ({ ...s, businessId: business.id })))
       .returning();
-    // Classes start on a weekly schedule led by the first person
+    // Classes start on a weekly schedule led by the first person (starter services only)
     const lead = created.find((b) => b.kind === "person");
-    if (lead) {
+    if (lead && !ownServices) {
       const rows = createdServices.flatMap((svc) =>
         templateSchedule(input.type, svc.sortOrder).map((c) => ({ ...c, serviceId: svc.id, staffId: lead.id })),
       );

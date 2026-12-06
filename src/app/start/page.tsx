@@ -44,7 +44,7 @@ async function Start({ searchParams }: { searchParams: Promise<Record<string, st
       </header>
       <main className="mx-auto w-full max-w-md flex-1 px-5 pt-6 pb-16">
         <StartForm
-          invite={usable ? { code: usable.code, name: usable.businessName } : undefined}
+          invite={usable ? { code: usable.code, name: usable.businessName, prebuilt: !!usable.businessId } : undefined}
           defaultType={defaultType}
           namePlaceholder={vertical?.mock.name ?? "Berbernica Marko"}
           types={[...VERTICALS.map((v) => ({ type: v.setupType, icon: v.icon, label: v.tile.title[locale] })), { type: "other" as const, icon: "more" as const, label: t.businessTypes.other }]}

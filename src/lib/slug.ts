@@ -6,6 +6,7 @@ export type BusinessType = (typeof BUSINESS_TYPES)[number];
 export const RESERVED_SLUGS = new Set([
   "api", "za", "p", "start", "dashboard", "login", "logout", "auth", "booking", "b", "admin", "app", "static",
   "about", "help", "terms", "privacy", "pricing", "settings", "signup", "register", "manifest.webmanifest",
+  "invoice", "racun", "predracun",
 ]);
 
 export function slugify(input: string): string {

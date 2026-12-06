@@ -9,6 +9,7 @@ import { requireUser } from "@/lib/server/auth";
 import { PageBrand } from "@/components/PageBrand";
 import { db } from "@/lib/server/db";
 import { DashNav } from "./DashNav";
+import { isAdminEmail } from "@/lib/server/admin";
 
 export const metadata = { title: "Dashboard", robots: { index: false } };
 
@@ -49,6 +50,11 @@ async function TopBar() {
           />
         )}
         <div className="ml-auto flex items-center gap-2">
+          {process.env.ADMIN_EMAILS && isAdminEmail(user.email) && (
+            <Link href="/admin" className="btn-ghost btn-sm">
+              Admin
+            </Link>
+          )}
           <LanguageSwitch current={locale} />
           <form action={logout}>
             <button className="btn-ghost btn-sm">{t.auth.logout}</button>

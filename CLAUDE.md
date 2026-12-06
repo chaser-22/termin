@@ -42,7 +42,7 @@ Run everything from the `booking-app` folder.
 |---|---|
 | `npm install` | Install dependencies |
 | `npm run dev` | Start at http://localhost:3000 |
-| `npm test` | Unit tests (vitest; 47 tests) |
+| `npm test` | Unit tests (vitest; 75 tests) |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
 | `npm run build` | Migrations (only when `DATABASE_URL` is set), then production build |
@@ -59,7 +59,7 @@ To open it on a phone on the same Wi-Fi, use `http://<computer-ip>:3000` (find t
 
 ## Stack
 
-- **Next.js 16.4.2** App Router, `cacheComponents: true`, `partialPrefetching: true`, Turbopack
+- **Next.js 16.4.6** App Router, `cacheComponents: true`, `partialPrefetching: true`, Turbopack
 - **React 19.3** (uses `ViewTransition`, and Next's `Activity` behaviour; see Gotchas)
 - **TypeScript**, import alias `@/` → `src/`
 - **Tailwind CSS v4** (`@theme inline`, `@utility`), all in `src/app/globals.css`
@@ -82,6 +82,7 @@ There is no `.env` file locally and none is needed. See `.env.example`.
 | `RESEND_API_KEY`, `EMAIL_FROM` | Emails print to the server log; in development the sign-in link appears on screen |
 | `CRON_SECRET` | Reminder route is open in development and refused in production |
 | `INFOBIP_BASE_URL`, `INFOBIP_API_KEY`, `SMS_FROM` | SMS messages print to the server log |
+| `ADMIN_EMAILS` | Comma-separated founder emails for `/admin`. Unset: any signed-in user in development, nobody in production |
 
 ## Routes
 
@@ -98,6 +99,10 @@ There is no `.env` file locally and none is needed. See `.env.example`.
 | `/booking/[token]/calendar.ics` | Calendar file |
 | `/api/slots` | Available times |
 | `/api/cron/reminders` | Daily reminders (Vercel Cron, `0 16 * * *`, see `vercel.json`) |
+| `/admin` | Founder-only (English): businesses, trial dates, billing |
+| `/admin/new` | Demo-page generator: paste a price list, get a draft page and an invite link with a ready DM |
+| `/admin/[id]` | One business: trial end, pro-formas, mark paid, invoices |
+| `/invoice/[token]` | Printable pro-forma or invoice (bilingual labels, Montenegrin content); the link is the secret |
 | `/privacy` | Bilingual privacy page |
 | `/robots.txt`, `/sitemap.xml` | Private areas hidden from search; sitemap lists every business page |
 
@@ -134,6 +139,11 @@ src/lib/server/notify.ts      Owner notifications and client reminders
 src/lib/server/setup.ts       New-business creation; TRIAL_DAYS lives here
 src/lib/server/auth.ts        Email-link tokens and sessions
 src/lib/contact.ts            Your contact details and PRICE_PER_MONTH
+src/lib/plans.ts              Plans and prices, SELLER details for invoices, periodRange
+src/lib/priceList.ts          Price-list parser for demo pages (rules, no AI; tested)
+src/lib/server/admin.ts       isAdminEmail / requireAdmin (404 for everyone else)
+src/lib/server/billing.ts     Pro-formas, mark paid, invoices, renewal reminders (tested)
+src/app/admin/                Founder area and its actions
 src/app/privacy/content.ts    Privacy text and OPERATOR details
 ```
 
@@ -142,9 +152,19 @@ src/app/privacy/content.ts    Privacy text and OPERATOR details
 direktno" list → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" → final sign-up block → footer.
 
 **Data model:** `users`, `login_tokens`, `sessions`, `businesses`, `invites`, `staff`, `services`,
-`service_staff`, `working_hours`, `class_times`, `time_off`, `customers`, `bookings`. One owner has one business.
+`service_staff`, `working_hours`, `class_times`, `time_off`, `customers`, `bookings`, `invoices`. One owner has one business.
 `time_off` with no `staff_id` closes the whole business. A customer's phone is optional only for walk-ins.
 Business defaults are `Europe/Podgorica` and `EUR`.
+
+**Demo pages (drafts):** `/admin/new` creates a business with `draft = true`, owned by a placeholder user
+(`draft+<code>@termin.invalid`), plus an invite pointing at it. A draft's public page is not found, it's left out of
+the sitemap, and `createBooking` refuses it. `/p/<code>` shows it in preview. Signing up through that invite hands
+the business to the new owner, clears `draft` and starts a 30-day trial (`SETUP_TRIAL_DAYS`).
+
+**Billing (bank transfer only):** the founder issues a pro-forma (`PR-YYYY-NNN`) from `/admin/<id>`; its period starts
+when the trial or the current paid period ends. "Mark paid" issues the invoice (`R-YYYY-NNN`) and extends
+`businesses.paid_until`. The daily cron also sends renewals: a new pro-forma at 30 days left, one reminder at 7.
+Nothing is locked when payment lapses yet; the founder follows up by hand.
 
 **Business types:** `barber, salon, nails, beauty, massage, dentist, clinic, fitness, court, rental, other`.
 
@@ -221,7 +241,10 @@ corrupting it. To try the production build locally, stop the dev server first an
 - [ ] Fill in `OPERATOR` in `src/app/privacy/content.ts`, and have the text checked against Montenegrin data protection law.
 - [ ] Decide on the final name and domain.
 - [x] Deploy: Vercel + Neon (`DATABASE_URL` comes from the Neon integration).
-- [ ] Set `CRON_SECRET` in Vercel, or the daily reminders are refused in production.
+- [ ] Set `CRON_SECRET` in Vercel, or the daily reminders (and renewal pro-formas) are refused in production.
+- [ ] Set `ADMIN_EMAILS` in Vercel, or `/admin` is closed to everyone in production.
+- [ ] Fill in `SELLER` in `src/lib/plans.ts` (name, address, reg. and tax numbers, bank, IBAN, VAT note) before
+  the first real pro-forma, and check invoice requirements with an accountant.
 - [ ] Set `RESEND_API_KEY` and `EMAIL_FROM`: until then sign-in links only appear in Vercel's runtime logs,
   so no one but you can sign in. Then `APP_URL` once there's a domain, and `INFOBIP_*` for SMS.
 - [ ] Note: Vercel's free Hobby plan is non-commercial; paying customers need a paid plan.
@@ -242,6 +265,8 @@ cancelled booking at Nail Studio Lena. Harmless; `npm run db:reset` removes them
 
 **Roadmap agreed with the owner:** Phase 1 (time off, rescheduling, cancel alerts, longer trial, fixes) is done.
 Phase 2: AI setup from a price list or Instagram, richer invite links, "Powered by Termin" on booking pages.
+The founder demo-page generator and bank-transfer billing are built (branch `design/demo-and-billing`). Strategy
+report: `../reports/Termin best business case Montenegro.md` (winner: Termin Studio, 290 €/year by invoice).
 Phase 3: richer booking page and own domain, then an AI website builder (structured sections, not free code).
 
 `README.md` is older than this file and partly out of date; trust this file and the code.

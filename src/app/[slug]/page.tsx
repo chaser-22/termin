@@ -33,7 +33,8 @@ async function BusinessBooking({ params, searchParams }: { params: Promise<{ slu
   const d = await db();
   const business = await d.query.businesses.findFirst({ where: eq(businesses.slug, slug) });
   // Unknown address: the not-found page, marked noindex (see ./not-found.tsx)
-  if (!business) notFound();
+  // Pre-built pages are seen only through their invite link until claimed
+  if (!business || business.draft) notFound();
 
   // ?preview=1: the example shown inside an industry page. Nothing is saved.
   if (sp.preview === "1") {

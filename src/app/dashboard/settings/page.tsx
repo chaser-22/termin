@@ -5,6 +5,11 @@ import { getDict } from "@/i18n/server";
 import { requireBusiness } from "@/lib/server/auth";
 import { appOrigin } from "@/lib/server/url";
 import { CopyLink } from "../CopyLink";
+import { and, desc, eq, isNull } from "drizzle-orm";
+import { invoices } from "@/db/schema";
+import type { Dict, Locale } from "@/i18n/dict";
+import { db } from "@/lib/server/db";
+import { PLANS, formatDay, formatEur } from "@/lib/plans";
 import { SettingsForm } from "./SettingsForm";
 
 export default function SettingsPage() {
@@ -48,6 +53,7 @@ async function Settings() {
           locale={locale}
           t={{ dash: t.dash, common: t.common, businessTypes: t.businessTypes }}
         />
+        <Billing business={business} t={t} locale={locale} />
       </div>
       <aside className="card p-5 space-y-4 order-first lg:order-none lg:mt-[68px] min-w-0">
         <p className="text-sm font-medium">{t.dash.bookingLink}</p>
@@ -59,5 +65,51 @@ async function Settings() {
         </a>
       </aside>
     </div>
+  );
+}
+
+/** What they're on, how long it's paid, and their pro-formas and invoices to open or print. */
+async function Billing({ business, t, locale }: { business: Awaited<ReturnType<typeof requireBusiness>>["business"]; t: Dict; locale: Locale }) {
+  const b = t.billing;
+  const docs = await (await db())
+    .select()
+    .from(invoices)
+    .where(and(eq(invoices.businessId, business.id), isNull(invoices.voidedAt)))
+    .orderBy(desc(invoices.createdAt));
+  const now = new Date();
+  const status = business.paidUntil
+    ? business.paidUntil > now
+      ? b.paidUntil.replace("{date}", formatDay(business.paidUntil))
+      : b.expired.replace("{date}", formatDay(business.paidUntil))
+    : business.trialEndsAt && business.trialEndsAt > now
+      ? b.trialUntil.replace("{date}", formatDay(business.trialEndsAt))
+      : b.noPlan;
+  return (
+    <section className="card p-5 mt-5 space-y-3">
+      <h2 className="font-semibold">{b.planTitle}</h2>
+      <p className="text-sm">
+        {business.plan && <span className="font-semibold">Termin {PLANS[business.plan].name[locale]} · </span>}
+        <span className={business.paidUntil && business.paidUntil <= now ? "text-danger" : "text-muted"}>{status}</span>
+      </p>
+      {docs.length > 0 && (
+        <div>
+          <p className="label">{b.documents}</p>
+          <ul className="divide-y divide-line/50 rounded-xl border border-line/60">
+            {docs.map((doc) => (
+              <li key={doc.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm">
+                <span className="font-semibold tabular-nums">{doc.number}</span>
+                <span className="text-muted">{doc.kind === "proforma" ? b.proforma : b.invoice}</span>
+                <span className="tabular-nums">{formatEur(doc.totalCents)}</span>
+                {doc.kind === "proforma" && !doc.paidAt && <span className="chip bg-warn-soft text-warn">{b.unpaid}</span>}
+                {doc.paidAt && <span className="chip bg-ok-soft text-ok">{b.paid}</span>}
+                <a href={`/invoice/${doc.publicToken}`} target="_blank" rel="noreferrer" className="link-draw ml-auto font-medium text-accent">
+                  {b.open}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
   );
 }

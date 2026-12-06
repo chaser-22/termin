@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { sendDueReminders } from "@/lib/server/notify";
+import { sendRenewalReminders } from "@/lib/server/billing";
 import { appOrigin } from "@/lib/server/url";
 
 function authorized(header: string | null) {
@@ -11,12 +12,15 @@ function authorized(header: string | null) {
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
-// GET /api/cron/reminders → { sent: n }
+// GET /api/cron/reminders → { sent: n, renewals: n }
+// Client reminders for tomorrow's bookings, and owners' renewal pro-formas.
 // Vercel Cron calls this (see vercel.json) with "Authorization: Bearer <CRON_SECRET>".
 export async function GET(request: Request) {
   if (!authorized(request.headers.get("authorization"))) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
-  const sent = await sendDueReminders(await appOrigin());
-  return Response.json({ sent }, { headers: { "Cache-Control": "no-store" } });
+  const origin = await appOrigin();
+  const sent = await sendDueReminders(origin);
+  const renewals = await sendRenewalReminders(origin);
+  return Response.json({ sent, renewals }, { headers: { "Cache-Control": "no-store" } });
 }
