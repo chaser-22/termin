@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Link2, Mail, Users } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users } from "lucide-react";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import type { Vertical } from "@/lib/verticals";
 
@@ -161,10 +161,10 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                 // Both sides of one booking at once: the client books (top / left),
                 // the owner sees it arrive (bottom / right), joined by a dot that
                 // travels from the client's Potvrdi to the owner's calendar.
-                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[360px_84px_minmax(0,760px)] lg:justify-center lg:items-stretch">
+                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,380px)_minmax(28px,96px)_minmax(0,1fr)] lg:items-stretch">
                   {/* ---- the client */}
                   <span className="flex min-w-0 flex-col">
-                    <SideLabel n={1}>{labels.clientSide}</SideLabel>
+                    <SideLabel n={1} icon={<Smartphone className="size-4" />}>{labels.clientSide}</SideLabel>
                     <span className="swipe-preview relative mx-auto block w-full max-w-[360px] flex-1 overflow-hidden rounded-[46px] border-[8px] border-ink/75 bg-bg px-3 pb-4 pt-8 min-[360px]:px-4 shadow-lift">
                       {/* the phone: notch */}
                       <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-ink/75" />
@@ -384,7 +384,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
   const busy: [number, number][] = [[0, 0], [0, 3], [1, 1], [1, 3]]; // [column, row]
   return (
     <span className="flex min-w-0 flex-col">
-      <SideLabel n={2} owner>
+      <SideLabel n={2} owner icon={<Laptop className="size-4" />}>
         {labels.ownerSide}
       </SideLabel>
       {/* the laptop: lid with the dashboard on its screen, and the base under it */}
@@ -460,7 +460,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         </span>
       </span>
       </span>
-      <span aria-hidden className="relative mx-[-3%] block h-3.5 rounded-b-[18px] rounded-t-[3px] bg-gradient-to-b from-ink/60 to-ink/35">
+      <span aria-hidden className="relative -mx-2 block h-3.5 rounded-b-[18px] rounded-t-[3px] bg-gradient-to-b from-ink/60 to-ink/35">
         <span className="absolute left-1/2 top-0 h-1.5 w-24 -translate-x-1/2 rounded-b-md bg-ink/30" />
       </span>
       </span>
@@ -470,13 +470,14 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
 
 /** "1 Klijent zakazuje" / "2 Vi to odmah vidite": the two sides, clearly named. The
  *  owner's label lights up when the booking arrives. */
-function SideLabel({ n, owner, children }: { n: number; owner?: boolean; children: ReactNode }) {
+function SideLabel({ n, owner, icon, children }: { n: number; owner?: boolean; icon?: ReactNode; children: ReactNode }) {
   return (
     <span className="mb-2.5 flex justify-center">
       <span
         className={`${owner ? "demo-owner-label" : ""} inline-flex items-center gap-2 rounded-full bg-accent-soft py-1.5 pl-1.5 pr-3.5 text-[14px] sm:text-[15px] font-semibold text-accent ring-1 ring-[color-mix(in_srgb,var(--accent)_30%,transparent)]`}
       >
         <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-bold text-accent-ink">{n}</span>
+        {icon}
         {children}
       </span>
     </span>
