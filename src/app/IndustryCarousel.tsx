@@ -355,10 +355,20 @@ const APP: Record<string, AppDef> = {
   notes: { label: "Notes", bg: "#ffd60a", fg: "#7a5b00", Icon: StickyNote },
   wallet: { label: "Wallet", bg: "#1c1c1e", Icon: Wallet },
 };
+/** App icons wear the site's own colours (the centred industry's accent), in a few tints,
+ *  so only Instagram keeps its brand gradient and stands out. */
+const TONES: { bg: string; fg: string }[] = [
+  { bg: "var(--accent)", fg: "var(--accent-ink)" },
+  { bg: "color-mix(in srgb, var(--accent) 22%, var(--surface))", fg: "var(--accent)" },
+  { bg: "color-mix(in srgb, var(--accent) 58%, #000)", fg: "#fff" },
+  { bg: "var(--surface)", fg: "var(--accent)" },
+  { bg: "color-mix(in srgb, var(--accent) 38%, var(--bg))", fg: "var(--ink)" },
+];
 function AppTile({ id, size, className = "", children }: { id: string; size: number; className?: string; children?: ReactNode }) {
   const app = APP[id];
+  const tone = TONES[Object.keys(APP).indexOf(id) % TONES.length];
   return (
-    <span className={`${className} relative grid place-items-center text-white shadow-[0_2px_6px_rgb(0_0_0/0.25)]`} style={{ width: size, height: size, borderRadius: size * 0.28, background: app.bg, color: app.fg }}>
+    <span className={`${className} relative grid place-items-center shadow-[0_2px_6px_rgb(0_0_0/0.25)] ring-1 ring-white/10`} style={{ width: size, height: size, borderRadius: size * 0.28, background: tone.bg, color: tone.fg }}>
       <app.Icon style={{ width: size * 0.52, height: size * 0.52 }} strokeWidth={1.8} />
       {children}
     </span>
@@ -386,7 +396,7 @@ function HomeScene() {
               <span className="text-[10px] font-semibold leading-none text-ink">Instagram</span>
             </span>
           ) : (
-            <span key={id} className="flex flex-col items-center gap-1 opacity-75 saturate-[0.7]">
+            <span key={id} className="flex flex-col items-center gap-1 opacity-85">
               <AppTile id={id} size={46} />
               <span className="text-[10px] leading-none text-ink/80">{APP[id].label}</span>
             </span>
