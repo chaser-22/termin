@@ -115,7 +115,8 @@ the response has started streaming (see `node_modules/next/dist/docs/01-app/02-g
 ```
 src/app/page.tsx              Homepage layout
 src/app/PillHeader.tsx        Desktop floating header: shrinks on scroll down, opens on scroll up or Tab
-src/app/IndustryCarousel.tsx  Scroll-snap carousel with the animated client/owner split demo
+src/app/IndustryDemo.tsx      Auto-playing phone demo: one booking story per industry, then the next
+src/app/QrPattern.tsx         Decorative QR pattern used by the feature tiles
 src/app/FeatureTiles.tsx      "Šta još dobijate" tiles; copy in features.ts
 src/app/HomeMore.tsx          Steps, FAQ, final sign-up; copy in homeEnd.ts
 src/app/FaqItem.tsx           Animated FAQ row
@@ -147,9 +148,12 @@ src/app/admin/                Founder area and its actions
 src/app/privacy/content.ts    Privacy text and OPERATOR details
 ```
 
-**Homepage order:** `PillHeader` → headline, subtitle, "Počnite besplatno", trust ticks → heading
-"Pogledajte kako radi za vaš posao" → carousel (chip row on desktop only) → phone-only "Ili izaberite
-direktno" list → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" → final sign-up block → footer.
+**Homepage order:** `PillHeader` → headline, subtitle, "Počnite besplatno", trust ticks → `IndustryDemo`
+("Online zakazivanje za <rolling industry>", phone demo, industry pills, sign-up button and "podesimo sve
+za vas" link) → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" → final sign-up block → footer.
+The demo order (nails, barbers first) is `DEMO_ORDER` in `src/app/page.tsx`; its words and short pill names
+are `demoWord` and `demoPill` in `src/lib/verticals.ts`. It pauses off screen, in background tabs and while
+touched; with reduced motion it shows each finished booking and doesn't advance.
 
 **Data model:** `users`, `login_tokens`, `sessions`, `businesses`, `invites`, `staff`, `services`,
 `service_staff`, `working_hours`, `class_times`, `time_off`, `customers`, `bookings`, `invoices`. One owner has one business.
@@ -255,7 +259,8 @@ corrupting it. To try the production build locally, stop the dev server first an
 (read from the runtime logs). **Not yet tested:** real phones, Safari and Firefox, real email and SMS delivery,
 whether bad URLs return a real 404 status in production, and how animations feel in motion.
 
-**Other branch:** `design/header-tab` is unmerged and holds an alternative header and an unused logo mark
+**Other branches:** `design/homepage-carousel-v1` keeps the homepage as it was before the auto-playing demo
+(the swipe carousel). `design/header-tab` is unmerged and holds an alternative header and an unused logo mark
 (`src/components/TerminMark.tsx`). Keep it until the logo is decided.
 
 **Local test data:** `qa-owner@example.test` with the business "Test Studio QA" (`/test-studio-qa`) and one

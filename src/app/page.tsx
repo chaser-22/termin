@@ -7,13 +7,12 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { getDict } from "@/i18n/server";
 import { CONTACT, CONTACT_LINKS } from "@/lib/contact";
 import { VERTICALS } from "@/lib/verticals";
-import { slugify } from "@/lib/slug";
 import { FeatureTiles } from "./FeatureTiles";
 import { FEATURES } from "./features";
 import { HomeMore } from "./HomeMore";
 import { HOME_MORE } from "./homeEnd";
 import { PillHeader } from "./PillHeader";
-import { IndustryCarousel, type CarouselCard } from "./IndustryCarousel";
+import { IndustryDemo, type DemoSlide } from "./IndustryDemo";
 import { brandCss } from "@/lib/brand";
 
 export default function Home() {
@@ -28,28 +27,36 @@ export default function Home() {
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
+// Nails, barbers and salons first: they're who Termin is sold to first
+const DEMO_ORDER = ["nokti", "berbernice", "masaza", "stomatolozi", "fitness", "tereni", "iznajmljivanje"];
+
+/** The next free time with its half-hour neighbours, for the demo's time row */
+function nearbyTimes(time: string): string[] {
+  const [hh, mm] = time.split(":").map(Number);
+  return [-30, 0, 30].map((d) => {
+    const m = (hh * 60 + mm + d + 1440) % 1440;
+    return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  });
+}
+
 // For visitors from the Termin Instagram bio: one sentence, then a demo for their kind of business.
 async function Landing() {
   const { locale, t } = await getDict();
   const h = t.home;
-  const cards: CarouselCard[] = [
-    ...VERTICALS.map((v) => ({
-      slug: v.slug,
-      href: `/za/${v.slug}`,
-      icon: v.icon,
-      title: v.tile.title[locale],
-      line: v.tile.line[locale],
-      preview: {
-        initial: v.mock.initial,
-        name: v.mock.name,
-        typeLabel: v.mock.typeLabel[locale],
-        items: v.mock.items.slice(0, 4).map((it) => ({ name: it.name[locale], meta: it.meta, price: it.price, left: it.left })),
-        nextFree: { day: v.mock.pill.day[locale], time: v.mock.pill.time },
-        arrive: { kind: v.arrive.kind, caption: v.arrive.caption[locale], handle: v.arrive.handle, link: `termin.me/${slugify(v.mock.name)}` },
-      },
-    })),
-    { slug: "other", href: "/start", icon: "more" as const, title: h.other, line: h.otherLine },
-  ];
+  const slides: DemoSlide[] = DEMO_ORDER.flatMap((slug) => VERTICALS.filter((v) => v.slug === slug)).map((v) => ({
+    slug: v.slug,
+    pill: v.demoPill[locale],
+    word: v.demoWord[locale],
+    href: `/za/${v.slug}`,
+    initial: v.mock.initial,
+    name: v.mock.name,
+    typeLabel: v.mock.typeLabel[locale],
+    items: v.mock.items.slice(0, 2).map((it) => ({ name: it.name[locale], meta: it.meta, price: it.price, left: it.left })),
+    // "Prvi slobodan · sjutra"
+    day: `${t.book.nextFree} · ${v.mock.pill.day[locale].split(" · ")[0].toLowerCase()}`,
+    times: nearbyTimes(v.mock.pill.time),
+    caption: v.arrive.caption[locale],
+  }));
   // "Vaš posao. Vaši termini. Jednostavno." reads as three beats
   const beats = h.heroTitle.split(/(?<=\.)\s+/);
 
@@ -109,50 +116,29 @@ async function Landing() {
           </div>
         </div>
 
-        <section className="mt-6 sm:mt-8" aria-labelledby="pick">
-          <h2 id="pick" className="enter display scroll-mt-24 text-balance text-center text-[24px] sm:text-[30px] font-semibold tracking-[-0.02em]" style={delay(280)}>
-            {h.pickTitle}
-          </h2>
-
-          <div className="enter -mx-5 sm:mx-0" style={delay(320)}>
-            <style>{VERTICALS.map((v) => brandCss(v.accent, `[data-accent="${v.slug}"]`)).join("")}</style>
-            <IndustryCarousel
-              cards={cards}
-              labels={{
-                example: h.example,
-                nextFree: t.book.nextFree,
-                open: h.seeHow,
-                prev: h.prev,
-                next: h.next,
-                swipeHint: h.swipeHint,
-                placesLeft: t.book.placesLeft,
-                booked: h.booked,
-                newBooking: h.newBooking,
-                yourCalendar: h.yourCalendar,
-                ownerSees: h.ownerSees,
-                busy: h.busy,
-                clientSide: h.clientSide,
-                ownerSide: h.ownerSide,
-                confirm: h.confirm,
-                today: t.common.today,
-              }}
-            />
-          </div>
-
-          {/* Phones: every industry one tap away, without swiping (desktop has the chip row above the cards) */}
-          <nav aria-label={h.orPick} className="enter mt-6 text-center lg:hidden" style={delay(420)}>
-            <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-muted">{h.orPick}</p>
-            <ul className="mt-3 flex flex-wrap justify-center gap-2">
-              {[...VERTICALS.map((v) => ({ href: `/za/${v.slug}`, title: v.tile.title[locale] })), { href: "/start", title: h.other }].map((x) => (
-                <li key={x.href}>
-                  <Link href={x.href} className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-[13.5px] font-medium text-ink/85 transition hover:border-accent hover:text-ink hover:bg-glass active:scale-[0.97]">
-                    {x.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </section>
+        <style>{VERTICALS.map((v) => brandCss(v.accent, `[data-accent="${v.slug}"]`)).join("")}</style>
+        <div className="enter" style={delay(320)}>
+          <IndustryDemo
+            slides={slides}
+            startHref="/start"
+            contactHref={CONTACT_LINKS.instagram}
+            labels={{
+              eyebrow: h.seeHow,
+              title: h.demoTitle,
+              steps: h.demoSteps,
+              pickService: h.pickService,
+              pickClass: h.pickClass,
+              booked: h.booked,
+              newBooking: h.newBooking,
+              now: h.now,
+              placesLeft: t.book.placesLeft,
+              start: t.trial.startTitle,
+              orWeSetUp: h.orWeSetUp,
+              weSetUpLink: h.weSetUpLink,
+              more: h.demoMore,
+            }}
+          />
+        </div>
         <FeatureTiles
           title={FEATURES[locale].title}
           items={FEATURES[locale].items}

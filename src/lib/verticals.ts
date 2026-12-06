@@ -25,6 +25,10 @@ export type Vertical = {
   /** A restrained accent for the page (a key from src/lib/brand.ts) */
   accent: BrandKey;
   tile: { title: Text; line: Text };
+  /** Completes "Online zakazivanje za …" in the homepage demo */
+  demoWord: Text;
+  /** Short name for the demo's industry buttons */
+  demoPill: Text;
   headline: Text;
   sub: Text;
   mock: MockData;
@@ -35,6 +39,8 @@ export type Vertical = {
 export const VERTICALS: Vertical[] = [
   {
     slug: "stomatolozi",
+    demoWord: { me: "stomatologe", en: "dentists" },
+    demoPill: { me: "Stomatolozi", en: "Dentists" },
     arrive: { kind: "qr", caption: { me: "Pacijent skenira QR kod na recepciji", en: "A patient scans the QR code at reception" } },
     icon: "tooth",
     setupType: "dentist",
@@ -65,6 +71,8 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "nokti",
+    demoWord: { me: "studije za nokte", en: "nail studios" },
+    demoPill: { me: "Nokti", en: "Nails" },
     arrive: { kind: "instagram", handle: "nailstudio.lena", caption: { me: "Klijentkinja klikne link u vašoj Instagram biografiji", en: "A client taps the link in your Instagram bio" } },
     icon: "sparkles",
     setupType: "nails",
@@ -95,6 +103,8 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "berbernice",
+    demoWord: { me: "berbernice i salone", en: "barbers and salons" },
+    demoPill: { me: "Berbernice i saloni", en: "Barbers & salons" },
     arrive: { kind: "qr", caption: { me: "Klijent skenira QR kod na vratima", en: "A client scans the QR code on the door" } },
     icon: "scissors",
     setupType: "barber",
@@ -125,6 +135,8 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "masaza",
+    demoWord: { me: "masažu i wellness", en: "massage and wellness" },
+    demoPill: { me: "Masaža", en: "Massage" },
     arrive: { kind: "qr", caption: { me: "Gost skenira QR kod u hotelskoj sobi", en: "A guest scans the QR code in their hotel room" } },
     icon: "flower",
     setupType: "massage",
@@ -155,6 +167,8 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "fitness",
+    demoWord: { me: "fitness i jogu", en: "fitness and yoga" },
+    demoPill: { me: "Fitness i joga", en: "Fitness & yoga" },
     arrive: { kind: "instagram", handle: "joga.kotor", caption: { me: "Član klikne link u vašoj Instagram biografiji", en: "A member taps the link in your Instagram bio" } },
     icon: "dumbbell",
     setupType: "fitness",
@@ -184,6 +198,8 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "tereni",
+    demoWord: { me: "sportske terene", en: "sports courts" },
+    demoPill: { me: "Tereni", en: "Courts" },
     arrive: { kind: "chat", caption: { me: "Igrač otvori link iz grupe za dogovor", en: "A player opens the link shared in the group chat" } },
     icon: "trophy",
     setupType: "court",
@@ -212,6 +228,8 @@ export const VERTICALS: Vertical[] = [
   },
   {
     slug: "iznajmljivanje",
+    demoWord: { me: "iznajmljivanje opreme", en: "equipment rentals" },
+    demoPill: { me: "Iznajmljivanje", en: "Rentals" },
     arrive: { kind: "qr", caption: { me: "Turista skenira QR kod na biciklu", en: "A tourist scans the QR code on the bike" } },
     icon: "bike",
     setupType: "rental",
