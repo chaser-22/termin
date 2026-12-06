@@ -393,7 +393,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         {labels.ownerSide}
       </SideLabel>
       {/* the laptop: lid with the dashboard on its screen, and the base under it */}
-      <span className="mx-auto my-auto flex w-full max-w-[740px] flex-col">
+      <span className="mx-auto my-auto flex w-full max-w-[740px] flex-col lg:pb-10">
       <span className="relative flex flex-col rounded-t-[22px] border-[10px] border-b-0 border-[#1a1d22] bg-[#1a1d22] ring-[3px] ring-b-0 ring-ink/35">
       <span aria-hidden className="absolute -top-[5px] left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-bg/50" />
       <span className="demo-owner-panel relative block overflow-hidden rounded-t-[12px] border border-line/60 bg-surface p-3 min-[360px]:p-4 sm:p-5">
@@ -465,8 +465,17 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         </span>
       </span>
       </span>
-      <span aria-hidden className="relative -mx-3 block h-4 rounded-b-[20px] rounded-t-[3px] bg-gradient-to-b from-[#e3e6ea] to-[#9aa1a9] shadow-lift">
+      {/* the keyboard deck */}
+      <span aria-hidden className="relative -mx-3 block rounded-b-[22px] rounded-t-[3px] bg-gradient-to-b from-[#e3e6ea] to-[#a3aab2] px-5 pb-3 pt-2.5 shadow-lift">
         <span className="absolute left-1/2 top-0 h-1.5 w-24 -translate-x-1/2 rounded-b-md bg-black/20" />
+        {[14, 13, 12].map((n, r) => (
+          <span key={r} className="mt-1 flex gap-1 first:mt-1.5">
+            {Array.from({ length: n }).map((_, k) => (
+              <span key={k} className="h-3 flex-1 rounded-[3px] bg-black/15" />
+            ))}
+          </span>
+        ))}
+        <span className="mx-auto mt-2 block h-6 w-28 rounded-md bg-black/10" />
       </span>
       </span>
     </span>
