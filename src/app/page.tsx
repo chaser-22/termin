@@ -56,6 +56,8 @@ async function Landing() {
   const h = t.home;
   const slides: DemoSlide[] = DEMO_ORDER.flatMap((slug) => VERTICALS.filter((v) => v.slug === slug)).map((v) => ({
     slug: v.slug,
+    icon: v.icon,
+    setupType: v.setupType,
     pill: v.demoPill[locale],
     word: v.demoWord[locale],
     href: `/za/${v.slug}`,
@@ -106,7 +108,6 @@ async function Landing() {
             labels={{
               title: h.demoTitle,
               sub: h.demoSub,
-              steps: h.demoSteps,
               trust: h.trust,
               remind: h.remindTitle,
               cancelled: h.bookingCancelled,
@@ -117,7 +118,7 @@ async function Landing() {
               youSee: h.youSee,
               today: h.calToday,
               busy: h.busy,
-              industries: h.seeHow,
+              ask: h.whatDoYouDo,
               pickService: h.pickService,
               pickClass: h.pickClass,
               booked: h.booked,

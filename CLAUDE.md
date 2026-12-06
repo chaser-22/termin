@@ -148,15 +148,17 @@ src/app/admin/                Founder area and its actions
 src/app/privacy/content.ts    Privacy text and OPERATOR details
 ```
 
-**Homepage order:** `PillHeader` → `IndustryDemo` ("Online zakazivanje za <rolling industry>", subtitle, "Počnite besplatno",
-trust ticks, "podesimo sve za vas" link, then the stage: the owner's calendar on a laptop with the client's phone in front;
-on phones one phone that flips between client and owner; four moments lit as steps; industry pills) → `FeatureTiles` →
-"Kako počinjete" → "Česta pitanja" → final sign-up block → footer. The four moments per industry (9 s): the client books,
-the owner sees it, the reminder arrives, the client cancels and the slot frees up. Timings are `STEP_AT` in `IndustryDemo.tsx`;
-the stage styles are `.idemo-*` in `globals.css`, driven by `data-m`, `data-view` and `data-p`. The demo order (nails, barbers
-first) is `DEMO_ORDER` in `src/app/page.tsx`, with calendar column names in `DEMO_COLS`; its words and short pill names are
-`demoWord` and `demoPill` in `src/lib/verticals.ts`. It pauses off screen, in background tabs and while touched; with reduced
-motion it shows the owner seeing the booking and doesn't advance.
+**Homepage order:** `PillHeader` → `IndustryDemo` ("Online zakazivanje za <rolling industry>", subtitle, a row of industry tiles
+("Šta radite?"), "Počnite besplatno", then the stage: the client's phone beside the owner's laptop calendar, each labelled; on phones
+one phone that flips between client and owner; then the trust ticks and "podesimo sve za vas" link) → `FeatureTiles` →
+"Kako počinjete" → "Česta pitanja" → final sign-up block → footer. Until a visitor taps a tile the headline word swaps every 2 s
+and the demo shows the first industry; a tap, or `/?za=<slug>` (for links sent in DMs), locks word, colour, demo and the sign-up
+link (`/start?type=<setupType>`) to that industry. The demo loops a 9 s story: the client books, the owner sees it (email), the
+reminder arrives (email), the client cancels and the slot frees up. Timings are `STEP_AT` and `WORD_MS` in `IndustryDemo.tsx`;
+the stage styles are `.idemo-*` in `globals.css`, driven by `data-m`, `data-view` and `data-p`. The tile order (nails, barbers
+first) is `DEMO_ORDER` in `src/app/page.tsx`, with calendar column names in `DEMO_COLS`; words and tile names are `demoWord` and
+`demoPill` in `src/lib/verticals.ts`. It pauses off screen, in background tabs and while touched; with reduced motion the word
+stays put and the demo shows the owner seeing the booking.
 
 **Data model:** `users`, `login_tokens`, `sessions`, `businesses`, `invites`, `staff`, `services`,
 `service_staff`, `working_hours`, `class_times`, `time_off`, `customers`, `bookings`, `invoices`. One owner has one business.

@@ -865,9 +865,8 @@ html[data-vt="theme"]::view-transition-new(root) {
 }
 .idemo-rotor > [data-pos="up"] { translate: 0 -100%; opacity: 0; }
 .idemo-rotor > [data-pos="down"] { translate: 0 100%; opacity: 0; }
-.idemo-pills { scrollbar-width: none; }
-.idemo-pills::-webkit-scrollbar { display: none; }
-.idemo-bar { width: 0; }
+.idemo-tiles { scrollbar-width: none; }
+.idemo-tiles::-webkit-scrollbar { display: none; }
 
 .idemo-stage { position: relative; --row: 58px; }
 .idemo-cap { margin-top: 14px; text-align: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -958,25 +957,20 @@ html[data-vt="theme"]::view-transition-new(root) {
   .idemo-stage { display: flex; align-items: flex-end; justify-content: center; gap: 56px; }
   .idemo-laptop { display: block; width: 560px; }
   .idemo-lid { padding: 12px 12px 14px; border-radius: 18px 18px 6px 6px; background: #060b0a; border: 1px solid #2e3b38; box-shadow: 0 40px 90px -30px color-mix(in srgb, var(--accent) 35%, transparent); }
-  .idemo-lscreen { position: relative; --row: 50px; height: 336px; padding: 14px 16px; overflow: hidden; border-radius: 10px; background: var(--surface); }
+  .idemo-lscreen { position: relative; --row: 42px; height: 304px; padding: 14px 16px; overflow: hidden; border-radius: 10px; background: var(--surface); }
   .idemo-lbase { height: 12px; margin: 0 -28px; border-radius: 0 0 18px 18px; background: linear-gradient(#1b2523, #0c1311); border: 1px solid #2e3b38; border-top: 0; }
   .idemo-lscreen .idemo-toast { top: 10px; right: 12px; width: 235px; }
   .idemo-phonewrap { order: -1; }
-  .idemo-phone { width: 244px; height: 456px; }
+  .idemo-phone { width: 244px; height: 440px; }
   .idemo-stage[data-view="owner"] .idemo-v-client { opacity: 1; translate: 0 0; }
   .idemo-v-owner { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .idemo-slide { animation: idemo-in 0.55s var(--ease-out-soft); }
-  .idemo-bar { animation: idemo-fill 9s linear forwards paused; }
-  .idemo[data-playing] .idemo-bar { animation-play-state: running; }
 }
 @media (prefers-reduced-motion: reduce) {
   .idemo-rotor > span, .idemo-done, .idemo-toast, .idemo-remind, .idemo-view, .idemo-newb, .idemo-freeb { transition: none; }
 }
 @keyframes idemo-in {
   from { opacity: 0; }
-}
-@keyframes idemo-fill {
-  to { width: 100%; }
 }

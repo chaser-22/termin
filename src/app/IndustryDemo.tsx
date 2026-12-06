@@ -3,9 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Mail } from "lucide-react";
+import { VerticalIcon } from "@/components/VerticalIcon";
+import type { Vertical } from "@/lib/verticals";
 
 export type DemoSlide = {
   slug: string;
+  icon: Vertical["icon"];
+  /** Business type for /start?type= */
+  setupType: string;
   pill: string;
   /** Completes "Online zakazivanje za …" */
   word: string;
@@ -28,7 +33,6 @@ export type DemoSlide = {
 type Labels = {
   title: string;
   sub: string;
-  steps: string[];
   trust: string[];
   pickService: string;
   pickClass: string;
@@ -49,7 +53,7 @@ type Labels = {
   orWeSetUp: string;
   weSetUpLink: string;
   more: string;
-  industries: string;
+  ask: string;
 };
 
 // One story per industry, in ms from the slide's start. Moments: 0 the client
@@ -66,12 +70,14 @@ const CLIENTS = ["Ana", "Nikola", "Marija", "Petar", "Sara", "Luka", "Tom"];
 // Two busy blocks per column; the new booking sits in the first column, row 2
 const BUSY: [number, number][] = [[0, 0], [1, 3], [0, 4]];
 
-// A phone (the client) in front of a laptop (the owner's calendar) plays a short
-// story for each industry, then moves on. It pauses while touched or hovered, off
-// screen and in background tabs; pills jump straight to an industry.
+// The visitor says what they do. Until then the headline word swaps every 2 s and
+// the demo plays the first industry; a tap (or ?za=<slug> from a DM link) locks the
+// word, the colour, the demo and the sign-up link to that industry. A phone (the
+// client) beside a laptop (the owner's calendar) plays the story on a loop. It pauses
+// while touched or hovered, off screen and in background tabs.
 export function IndustryDemo({ slides, labels, startHref, contactHref }: { slides: DemoSlide[]; labels: Labels; startHref: string; contactHref: string }) {
-  const [index, setIndex] = useState(0);
-  // The headline word swaps every 2 s on its own clock; the demo below runs its own story
+  const [picked, setPicked] = useState<number | null>(null);
+  // Until a pick, the headline word swaps every 2 s on its own clock
   const [word, setWord] = useState(0);
   const [wordPrev, setWordPrev] = useState(-1);
   const [step, setStep] = useState(0);
@@ -79,11 +85,13 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
   const [visible, setVisible] = useState(false);
   const [reduce, setReduce] = useState(false);
   const root = useRef<HTMLElement>(null);
-  const pills = useRef<HTMLDivElement>(null);
+  const tiles = useRef<HTMLDivElement>(null);
   const playing = visible && !held && !reduce;
   const shown = reduce ? REDUCED_STEP : step;
   const moment = shown >= MOMENT_STEP[3] ? 3 : shown >= MOMENT_STEP[2] ? 2 : shown >= MOMENT_STEP[1] ? 1 : 0;
   const progress = shown >= 3 ? 3 : shown; // 0 nothing, 1 service, 2 time, 3 confirmed
+  const index = picked ?? 0;
+  const shownWord = picked ?? word;
   const s = slides[index];
 
   useEffect(() => {
@@ -106,9 +114,17 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
     return () => (io.disconnect(), document.removeEventListener("visibilitychange", sync));
   }, []);
 
+  // A link from a DM can open the page already on someone's industry: /?za=nokti
+  useEffect(() => {
+    const i = slides.findIndex((x) => x.slug === new URLSearchParams(location.search).get("za"));
+    if (i >= 0) choose(i);
+    // Runs once; `choose` only sets state
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Swap the headline word while the page is in view; with reduced motion it stays on the first
   useEffect(() => {
-    if (!visible || reduce) return;
+    if (!visible || reduce || picked !== null) return;
     const id = setInterval(() => {
       setWord((w) => {
         setWordPrev(w);
@@ -116,28 +132,30 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
       });
     }, WORD_MS);
     return () => clearInterval(id);
-  }, [visible, reduce, slides.length]);
+  }, [visible, reduce, picked, slides.length]);
 
   // Continue the story from the current step, so a pause resumes where it stopped
   useEffect(() => {
     if (!playing) return;
     const base = STEP_AT[step];
     const timers = STEP_AT.slice(step + 1).map((at, i) => setTimeout(() => setStep(step + 1 + i), at - base));
-    timers.push(setTimeout(() => go((index + 1) % slides.length), SLIDE_MS - base));
+    // The story loops on the same industry
+    timers.push(setTimeout(() => setStep(0), SLIDE_MS - base));
     return () => timers.forEach(clearTimeout);
-  }, [playing, step, index, slides.length]);
+  }, [playing, step, slides.length]);
 
-  // Keep the active pill in view inside its own row, without moving the page
+  // Keep the chosen industry in view inside its own row, without moving the page
   useEffect(() => {
-    const row = pills.current;
-    const pill = row?.children[index] as HTMLElement | undefined;
-    if (!row || !pill) return;
-    const left = pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2;
+    const row = tiles.current;
+    const tile = picked === null ? null : (row?.children[picked] as HTMLElement | undefined);
+    if (!row || !tile) return;
+    const left = tile.offsetLeft - (row.clientWidth - tile.offsetWidth) / 2;
     row.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
-  }, [index, reduce]);
+  }, [picked, reduce]);
 
-  function go(i: number) {
-    setIndex(i);
+  function choose(i: number) {
+    setWordPrev(picked ?? word);
+    setPicked(i);
     setStep(0);
   }
 
@@ -208,37 +226,43 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
   return (
     <section ref={root} aria-labelledby="pick" className="idemo mx-auto w-full max-w-5xl" data-playing={playing || undefined}>
       {/* Industry colour for the demo itself; the sign-up button stays Termin teal */}
-      <div data-accent={slides[word].slug} className="text-center">
-        <h1 id="pick" className="display scroll-mt-24 text-[clamp(1.9rem,8.4vw,3.2rem)] font-semibold leading-[1.04] tracking-[-0.035em] lg:text-[3.1rem]">
+      <div data-accent={slides[shownWord].slug} className="text-center">
+        <h1 id="pick" className="display scroll-mt-24 text-[clamp(1.9rem,8.4vw,3.2rem)] font-semibold leading-[1.04] tracking-[-0.035em] lg:text-[2.75rem]">
           {labels.title}{" "}
           {/* The changing word: screen readers hear the current one only */}
-          <span className="idemo-rotor relative block h-[1.12em] overflow-hidden text-accent">
+          <span className="idemo-rotor relative block h-[1.12em] overflow-hidden text-accent lg:inline-grid lg:align-top lg:text-left">
             {slides.map((x, i) => (
-              <span key={x.slug} className="absolute inset-x-0 whitespace-nowrap" data-pos={i === word ? "in" : i === wordPrev ? "up" : "down"} aria-hidden={i !== word}>
+              <span key={x.slug} className="absolute inset-x-0 whitespace-nowrap lg:static lg:col-start-1 lg:row-start-1" data-pos={i === shownWord ? "in" : i === wordPrev ? "up" : "down"} aria-hidden={i !== shownWord}>
                 {x.word}
               </span>
             ))}
           </span>
         </h1>
       </div>
-      <p className="mx-auto mt-3 max-w-[30ch] text-center text-[17px] leading-snug text-muted text-balance sm:max-w-none sm:text-[19px]">{labels.sub}</p>
-      <div className="mt-5 flex flex-col items-center gap-3">
-        <Link href={startHref} className="btn-primary h-12 px-7 text-[16px]">
+      <p className="mx-auto mt-3 max-w-[30ch] text-center text-[17px] leading-snug text-muted text-balance sm:max-w-none lg:text-[18px]">{labels.sub}</p>
+
+      {/* What do you do? One tap sets the headline, the demo and the sign-up link */}
+      <div className="mt-4 flex flex-col items-center gap-2 lg:flex-row lg:justify-center lg:gap-3">
+        <div ref={tiles} role="group" aria-label={labels.ask} className="idemo-tiles -mx-5 flex max-w-[100vw] gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible lg:px-0">
+          {slides.map((x, i) => (
+            <button
+              key={x.slug}
+              type="button"
+              data-accent={x.slug}
+              aria-pressed={i === picked}
+              onClick={() => choose(i)}
+              className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[13.5px] font-semibold transition-colors ${i === picked ? "border-accent bg-accent-soft text-ink" : "border-line bg-surface text-ink hover:border-accent/60"}`}
+            >
+              <VerticalIcon icon={x.icon} className={`size-4 ${i === picked ? "text-accent" : "text-muted"}`} />
+              {x.pill}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-4 flex justify-center">
+        <Link href={picked === null ? startHref : `${startHref}?type=${s.setupType}`} className="btn-primary h-12 px-7 text-[16px]">
           {labels.start} <ArrowRight className="size-4" />
         </Link>
-        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
-          {labels.trust.map((x) => (
-            <li key={x} className="flex items-center gap-1.5">
-              <Check className="size-3.5 text-accent" strokeWidth={2.5} /> {x}
-            </li>
-          ))}
-        </ul>
-        <p className="text-[14px] text-muted">
-          {labels.orWeSetUp}{" "}
-          <a href={contactHref} target="_blank" rel="noreferrer" className="link-draw font-medium text-ink">
-            {labels.weSetUpLink}
-          </a>
-        </p>
       </div>
 
       <div className="contents" data-accent={s.slug}>
@@ -287,7 +311,7 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
                         {it.name}
                         <span className="mt-0.5 block text-[11.5px] text-muted">{it.left !== undefined ? `${it.meta} · ${it.left} ${labels.placesLeft}` : it.meta}</span>
                       </span>
-                      {it.price && <b className="text-[14px]">{it.price}</b>}
+                      {it.price && <b className="ml-2 shrink-0 whitespace-nowrap text-[14px]">{it.price}</b>}
                     </div>
                   ))}
                   <p className="mt-4 mb-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">{s.day}</p>
@@ -335,35 +359,22 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
           </Link>
         </p>
 
-        {/* Four moments, lit in turn */}
-        <ol className="mx-auto mt-5 flex max-w-xl flex-wrap justify-center gap-2">
-          {labels.steps.map((text, i) => (
-            <li
-              key={text}
-              className={`flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-[13.5px] transition-colors duration-300 ${i === moment ? "border-accent/55 bg-accent-soft text-ink" : "border-transparent text-muted"}`}
-            >
-              <span className={`grid size-[22px] place-items-center rounded-full text-[11.5px] font-bold transition-colors duration-300 ${i === moment ? "bg-accent text-accent-ink" : i < moment ? "bg-accent/40 text-ink" : "bg-surface-2 text-muted"}`}>{i + 1}</span>
-              {text}
+      </div>
+
+      <div className="mt-6 flex flex-col items-center gap-3">
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
+          {labels.trust.map((x) => (
+            <li key={x} className="flex items-center gap-1.5">
+              <Check className="size-3.5 text-accent" strokeWidth={2.5} /> {x}
             </li>
           ))}
-        </ol>
-
-        {/* Industries: the line under the active one fills while its story plays */}
-        <div ref={pills} className="idemo-pills -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible lg:px-0" role="tablist" aria-label={labels.industries}>
-          {slides.map((x, i) => (
-            <button
-              key={x.slug}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              onClick={() => go(i)}
-              className={`relative shrink-0 overflow-hidden rounded-full border px-3.5 py-2 text-[13.5px] font-medium transition-colors ${i === index ? "border-accent/60 text-ink" : "border-line text-muted hover:text-ink hover:border-line"}`}
-            >
-              {x.pill}
-              {i === index && !reduce && <span key={index} className="idemo-bar absolute bottom-0 left-0 h-[2px] bg-accent" />}
-            </button>
-          ))}
-        </div>
+        </ul>
+        <p className="text-[14px] text-muted">
+          {labels.orWeSetUp}{" "}
+          <a href={contactHref} target="_blank" rel="noreferrer" className="link-draw font-medium text-ink">
+            {labels.weSetUpLink}
+          </a>
+        </p>
       </div>
     </section>
   );
