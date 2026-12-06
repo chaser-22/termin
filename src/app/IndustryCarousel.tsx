@@ -111,14 +111,14 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
     <div className="swipe relative" onKeyDown={onKey} data-accent={cards[active]?.slug}>
       {/* Desktop: every industry one click away, above the big stage, always in one row
           (it scrolls sideways instead of wrapping if a window is too narrow) */}
-      <div className="mt-5 hidden lg:flex flex-nowrap [justify-content:safe_center] gap-1 xl:gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]">
+      <div className="mt-6 hidden lg:flex flex-wrap justify-center gap-2 px-1 py-0.5">
         {cards.map((c, i) => (
           <button
             key={c.slug}
             type="button"
             onClick={() => goTo(i)}
             aria-current={i === active ? "true" : undefined}
-            className={`h-8 xl:h-9 shrink-0 whitespace-nowrap rounded-full border px-2 xl:px-3 text-[11.5px] xl:text-[12.5px] font-medium transition cursor-pointer ${
+            className={`h-11 shrink-0 whitespace-nowrap rounded-full border px-4 xl:px-5 text-[15px] xl:text-[16px] font-semibold transition cursor-pointer ${
               i === active ? "border-transparent bg-ink text-bg" : "border-line text-muted hover:text-ink hover:border-ink/40"
             }`}
           >
@@ -140,19 +140,19 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
               onClick={onCardClick(i)}
               onFocus={() => goTo(i)}
               aria-current={i === active ? "true" : undefined}
-              className="swipe-card group relative flex h-full flex-col overflow-hidden rounded-[34px] border p-4 min-[360px]:p-5 sm:p-6 outline-none"
+              className="swipe-card group relative flex h-full flex-col overflow-hidden rounded-[34px] border p-4 min-[360px]:p-5 sm:p-8 outline-none"
             >
               {/* A soft wash of the industry colour at the top of the card */}
               <span aria-hidden className="swipe-wash" />
               {/* The industry, centred */}
               <span className="relative flex flex-col items-center text-center">
                 <span className="flex items-center justify-center gap-3">
-                  <span className="grid shrink-0 place-items-center size-11 rounded-[16px] bg-accent text-accent-ink shadow-[0_10px_24px_-10px_var(--accent)]">
-                    <VerticalIcon icon={c.icon} className="size-[21px]" strokeWidth={1.8} />
+                  <span className="grid shrink-0 place-items-center size-12 sm:size-14 rounded-[18px] bg-accent text-accent-ink shadow-[0_10px_24px_-10px_var(--accent)]">
+                    <VerticalIcon icon={c.icon} className="size-6 sm:size-7" strokeWidth={1.8} />
                   </span>
-                  <span className="text-[19px] sm:text-[21px] font-semibold leading-tight tracking-[-0.015em] text-balance">{c.title}</span>
+                  <span className="text-[24px] sm:text-[32px] font-semibold leading-tight tracking-[-0.025em] text-balance">{c.title}</span>
                 </span>
-                {c.preview && <span className="mt-2 rounded-full border border-[var(--glass-border)] bg-glass px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">{labels.example}</span>}
+                {c.preview && <span className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted/80">{labels.example}</span>}
               </span>
 
               {c.preview ? (
@@ -234,7 +234,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                 <span className="relative mt-5 flex flex-1 items-center rounded-[26px] border border-dashed border-line p-5 text-[16px] leading-relaxed text-muted">{c.line}</span>
               )}
 
-              <span className="relative mt-4 sm:mt-5 flex h-13 items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-accent-ink shadow-[0_14px_30px_-14px_var(--accent)] transition-transform duration-300 group-active:scale-[0.98]">
+              <span className="relative mx-auto mt-5 sm:mt-6 flex h-12 w-fit items-center justify-center gap-2 rounded-full bg-accent px-8 text-[15px] font-semibold text-accent-ink shadow-[0_14px_30px_-14px_var(--accent)] transition-transform duration-300 group-active:scale-[0.98]">
                 {labels.open} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
               </span>
             </Link>
