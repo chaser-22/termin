@@ -544,14 +544,14 @@ input[type="radio"] {
 }
 
 /* Split story: the centred card shows both sides of one booking at once, on one
-   shared 11 s timeline (--loop). Only the centred card plays; nothing moves for
+   shared 14 s timeline (--loop). Only the centred card plays; nothing moves for
    reduced motion (the card is then just both static screens).
    0-22%   a client taps the booking link, in an Instagram bio or on the business's website
    26-60%  the booking page opens: they pick a service and a time, and tap Potvrdi
    57-66%  a dot travels from Potvrdi to the owner's calendar
    64-95%  the owner gets the email and the slot fills, while the client sees "booked" */
 .swipe {
-  --loop: 11s;
+  --loop: 14s;
 }
 .demo-times,
 .demo-booked,

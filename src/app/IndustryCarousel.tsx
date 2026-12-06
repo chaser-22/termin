@@ -334,37 +334,37 @@ function ArriveScene({ arrive, name, bio, initial }: { arrive: NonNullable<Carou
   return (
     <span aria-hidden className="demo-arrive absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-bg p-4 text-center">
       {/* an Instagram profile, with the booking link in the bio */}
-      <span className="block w-full max-w-[260px] rounded-[22px] bg-surface p-3.5 text-left text-ink shadow-lift ring-1 ring-line">
-        <span className="flex items-center justify-between text-[12px] font-semibold">
+      <span className="block w-full max-w-[310px] rounded-[24px] bg-surface p-4 text-left text-ink shadow-lift ring-1 ring-line">
+        <span className="flex items-center justify-between text-[14px] font-semibold">
           <span className="truncate">{handle}</span>
           <span className="flex gap-0.5"><span className="size-1 rounded-full bg-ink" /><span className="size-1 rounded-full bg-ink" /><span className="size-1 rounded-full bg-ink" /></span>
         </span>
-        <span className="mt-2.5 flex items-center gap-3">
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-accent text-accent-ink display text-[22px] ring-2 ring-offset-2 ring-offset-surface ring-accent">{initial}</span>
+        <span className="mt-3 flex items-center gap-4">
+          <span className="grid size-[68px] shrink-0 place-items-center rounded-full bg-accent text-accent-ink display text-[26px] ring-2 ring-offset-2 ring-offset-surface ring-accent">{initial}</span>
           <span className="grid flex-1 grid-cols-3 text-center leading-tight">
-            <span><b className="block text-[13px]">248</b><span className="text-[9.5px] text-muted">posts</span></span>
-            <span><b className="block text-[13px]">1.9k</b><span className="text-[9.5px] text-muted">followers</span></span>
-            <span><b className="block text-[13px]">310</b><span className="text-[9.5px] text-muted">following</span></span>
+            <span><b className="block text-[15px]">248</b><span className="text-[11px] text-muted">posts</span></span>
+            <span><b className="block text-[15px]">1.9k</b><span className="text-[11px] text-muted">followers</span></span>
+            <span><b className="block text-[15px]">310</b><span className="text-[11px] text-muted">following</span></span>
           </span>
         </span>
-        <span className="mt-2 block truncate text-[12px] font-semibold">{name}</span>
-        <span className="block truncate text-[11px] text-muted">{bio}</span>
-        <span className="relative mt-1 block">
-          <span className="inline-flex max-w-full items-center gap-1 text-[12px] font-semibold text-[#2f6fdb]">
+        <span className="mt-2.5 block truncate text-[14px] font-semibold">{name}</span>
+        <span className="block truncate text-[12.5px] text-muted">{bio}</span>
+        <span className="relative mt-1.5 block">
+          <span className="inline-flex max-w-full items-center gap-1.5 text-[14px] font-semibold text-[#2f6fdb]">
             <Link2 className="size-3.5 shrink-0" />
             <span className="truncate">{arrive.link}</span>
           </span>
           <span className="demo-qrframe absolute -inset-x-1.5 -inset-y-1 rounded-lg ring-[3px] ring-accent" />
           {/* a fingertip lands on the link and presses it */}
-          <span className="demo-phone absolute left-14 -top-1 block size-8 rounded-full bg-ink/25 ring-2 ring-ink/40" />
+          <span className="demo-phone absolute left-16 -top-1 block size-9 rounded-full bg-ink/25 ring-2 ring-ink/40" />
         </span>
-        <span className="mt-2.5 grid grid-cols-3 gap-1">
+        <span className="mt-3 hidden grid-cols-3 gap-1.5 sm:grid">
           {[0, 1, 2].map((k) => (
             <span key={k} className="aspect-square rounded-md bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_45%,transparent))]" style={{ opacity: 1 - k * 0.18 }} />
           ))}
         </span>
       </span>
-      <span className="max-w-[250px] text-[13.5px] font-medium leading-snug">{arrive.caption}</span>
+      <span className="max-w-[290px] text-[16px] font-semibold leading-snug">{arrive.caption}</span>
     </span>
   );
 }
