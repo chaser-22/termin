@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users, BatteryFull, Wifi } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users, BatteryFull, Wifi, Calendar, Camera, Cloud, Compass, MapPin, MessageCircle, Music, Phone, Settings } from "lucide-react";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import type { Vertical } from "@/lib/verticals";
 
@@ -173,6 +173,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                       <span aria-hidden className="absolute -left-[13px] top-20 z-20 h-8 w-[3px] rounded-l bg-ink/50" />
                       {/* the phone: notch */}
                       <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-[#1a1d22]" />
+                      <HomeScene />
                       <ArriveScene arrive={c.preview.arrive} name={c.preview.name} bio={c.preview.typeLabel} initial={c.preview.initial} />
                       {/* The booking page, as a client sees it: logo, type, name, services */}
                       <span className="flex flex-col items-center text-center">
@@ -336,6 +337,48 @@ export function QrPattern({ seed }: { seed: string }) {
 }
 
 /** Beat 1: a client scans the business's QR code (the one Termin gives them to print) */
+/** The phone's home screen, where the story starts: a fingertip taps the Instagram icon
+ *  and the app opens out of it (ArriveScene). */
+function HomeScene() {
+  const apps: { label: string; bg: string; Icon: typeof Phone }[] = [
+    { label: "Phone", bg: "#34c759", Icon: Phone },
+    { label: "Instagram", bg: "", Icon: Phone },
+    { label: "Browser", bg: "#2f7bf5", Icon: Compass },
+    { label: "Messages", bg: "#30d158", Icon: MessageCircle },
+    { label: "Mail", bg: "#3b9cf8", Icon: Mail },
+    { label: "Camera", bg: "#8e8e93", Icon: Camera },
+    { label: "Maps", bg: "#5ac26b", Icon: MapPin },
+    { label: "Clock", bg: "#1c1c1e", Icon: Clock },
+    { label: "Music", bg: "#fb5c74", Icon: Music },
+    { label: "Calendar", bg: "#f5f5f7", Icon: Calendar },
+    { label: "Weather", bg: "#4aa8ff", Icon: Cloud },
+    { label: "Settings", bg: "#8e8e93", Icon: Settings },
+  ];
+  return (
+    <span aria-hidden className="demo-home absolute inset-0 z-10 block rounded-[inherit] bg-[linear-gradient(165deg,color-mix(in_srgb,var(--accent)_38%,var(--bg)),var(--bg)_75%)] px-4 pt-14">
+      <span className="grid grid-cols-4 gap-x-2 gap-y-4">
+        {apps.map((app) => (
+          <span key={app.label} className="flex flex-col items-center gap-1">
+            <span className={`${app.label === "Instagram" ? "demo-ig relative" : ""} grid size-[46px] place-items-center rounded-[13px] text-white shadow-[0_2px_6px_rgb(0_0_0/0.25)]`} style={app.label === "Instagram" ? { background: "linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7)" } : { background: app.bg, color: app.label === "Calendar" ? "#e5484d" : undefined }}>
+              {app.label === "Instagram" ? (
+                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="white" strokeWidth="2">
+                  <rect x="4" y="4" width="16" height="16" rx="5" />
+                  <circle cx="12" cy="12" r="3.6" />
+                  <circle cx="17" cy="7" r="0.9" fill="white" stroke="none" />
+                </svg>
+              ) : (
+                <app.Icon className="size-6" strokeWidth={1.8} />
+              )}
+              {app.label === "Instagram" && <span className="demo-hand absolute left-[26px] top-[26px] z-10 block size-9 rounded-full bg-white/45 ring-2 ring-white/80" />}
+            </span>
+            <span className="text-[10px] leading-none text-ink/80">{app.label}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 function ArriveScene({ arrive, name, bio, initial }: { arrive: NonNullable<CarouselCard["preview"]>["arrive"]; name: string; bio: string; initial: string }) {
   const handle = arrive.link.replace("termin.me/", "");
   return (

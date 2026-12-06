@@ -153,7 +153,7 @@ direktno" list → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" →
 The owner chose this swipe carousel (2026-12-06) over three later experiments, all kept in git history: the single auto-playing
 phone (`2492f19`), the phone beside the owner's laptop with captions (`b8d46ec`), and the rolling-word headline with an industry
 picker (`dc0f240`). Those commits have `IndustryDemo.tsx`, the niche tiles, `/?za=<slug>` links and the Email-labelled alerts.
-The centred card plays one 14 s CSS loop (`--loop` in globals.css): a client taps the booking link (Instagram bio or website), the booking page
+The centred card plays one 16.6 s CSS loop (`--loop` in globals.css): a client opens Instagram on their phone and taps the bio link, the booking page
 opens (service, time, Potvrdi), then the owner calendar grid gets the email toast and the slot fills. Reduced motion shows static end states.
 
 **Data model:** `users`, `login_tokens`, `sessions`, `businesses`, `invites`, `staff`, `services`,
