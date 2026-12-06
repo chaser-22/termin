@@ -161,13 +161,15 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                 // Both sides of one booking at once: the client books (top / left),
                 // the owner sees it arrive (bottom / right), joined by a dot that
                 // travels from the client's Potvrdi to the owner's calendar.
-                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,380px)_minmax(28px,96px)_minmax(0,1fr)] lg:items-stretch">
+                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,380px)_minmax(28px,96px)_minmax(0,740px)] lg:justify-center lg:items-stretch">
                   {/* ---- the client */}
                   <span className="flex min-w-0 flex-col">
                     <SideLabel n={1} icon={<Smartphone className="size-4" />}>{labels.clientSide}</SideLabel>
-                    <span className="swipe-preview relative mx-auto block w-full max-w-[360px] flex-1 overflow-hidden rounded-[46px] border-[8px] border-ink/75 bg-bg px-3 pb-4 pt-8 min-[360px]:px-4 shadow-lift">
+                    <span className="swipe-preview relative mx-auto block w-full max-w-[360px] flex-1 overflow-hidden rounded-[48px] border-[10px] border-[#1a1d22] bg-bg px-3 pb-4 pt-8 min-[360px]:px-4 shadow-lift ring-[3px] ring-ink/35">
+                      <span aria-hidden className="absolute -right-[13px] top-24 z-20 h-12 w-[3px] rounded-r bg-ink/50" />
+                      <span aria-hidden className="absolute -left-[13px] top-20 z-20 h-8 w-[3px] rounded-l bg-ink/50" />
                       {/* the phone: notch */}
-                      <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-ink/75" />
+                      <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-[#1a1d22]" />
                       <ArriveScene arrive={c.preview.arrive} name={c.preview.name} bio={c.preview.typeLabel} initial={c.preview.initial} />
                       {/* The booking page, as a client sees it: logo, type, name, services */}
                       <span className="flex flex-col items-center text-center">
@@ -388,8 +390,8 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         {labels.ownerSide}
       </SideLabel>
       {/* the laptop: lid with the dashboard on its screen, and the base under it */}
-      <span className="mx-auto flex w-full flex-1 flex-col">
-      <span className="relative flex flex-1 flex-col rounded-t-[22px] border-[8px] border-b-0 border-ink/75 bg-ink/75">
+      <span className="mx-auto flex w-full max-w-[740px] flex-1 flex-col">
+      <span className="relative flex flex-1 flex-col rounded-t-[22px] border-[10px] border-b-0 border-[#1a1d22] bg-[#1a1d22] ring-[3px] ring-b-0 ring-ink/35">
       <span aria-hidden className="absolute -top-[5px] left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-bg/50" />
       <span className="demo-owner-panel relative block flex-1 overflow-hidden rounded-t-[12px] border border-line/60 bg-surface p-3 min-[360px]:p-4 sm:p-5">
         {/* The title bar like the dashboard's; the email alert drops in over it, never over the grid */}
@@ -460,8 +462,8 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         </span>
       </span>
       </span>
-      <span aria-hidden className="relative -mx-2 block h-3.5 rounded-b-[18px] rounded-t-[3px] bg-gradient-to-b from-ink/60 to-ink/35">
-        <span className="absolute left-1/2 top-0 h-1.5 w-24 -translate-x-1/2 rounded-b-md bg-ink/30" />
+      <span aria-hidden className="relative -mx-3 block h-4 rounded-b-[20px] rounded-t-[3px] bg-gradient-to-b from-[#e3e6ea] to-[#9aa1a9] shadow-lift">
+        <span className="absolute left-1/2 top-0 h-1.5 w-24 -translate-x-1/2 rounded-b-md bg-black/20" />
       </span>
       </span>
     </span>
