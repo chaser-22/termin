@@ -25,7 +25,7 @@ export type CarouselCard = {
   };
 };
 
-type Labels = { pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string };
+type Labels = { now: string; pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string };
 
 /** The times shown around the next free one in the little booking demo */
 function nearbyTimes(time: string): string[] {
@@ -161,11 +161,13 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                 // Both sides of one booking at once: the client books (top / left),
                 // the owner sees it arrive (bottom / right), joined by a dot that
                 // travels from the client's Potvrdi to the owner's calendar.
-                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,370px)_76px_minmax(0,1fr)] lg:items-stretch">
+                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[360px_84px_minmax(0,760px)] lg:justify-center lg:items-stretch">
                   {/* ---- the client */}
                   <span className="flex min-w-0 flex-col">
                     <SideLabel n={1}>{labels.clientSide}</SideLabel>
-                    <span className="swipe-preview relative block flex-1 overflow-hidden rounded-[26px] border border-line/60 bg-bg/75 p-3 min-[360px]:p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
+                    <span className="swipe-preview relative mx-auto block w-full max-w-[360px] flex-1 overflow-hidden rounded-[46px] border-[8px] border-ink/75 bg-bg px-3 pb-4 pt-8 min-[360px]:px-4 shadow-lift">
+                      {/* the phone: notch */}
+                      <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-ink/75" />
                       <ArriveScene arrive={c.preview.arrive} name={c.preview.name} bio={c.preview.typeLabel} initial={c.preview.initial} />
                       {/* The booking page, as a client sees it: logo, type, name, services */}
                       <span className="flex flex-col items-center text-center">
@@ -385,9 +387,13 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
       <SideLabel n={2} owner>
         {labels.ownerSide}
       </SideLabel>
-      <span className="demo-owner-panel relative block flex-1 overflow-hidden rounded-[26px] border border-line/60 bg-surface/60 p-3 min-[360px]:p-4">
+      {/* the laptop: lid with the dashboard on its screen, and the base under it */}
+      <span className="mx-auto flex w-full flex-1 flex-col">
+      <span className="relative flex flex-1 flex-col rounded-t-[22px] border-[8px] border-b-0 border-ink/75 bg-ink/75">
+      <span aria-hidden className="absolute -top-[5px] left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-bg/50" />
+      <span className="demo-owner-panel relative block flex-1 overflow-hidden rounded-t-[12px] border border-line/60 bg-surface p-3 min-[360px]:p-4 sm:p-5">
         {/* The title bar like the dashboard's; the email alert drops in over it, never over the grid */}
-        <span className="relative block h-[44px]">
+        <span className="relative block h-[48px]">
           <span className="absolute inset-0 flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">{labels.yourCalendar}</span>
             <span className="flex items-center gap-1">
@@ -400,13 +406,17 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
               </span>
             </span>
           </span>
-          <span className="demo-toast absolute inset-0 z-10 flex items-center gap-2.5 rounded-2xl bg-surface px-2.5 shadow-lift ring-1 ring-line">
-            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
-              <Mail className="size-4" />
+          <span className="demo-toast absolute -inset-y-1 inset-x-0 z-10 flex items-center gap-3 rounded-2xl bg-surface px-3 shadow-lift ring-1 ring-line">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
+              <Mail className="size-[18px]" />
             </span>
-            <span className="min-w-0 leading-tight">
-              <span className="block text-[12.5px] font-semibold">Email · {labels.newBooking}</span>
-              <span className="block truncate text-[11.5px] leading-tight text-muted">
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="flex items-center justify-between gap-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-muted">
+                <span>Email · Termin</span>
+                <span className="font-semibold normal-case tracking-normal">{labels.now}</span>
+              </span>
+              <span className="mt-0.5 block truncate text-[13.5px] font-semibold">{labels.newBooking}</span>
+              <span className="block truncate text-[12px] leading-tight text-muted">
                 {at(0)} · Ana · {service}
               </span>
             </span>
@@ -448,6 +458,11 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
             </span>
           ))}
         </span>
+      </span>
+      </span>
+      <span aria-hidden className="relative mx-[-3%] block h-3.5 rounded-b-[18px] rounded-t-[3px] bg-gradient-to-b from-ink/60 to-ink/35">
+        <span className="absolute left-1/2 top-0 h-1.5 w-24 -translate-x-1/2 rounded-b-md bg-ink/30" />
+      </span>
       </span>
     </span>
   );

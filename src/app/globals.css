@@ -459,7 +459,7 @@ input[type="radio"] {
 @media (min-width: 1024px) {
   /* Desktop: one big stage, both sides side by side */
   .swipe {
-    --card-w: min(1000px, calc(100vw - 200px));
+    --card-w: min(1260px, calc(100vw - 160px));
   }
 }
 .swipe-track {

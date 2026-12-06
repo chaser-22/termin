@@ -132,6 +132,7 @@ async function Landing() {
               cards={cards}
               labels={{
                 pickService: h.pickService,
+                now: h.now,
                 pickClass: h.pickClass,
                 example: h.example,
                 nextFree: t.book.nextFree,
