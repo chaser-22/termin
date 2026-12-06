@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users, BatteryFull, Wifi } from "lucide-react";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import type { Vertical } from "@/lib/verticals";
 
@@ -161,11 +161,14 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                 // Both sides of one booking at once: the client books (top / left),
                 // the owner sees it arrive (bottom / right), joined by a dot that
                 // travels from the client's Potvrdi to the owner's calendar.
-                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,380px)_minmax(28px,96px)_minmax(0,740px)] lg:justify-center lg:items-stretch">
+                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,300px)_minmax(28px,96px)_minmax(0,740px)] lg:justify-center lg:items-stretch">
                   {/* ---- the client */}
                   <span className="flex min-w-0 flex-col">
                     <SideLabel n={1} icon={<Smartphone className="size-4" />}>{labels.clientSide}</SideLabel>
-                    <span className="swipe-preview relative mx-auto block w-full max-w-[360px] flex-1 overflow-hidden rounded-[48px] border-[10px] border-[#1a1d22] bg-bg px-3 pb-4 pt-8 min-[360px]:px-4 shadow-lift ring-[3px] ring-ink/35">
+                    <span className="swipe-preview relative mx-auto flex w-full max-w-[360px] flex-1 flex-col overflow-hidden rounded-[48px] border-[10px] border-[#1a1d22] bg-bg px-3 pb-7 pt-10 min-[360px]:px-4 shadow-lift ring-[3px] ring-ink/35 lg:min-h-[560px]">
+                      {/* the phone: status bar and home bar */}
+                      <span aria-hidden className="absolute inset-x-6 top-2.5 z-20 flex items-center justify-between text-[11px] font-semibold tabular-nums"><span>9:41</span><span className="flex items-center gap-1"><Wifi className="size-3" /><BatteryFull className="size-4" /></span></span>
+                      <span aria-hidden className="absolute bottom-2 left-1/2 z-20 h-1 w-24 -translate-x-1/2 rounded-full bg-ink/40" />
                       <span aria-hidden className="absolute -right-[13px] top-24 z-20 h-12 w-[3px] rounded-r bg-ink/50" />
                       <span aria-hidden className="absolute -left-[13px] top-20 z-20 h-8 w-[3px] rounded-l bg-ink/50" />
                       {/* the phone: notch */}
@@ -194,7 +197,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                         ))}
                       </span>
                       {/* next free -> pick a time -> Potvrdi -> booked */}
-                      <span className="demo-stage relative mt-3 block h-[64px] overflow-hidden rounded-[32px] bg-[var(--pill-bg)] text-[var(--pill-fg)]">
+                      <span className="demo-stage relative mt-3 block h-[64px] lg:mt-auto overflow-hidden rounded-[32px] bg-[var(--pill-bg)] text-[var(--pill-fg)]">
                         <span className="demo-next absolute inset-0 flex items-center justify-between py-2 pl-5 pr-2">
                           <span className="min-w-0 leading-tight">
                             <span className="block text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">{labels.nextFree}</span>
@@ -383,7 +386,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
   };
   const service = preview.items[0]?.name ?? "";
   const ROW = 40; // px per hour
-  const busy: [number, number][] = [[0, 0], [0, 3], [1, 1], [1, 3]]; // [column, row]
+  const busy: [number, number][] = [[0, 0], [0, 3], [1, 1], [1, 3], [0, 5], [1, 4]]; // [column, row]
   return (
     <span className="flex min-w-0 flex-col">
       <SideLabel n={2} owner icon={<Laptop className="size-4" />}>
@@ -427,7 +430,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         <span className="mt-2 grid grid-cols-[34px_minmax(0,1fr)_minmax(0,1fr)] gap-x-1.5">
           <span className="block">
             <span className="block h-6" />
-            {[-60, 0, 60, 120].map((d) => (
+            {[-60, 0, 60, 120, 180, 240].map((d) => (
               <span key={d} className="block text-[11px] tabular-nums text-muted" style={{ height: ROW }}>
                 {at(d)}
               </span>
@@ -438,7 +441,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
               <span className="block h-6 truncate px-0.5 text-[11.5px] font-semibold text-muted">{preview.cols[col]}</span>
               <span
                 className="relative block overflow-hidden rounded-xl border border-line/50 bg-[repeating-linear-gradient(to_bottom,transparent_0_39px,color-mix(in_srgb,var(--line)_70%,transparent)_39px_40px)]"
-                style={{ height: ROW * 4 }}
+                style={{ height: ROW * 6 }}
               >
                 {busy
                   .filter(([c]) => c === col)
