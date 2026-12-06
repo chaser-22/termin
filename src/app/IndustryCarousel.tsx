@@ -396,7 +396,12 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
       <span className="mx-auto flex w-full max-w-[740px] flex-1 flex-col">
       <span className="relative flex flex-1 flex-col rounded-t-[22px] border-[10px] border-b-0 border-[#1a1d22] bg-[#1a1d22] ring-[3px] ring-b-0 ring-ink/35">
       <span aria-hidden className="absolute -top-[5px] left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-bg/50" />
-      <span className="demo-owner-panel relative block flex-1 overflow-hidden rounded-t-[12px] border border-line/60 bg-surface p-3 min-[360px]:p-4 sm:p-5">
+      {/* the browser on the laptop screen */}
+      <span aria-hidden className="flex items-center gap-1.5 rounded-t-[12px] border border-b-0 border-line/60 bg-bg px-3 py-2">
+        <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
+        <span className="ml-3 flex-1 truncate rounded-md bg-surface px-3 py-1 text-center text-[11px] text-muted ring-1 ring-line/60">termin.me/kalendar</span>
+      </span>
+      <span className="demo-owner-panel relative block flex-1 overflow-hidden border border-line/60 bg-surface p-3 min-[360px]:p-4 sm:p-5">
         {/* The title bar like the dashboard's; the email alert drops in over it, never over the grid */}
         <span className="relative block h-[48px]">
           <span className="absolute inset-0 flex items-center justify-between gap-2">
@@ -465,8 +470,8 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         </span>
       </span>
       </span>
-      <span aria-hidden className="relative -mx-3 block h-4 rounded-b-[20px] rounded-t-[3px] bg-gradient-to-b from-[#e3e6ea] to-[#9aa1a9] shadow-lift">
-        <span className="absolute left-1/2 top-0 h-1.5 w-24 -translate-x-1/2 rounded-b-md bg-black/20" />
+      <span aria-hidden className="relative -mx-5 block h-5 rounded-b-[24px] rounded-t-[3px] bg-gradient-to-b from-[#eceef1] to-[#8f969e] shadow-lift">
+        <span className="absolute left-1/2 top-0 h-2 w-32 -translate-x-1/2 rounded-b-xl bg-black/25" />
       </span>
       </span>
     </span>
