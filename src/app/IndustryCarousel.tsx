@@ -161,7 +161,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                 // Both sides of one booking at once: the client books (top / left),
                 // the owner sees it arrive (bottom / right), joined by a dot that
                 // travels from the client's Potvrdi to the owner's calendar.
-                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,300px)_minmax(28px,96px)_minmax(0,740px)] lg:justify-center lg:items-stretch">
+                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,300px)_minmax(28px,96px)_minmax(0,860px)] lg:justify-center lg:items-stretch">
                   {/* ---- the client */}
                   <span className="flex min-w-0 flex-col">
                     <SideLabel n={1} icon={<Smartphone className="size-4" />}>{labels.clientSide}</SideLabel>
@@ -393,7 +393,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
         {labels.ownerSide}
       </SideLabel>
       {/* the laptop: lid with the dashboard on its screen, and the base under it */}
-      <span className="mx-auto flex w-full max-w-[740px] flex-1 flex-col">
+      <span className="mx-auto flex w-full max-w-[860px] flex-1 flex-col">
       <span className="relative flex flex-1 flex-col rounded-t-[22px] border-[10px] border-b-0 border-[#1a1d22] bg-[#1a1d22] ring-[3px] ring-b-0 ring-ink/35">
       <span aria-hidden className="absolute -top-[5px] left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-bg/50" />
       {/* the browser on the laptop screen */}
