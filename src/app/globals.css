@@ -560,6 +560,7 @@ input[type="radio"] {
 .demo-booked,
 .demo-confirm,
 .demo-arrive,
+.demo-badge,
 .demo-home,
 .demo-hand,
 .demo-phone,
@@ -598,7 +599,7 @@ input[type="radio"] {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .swipe-card[aria-current] :is(.demo-arrive, .demo-home, .demo-hand, .demo-ig, .demo-phone, .demo-qrframe, .demo-pick, .demo-next, .demo-times, .demo-time, .demo-confirm, .demo-booked, .demo-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
+  .swipe-card[aria-current] :is(.demo-arrive, .demo-badge, .demo-dockmail, .demo-home, .demo-hand, .demo-ig, .demo-phone, .demo-qrframe, .demo-pick, .demo-next, .demo-times, .demo-time, .demo-confirm, .demo-booked, .demo-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
     animation-duration: var(--loop);
     animation-iteration-count: infinite;
     animation-timing-function: var(--ease-out-soft);
@@ -612,6 +613,8 @@ input[type="radio"] {
   }
   .swipe-card[aria-current] .demo-arrive { animation-name: demo-arrive; }
   .swipe-card[aria-current] .demo-home { animation-name: demo-home; }
+  .swipe-card[aria-current] .demo-dockmail { animation-name: demo-dockmail; animation-timing-function: ease-out; }
+  .swipe-card[aria-current] .demo-badge { animation-name: demo-badge; }
   .swipe-card[aria-current] .demo-hand { animation-name: demo-hand; }
   .swipe-card[aria-current] .demo-ig { animation-name: demo-ig; }
   .swipe-card[aria-current] .demo-phone { animation-name: demo-phone; }
@@ -801,6 +804,19 @@ input[type="radio"] {
   0%, 70.5% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
   73.9% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
   88.2%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+}
+/* the laptop's Mail icon jumps and shows its badge as the email arrives */
+@keyframes demo-dockmail {
+  0%, 73% { translate: 0 0; }
+  75.5% { translate: 0 -14px; }
+  78% { translate: 0 0; }
+  80% { translate: 0 -7px; }
+  82%, 100% { translate: 0 0; }
+}
+@keyframes demo-badge {
+  0%, 74% { opacity: 0; scale: 0.4; }
+  77%, 96% { opacity: 1; scale: 1; }
+  98.5%, 100% { opacity: 0; scale: 1; }
 }
 
 /* "What else you get" tiles: a 4s loop each, only while the tile is on screen.
