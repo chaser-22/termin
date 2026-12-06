@@ -12,8 +12,6 @@ export type DemoSlide = {
   /** Business type for /start?type= */
   setupType: string;
   pill: string;
-  /** Completes "Online zakazivanje za …" */
-  word: string;
   href: string;
   initial: string;
   name: string;
@@ -31,9 +29,7 @@ export type DemoSlide = {
 };
 
 type Labels = {
-  title: string;
-  sub: string;
-  trust: string[];
+  heading: string;
   pickService: string;
   pickClass: string;
   booked: string;
@@ -61,7 +57,6 @@ type Labels = {
 // reaches the client, 3 the client cancels and the slot is free again.
 const STEP_AT = [0, 700, 1400, 2000, 2400, 4700, 6700];
 const SLIDE_MS = 9000;
-const WORD_MS = 2000;
 const MOMENT_STEP = [0, 4, 5, 6]; // first step of each moment
 // With reduced motion nothing moves: show the owner seeing the booking
 const REDUCED_STEP = 4;
@@ -70,16 +65,12 @@ const CLIENTS = ["Ana", "Nikola", "Marija", "Petar", "Sara", "Luka", "Tom"];
 // Two busy blocks per column; the new booking sits in the first column, row 2
 const BUSY: [number, number][] = [[0, 0], [1, 3], [0, 4]];
 
-// The visitor says what they do. Until then the headline word swaps every 2 s and
-// the demo plays the first industry; a tap (or ?za=<slug> from a DM link) locks the
-// word, the colour, the demo and the sign-up link to that industry. A phone (the
-// client) beside a laptop (the owner's calendar) plays the story on a loop. It pauses
-// while touched or hovered, off screen and in background tabs.
+// The visitor says what they do: a tap (or ?za=<slug> from a DM link) switches the
+// demo and the sign-up link to that industry. A phone (the client) beside a laptop
+// (the owner's calendar) plays the story on a loop. It pauses while touched or
+// hovered, off screen and in background tabs.
 export function IndustryDemo({ slides, labels, startHref, contactHref }: { slides: DemoSlide[]; labels: Labels; startHref: string; contactHref: string }) {
   const [picked, setPicked] = useState<number | null>(null);
-  // Until a pick, the headline word swaps every 2 s on its own clock
-  const [word, setWord] = useState(0);
-  const [wordPrev, setWordPrev] = useState(-1);
   const [step, setStep] = useState(0);
   const [held, setHeld] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -91,7 +82,6 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
   const moment = shown >= MOMENT_STEP[3] ? 3 : shown >= MOMENT_STEP[2] ? 2 : shown >= MOMENT_STEP[1] ? 1 : 0;
   const progress = shown >= 3 ? 3 : shown; // 0 nothing, 1 service, 2 time, 3 confirmed
   const index = picked ?? 0;
-  const shownWord = picked ?? word;
   const s = slides[index];
 
   useEffect(() => {
@@ -122,18 +112,6 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Swap the headline word while the page is in view; with reduced motion it stays on the first
-  useEffect(() => {
-    if (!visible || reduce || picked !== null) return;
-    const id = setInterval(() => {
-      setWord((w) => {
-        setWordPrev(w);
-        return (w + 1) % slides.length;
-      });
-    }, WORD_MS);
-    return () => clearInterval(id);
-  }, [visible, reduce, picked, slides.length]);
-
   // Continue the story from the current step, so a pause resumes where it stopped
   useEffect(() => {
     if (!playing) return;
@@ -154,7 +132,6 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
   }, [picked, reduce]);
 
   function choose(i: number) {
-    setWordPrev(picked ?? word);
     setPicked(i);
     setStep(0);
   }
@@ -224,24 +201,12 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
   );
 
   return (
-    <section ref={root} aria-labelledby="pick" className="idemo mx-auto w-full max-w-5xl" data-playing={playing || undefined}>
-      {/* Industry colour for the demo itself; the sign-up button stays Termin teal */}
-      <div data-accent={slides[shownWord].slug} className="text-center">
-        <h1 id="pick" className="display scroll-mt-24 text-[clamp(1.9rem,8.4vw,3.2rem)] font-semibold leading-[1.04] tracking-[-0.035em] lg:text-[2.75rem]">
-          {labels.title}{" "}
-          {/* The changing word: screen readers hear the current one only */}
-          <span className="idemo-rotor relative block h-[1.12em] overflow-hidden text-accent lg:inline-grid lg:align-top lg:text-left">
-            {slides.map((x, i) => (
-              <span key={x.slug} className="absolute inset-x-0 whitespace-nowrap lg:static lg:col-start-1 lg:row-start-1" data-pos={i === shownWord ? "in" : i === wordPrev ? "up" : "down"} aria-hidden={i !== shownWord}>
-                {x.word}
-              </span>
-            ))}
-          </span>
-        </h1>
-      </div>
-      <p className="mx-auto mt-3 max-w-[30ch] text-center text-[17px] leading-snug text-muted text-balance sm:max-w-none lg:text-[18px]">{labels.sub}</p>
+    <section ref={root} aria-labelledby="pick" className="idemo mx-auto mt-10 w-full max-w-5xl sm:mt-14" data-playing={playing || undefined}>
+      <h2 id="pick" className="display scroll-mt-24 text-center text-[clamp(1.5rem,5vw,2.1rem)] font-semibold leading-tight tracking-[-0.03em]">
+        {labels.heading}
+      </h2>
 
-      {/* What do you do? One tap sets the headline, the demo and the sign-up link */}
+      {/* What do you do? One tap switches the demo and the sign-up link */}
       <div className="mt-4 flex flex-col items-center gap-2 lg:flex-row lg:justify-center lg:gap-3">
         <div ref={tiles} role="group" aria-label={labels.ask} className="idemo-tiles -mx-5 flex max-w-[100vw] gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible lg:px-0">
           {slides.map((x, i) => (
@@ -259,14 +224,8 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
           ))}
         </div>
       </div>
-      <div className="mt-4 flex justify-center">
-        <Link href={picked === null ? startHref : `${startHref}?type=${s.setupType}`} className="btn-primary h-12 px-7 text-[16px]">
-          {labels.start} <ArrowRight className="size-4" />
-        </Link>
-      </div>
-
       <div className="contents" data-accent={s.slug}>
-        <div className="idemo-stage mx-auto mt-6 w-full max-w-[940px] lg:mt-6" data-m={moment} data-view={moment === 1 || moment === 3 ? "owner" : "client"} data-p={progress}>
+        <div className="idemo-stage mx-auto mt-6 w-full max-w-[940px]" data-m={moment} data-view={moment === 1 || moment === 3 ? "owner" : "client"} data-p={progress}>
           {/* The owner's laptop (wide screens) */}
           <div className="idemo-laptop" aria-hidden {...hold}>
             <div className="idemo-lid">
@@ -362,13 +321,9 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
       </div>
 
       <div className="mt-6 flex flex-col items-center gap-3">
-        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
-          {labels.trust.map((x) => (
-            <li key={x} className="flex items-center gap-1.5">
-              <Check className="size-3.5 text-accent" strokeWidth={2.5} /> {x}
-            </li>
-          ))}
-        </ul>
+        <Link href={picked === null ? startHref : `${startHref}?type=${s.setupType}`} className="btn-primary h-12 px-7 text-[16px]">
+          {labels.start} <ArrowRight className="size-4" />
+        </Link>
         <p className="text-[14px] text-muted">
           {labels.orWeSetUp}{" "}
           <a href={contactHref} target="_blank" rel="noreferrer" className="link-draw font-medium text-ink">

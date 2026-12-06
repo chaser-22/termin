@@ -1,6 +1,6 @@
-import { Suspense, type CSSProperties } from "react";
+import { Fragment, Suspense, type CSSProperties } from "react";
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
+import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { HtmlLang } from "@/components/HtmlLang";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
@@ -59,7 +59,6 @@ async function Landing() {
     icon: v.icon,
     setupType: v.setupType,
     pill: v.demoPill[locale],
-    word: v.demoWord[locale],
     href: `/za/${v.slug}`,
     initial: v.mock.initial,
     name: v.mock.name,
@@ -72,6 +71,9 @@ async function Landing() {
     cols: DEMO_COLS[v.slug][locale],
     startHour: Math.max(0, Number(v.mock.pill.time.slice(0, 2)) - 2),
   }));
+  // "Vaš posao. Vaši termini. Jednostavno." reads as three beats
+  const beats = h.heroTitle.split(/(?<=\.)\s+/);
+
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
       <HtmlLang locale={locale} title={h.pageTitle} />
@@ -99,6 +101,35 @@ async function Landing() {
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 flex flex-col pt-3 sm:pt-6 pb-16">
+        <div className="text-center">
+          <h1 className="display mx-auto max-w-[15ch] sm:max-w-none text-[clamp(1.85rem,7.4vw,3.3rem)] xl:text-[3.75rem] font-semibold leading-[1.04] tracking-[-0.038em]">
+            {beats.map((b, i) => (
+              <Fragment key={b}>
+                {i > 0 && " "}
+                <span className={`enter inline-block ${i === beats.length - 1 ? "text-accent" : ""}`} style={delay(i * 70)}>
+                  {b}
+                </span>
+              </Fragment>
+            ))}
+          </h1>
+          <p className="enter mx-auto mt-3 max-w-[30ch] sm:max-w-none text-[18px] sm:text-[21px] leading-snug text-muted text-balance" style={delay(220)}>
+            {h.heroBody}
+          </p>
+          {/* One clear next step, then the three answers an owner wants first: trial, no card, no commission */}
+          <div className="enter mt-6 sm:mt-8 flex flex-col items-center gap-3" style={delay(250)}>
+            <Link href="/start" className="btn-primary h-12 px-7 text-[16px]">
+              {t.trial.startTitle} <ArrowRight className="size-4" />
+            </Link>
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
+              {h.trust.map((x) => (
+                <li key={x} className="flex items-center gap-1.5">
+                  <Check className="size-3.5 text-accent" strokeWidth={2.5} /> {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
         <style>{VERTICALS.map((v) => brandCss(v.accent, `[data-accent="${v.slug}"]`)).join("")}</style>
         <div className="enter" style={delay(320)}>
           <IndustryDemo
@@ -106,9 +137,7 @@ async function Landing() {
             startHref="/start"
             contactHref={CONTACT_LINKS.instagram}
             labels={{
-              title: h.demoTitle,
-              sub: h.demoSub,
-              trust: h.trust,
+              heading: h.pickTitle,
               remind: h.remindTitle,
               cancelled: h.bookingCancelled,
               slotFreed: h.slotFreed,
