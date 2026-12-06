@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Mail, MessageSquare } from "lucide-react";
+import { ArrowRight, Check, Mail } from "lucide-react";
 
 export type DemoSlide = {
   slug: string;
@@ -248,11 +248,11 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
                 <div className="idemo-notch" />
                 <div className="idemo-remind">
                   <span className="idemo-ic">
-                    <MessageSquare className="size-4" />
+                    <Mail className="size-4" />
                   </span>
                   <span className="text-left">
-                    {/* The client's reminder goes out as an SMS */}
-                    <b className="block text-[12.5px]">SMS · {labels.remind.replace("{time}", s.times[pick])}</b>
+                    {/* The client's reminder is an email too; SMS is not part of phase 1 */}
+                    <b className="block text-[12.5px]">Email · {labels.remind.replace("{time}", s.times[pick])}</b>
                     <span className="block text-[11.5px] text-muted">
                       {s.name} · {service}
                     </span>
