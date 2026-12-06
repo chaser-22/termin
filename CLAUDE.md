@@ -115,8 +115,7 @@ the response has started streaming (see `node_modules/next/dist/docs/01-app/02-g
 ```
 src/app/page.tsx              Homepage layout
 src/app/PillHeader.tsx        Desktop floating header: shrinks on scroll down, opens on scroll up or Tab
-src/app/IndustryDemo.tsx      Auto-playing phone demo: one booking story per industry, then the next
-src/app/QrPattern.tsx         Decorative QR pattern used by the feature tiles
+src/app/IndustryCarousel.tsx  Scroll-snap carousel with the animated client/owner split demo (also exports QrPattern)
 src/app/FeatureTiles.tsx      "Šta još dobijate" tiles; copy in features.ts
 src/app/HomeMore.tsx          Steps, FAQ, final sign-up; copy in homeEnd.ts
 src/app/FaqItem.tsx           Animated FAQ row
@@ -148,18 +147,12 @@ src/app/admin/                Founder area and its actions
 src/app/privacy/content.ts    Privacy text and OPERATOR details
 ```
 
-**Homepage order:** `PillHeader` → headline "Vaš posao. Vaši termini. Jednostavno.", subtitle, "Počnite besplatno", trust ticks →
-`IndustryDemo` ("Pogledajte kako radi za vaš posao", a row of industry tiles, then the stage: the client's phone beside the owner's
-laptop calendar, each labelled; on phones one phone that flips between client and owner; then a sign-up button and the
-"podesimo sve za vas" link) → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" → final sign-up block → footer.
-A tap on a tile, or `/?za=<slug>` (for links sent in DMs), switches the demo and the lower sign-up link
-(`/start?type=<setupType>`) to that industry; the demo starts on nails. It loops a 9 s story: the client books, the owner
-sees it (email), the reminder arrives (email), the client cancels and the slot frees up. Timings are `STEP_AT` in
-`IndustryDemo.tsx`; the stage styles are `.idemo-*` in `globals.css`, driven by `data-m`, `data-view` and `data-p`. The tile
-order (nails, barbers first) is `DEMO_ORDER` in `src/app/page.tsx`, with calendar column names in `DEMO_COLS`; tile names are
-`demoPill` in `src/lib/verticals.ts`. It pauses off screen, in background tabs and while touched; with reduced motion it shows
-the owner seeing the booking and doesn't advance. The rolling-word headline version ("Online zakazivanje za <word>", picker above
-the demo) is in git history at commit `dc0f240`.
+**Homepage order:** `PillHeader` → headline, subtitle, "Počnite besplatno", trust ticks → heading
+"Pogledajte kako radi za vaš posao" → carousel (chip row on desktop only) → phone-only "Ili izaberite
+direktno" list → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" → final sign-up block → footer.
+The owner chose this swipe carousel (2026-12-06) over three later experiments, all kept in git history: the single auto-playing
+phone (`2492f19`), the phone beside the owner's laptop with captions (`b8d46ec`), and the rolling-word headline with an industry
+picker (`dc0f240`). Those commits have `IndustryDemo.tsx`, the niche tiles, `/?za=<slug>` links and the Email-labelled alerts.
 
 **Data model:** `users`, `login_tokens`, `sessions`, `businesses`, `invites`, `staff`, `services`,
 `service_staff`, `working_hours`, `class_times`, `time_off`, `customers`, `bookings`, `invoices`. One owner has one business.
@@ -265,8 +258,7 @@ corrupting it. To try the production build locally, stop the dev server first an
 (read from the runtime logs). **Not yet tested:** real phones, Safari and Firefox, real email and SMS delivery,
 whether bad URLs return a real 404 status in production, and how animations feel in motion.
 
-**Other branches:** `design/homepage-carousel-v1` keeps the homepage as it was before the auto-playing demo
-(the swipe carousel). `design/header-tab` is unmerged and holds an alternative header and an unused logo mark
+**Other branches:** `design/header-tab` is unmerged and holds an alternative header and an unused logo mark
 (`src/components/TerminMark.tsx`). Keep it until the logo is decided.
 
 **Local test data:** `qa-owner@example.test` with the business "Test Studio QA" (`/test-studio-qa`) and one

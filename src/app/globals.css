@@ -443,6 +443,339 @@ input[type="radio"] {
 
 /* ------------------------------------------------------------ homepage */
 
+/* Swipeable industries. A native scroll-snap track; IndustryCarousel sets each
+   item's distance from the centre (--p, 0 = centred) and side (--dir). The
+   centred card is the hero of the page: full size, lit in its industry colour,
+   with a coloured shadow. Neighbours shrink, dim and slide their preview a
+   little, which reads as depth while swiping. */
+.swipe {
+  --card-w: min(90vw, 360px);
+}
+@media (min-width: 640px) {
+  .swipe {
+    --card-w: 410px;
+  }
+}
+@media (min-width: 1024px) {
+  /* Desktop: one big stage, both sides side by side */
+  .swipe {
+    --card-w: min(1000px, calc(100vw - 200px));
+  }
+}
+.swipe-track {
+  padding-inline: calc(50% - var(--card-w) / 2);
+  scroll-padding-inline: calc(50% - var(--card-w) / 2);
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+@media (min-width: 640px) {
+  .swipe-track {
+    /* fade the far edges on wide screens */
+    -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+}
+/* Side arrows sit on the edges of the centred card, half over the neighbours */
+.swipe-side {
+  position: absolute;
+  top: 50%;
+  z-index: 10;
+  width: 56px;
+  height: 56px;
+  translate: 0 -50%;
+  transition:
+    scale 200ms var(--ease-out-soft),
+    opacity 250ms var(--ease-out-soft),
+    background-color 200ms;
+}
+.swipe-side-prev {
+  left: calc(50% - var(--card-w) / 2 - 28px);
+}
+.swipe-side-next {
+  right: calc(50% - var(--card-w) / 2 - 28px);
+}
+.swipe-item {
+  --p: 0;
+  --dir: 0;
+  width: var(--card-w);
+  padding-inline: 8px;
+}
+.swipe-card {
+  --on: calc(1 - var(--p));
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  border-color: color-mix(in srgb, var(--accent) calc(var(--on) * 38%), var(--glass-border));
+  scale: calc(1 - var(--p) * 0.12);
+  opacity: calc(1 - var(--p) * 0.55);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 2px 8px rgb(var(--shadow-color) / 0.08),
+    0 44px 80px -40px color-mix(in srgb, var(--accent) calc(var(--on) * 70%), rgb(var(--shadow-color) / 0.5));
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The industry colour washes in from the top, strongest on the centred card */
+.swipe-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 55% at 50% -8%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 62%),
+    radial-gradient(80% 40% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+  opacity: calc(0.35 + var(--on) * 0.65);
+}
+.swipe-preview {
+  translate: calc(var(--dir) * -18px) 0;
+}
+.swipe-card:active {
+  scale: calc(0.975 - var(--p) * 0.12);
+  transition: scale 120ms var(--ease-out-soft);
+}
+.swipe-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-preview {
+    translate: none;
+  }
+}
+
+/* Split story: the centred card shows both sides of one booking at once.
+   0-14%   how the client arrives (QR code, Instagram link or group chat)
+   18-48%  they pick a service and a time, and tap Potvrdi
+   48-58%  a dot travels from Potvrdi to the owner's calendar
+   58-94%  the owner gets the notification and the slot fills, while the
+           client sees "booked"
+   One shared timeline (--loop); only the centred card plays; nothing moves
+   for reduced motion (the card is then just both static screens). */
+.swipe {
+  --loop: 7s;
+}
+.demo-times,
+.demo-booked,
+.demo-confirm,
+.demo-arrive,
+.split-dot {
+  opacity: 0;
+  pointer-events: none;
+}
+.demo-toast {
+  opacity: 0;
+  translate: 0 -12px;
+}
+.demo-pick::after,
+.demo-time::after,
+.demo-link::after,
+.demo-confirm::after {
+  /* the tap */
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.demo-confirm::after {
+  background: var(--accent-ink);
+}
+.demo-slot-fill {
+  transform-origin: left;
+  scale: 0 1;
+}
+.demo-slot-text {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-card[aria-current] :is(.demo-arrive, .demo-phone, .demo-scan, .demo-pick, .demo-next, .demo-times, .demo-time, .demo-confirm, .demo-booked, .demo-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
+    animation-duration: var(--loop);
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--ease-out-soft);
+  }
+  .swipe-card[aria-current] .demo-link::after,
+  .swipe-card[aria-current] .demo-pick::after,
+  .swipe-card[aria-current] .demo-time::after,
+  .swipe-card[aria-current] .demo-confirm::after {
+    animation-duration: var(--loop);
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-out;
+  }
+  .swipe-card[aria-current] .demo-arrive { animation-name: demo-arrive; }
+  .swipe-card[aria-current] .demo-phone { animation-name: demo-phone; }
+  .swipe-card[aria-current] .demo-scan { animation-name: demo-scan; }
+  .swipe-card[aria-current] .demo-link::after { animation-name: demo-tap-0; }
+  .swipe-card[aria-current] .demo-pick { animation-name: demo-pick; }
+  .swipe-card[aria-current] .demo-pick::after { animation-name: demo-tap-1; }
+  .swipe-card[aria-current] .demo-next { animation-name: demo-next; }
+  .swipe-card[aria-current] .demo-times { animation-name: demo-times; }
+  .swipe-card[aria-current] .demo-time { animation-name: demo-time; }
+  .swipe-card[aria-current] .demo-time::after { animation-name: demo-tap-2; }
+  .swipe-card[aria-current] .demo-confirm { animation-name: demo-confirm; }
+  .swipe-card[aria-current] .demo-confirm::after { animation-name: demo-tap-3; }
+  .swipe-card[aria-current] .demo-booked { animation-name: demo-booked; }
+  .swipe-card[aria-current] .demo-check { animation-name: demo-check; }
+  .swipe-card[aria-current] .split-dot { animation-name: split-dot-y; animation-timing-function: cubic-bezier(0.55, 0, 0.35, 1); }
+  .swipe-card[aria-current] .demo-toast { animation-name: demo-toast; }
+  .swipe-card[aria-current] .demo-slot-fill { animation-name: demo-slot-fill; }
+  .swipe-card[aria-current] .demo-slot-text { animation-name: demo-slot-text; }
+  .swipe-card[aria-current] .demo-owner-panel { animation-name: demo-owner-glow; }
+  .swipe-card[aria-current] .demo-owner-label {
+    animation: demo-owner-label var(--loop) var(--ease-out-soft) infinite;
+  }
+  .swipe-card[aria-current] .demo-owner-label > span {
+    animation: demo-owner-label-n var(--loop) var(--ease-out-soft) infinite;
+  }
+  /* When a card arrives in the centre, its first scene fades in instead of popping.
+     Listed second, so it wins for its 350ms, then the loop takes over. */
+  .swipe-card[aria-current] .demo-arrive {
+    animation:
+      demo-arrive var(--loop) var(--ease-out-soft) infinite,
+      demo-fade-in 350ms ease-out;
+  }
+  @media (min-width: 1024px) {
+    .swipe-card[aria-current] .split-dot { animation-name: split-dot-x; }
+  }
+}
+@keyframes demo-fade-in {
+  from { opacity: 0; }
+}
+
+/* ---- 1. arrive */
+@keyframes demo-arrive {
+  0%, 12% { opacity: 1; }
+  16%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes demo-phone {
+  0% { translate: 18px 40px; rotate: 8deg; opacity: 0; }
+  5%, 100% { translate: 0 0; rotate: -6deg; opacity: 1; }
+}
+@keyframes demo-scan {
+  0%, 4% { top: 0; opacity: 0; }
+  5% { opacity: 1; }
+  11% { top: calc(100% - 2px); opacity: 1; }
+  12%, 100% { top: calc(100% - 2px); opacity: 0; }
+}
+@keyframes demo-tap-0 {
+  0%, 7% { opacity: 0; scale: 0.9; }
+  9% { opacity: 0.3; scale: 1; }
+  14%, 100% { opacity: 0; scale: 1.08; }
+}
+
+/* ---- 2. book */
+@keyframes demo-pick {
+  0%, 19% {
+    border-color: color-mix(in srgb, var(--line) 50%, transparent);
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+  21%, 94% {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+  98%, 100% {
+    border-color: color-mix(in srgb, var(--line) 50%, transparent);
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+}
+@keyframes demo-tap-1 {
+  0%, 18% { opacity: 0; scale: 0.9; }
+  20% { opacity: 0.35; scale: 1; }
+  26%, 100% { opacity: 0; scale: 1.04; }
+}
+@keyframes demo-next {
+  0%, 24% { opacity: 1; translate: 0 0; }
+  27%, 96% { opacity: 0; translate: 0 -14px; }
+  100% { opacity: 1; translate: 0 0; }
+}
+@keyframes demo-times {
+  0%, 26% { opacity: 0; translate: 0 14px; }
+  29%, 38% { opacity: 1; translate: 0 0; }
+  41%, 100% { opacity: 0; translate: 0 -14px; }
+}
+@keyframes demo-time {
+  0%, 32% { background-color: transparent; color: inherit; }
+  34%, 100% { background-color: var(--accent); color: var(--accent-ink); }
+}
+@keyframes demo-tap-2 {
+  0%, 32% { opacity: 0; scale: 0.8; }
+  34% { opacity: 0.5; scale: 1; }
+  40%, 100% { opacity: 0; scale: 1.5; }
+}
+@keyframes demo-confirm {
+  0%, 40% { opacity: 0; scale: 0.9; }
+  43% { opacity: 1; scale: 1; }
+  47% { opacity: 1; scale: 1; }
+  49% { opacity: 1; scale: 0.94; }
+  51% { opacity: 1; scale: 1; }
+  54%, 100% { opacity: 0; scale: 1; }
+}
+@keyframes demo-tap-3 {
+  0%, 47% { opacity: 0; }
+  49% { opacity: 0.25; }
+  54%, 100% { opacity: 0; }
+}
+@keyframes demo-booked {
+  0%, 53% { opacity: 0; translate: 0 14px; }
+  57%, 94% { opacity: 1; translate: 0 0; }
+  98%, 100% { opacity: 0; translate: 0 0; }
+}
+@keyframes demo-check {
+  0%, 55% { scale: 0.4; }
+  60% { scale: 1.12; }
+  64%, 100% { scale: 1; }
+}
+
+/* ---- 3. it travels to the owner */
+@keyframes split-dot-y {
+  0%, 48% { top: 0; opacity: 0; }
+  50% { top: 0; opacity: 1; }
+  57% { top: 100%; opacity: 1; }
+  60%, 100% { top: 100%; opacity: 0; }
+}
+@keyframes split-dot-x {
+  0%, 48% { left: 0; opacity: 0; }
+  50% { left: 0; opacity: 1; }
+  57% { left: 100%; opacity: 1; }
+  60%, 100% { left: 100%; opacity: 0; }
+}
+
+/* ---- 4. the owner sees it */
+@keyframes demo-toast {
+  0%, 57% { opacity: 0; translate: 0 -12px; }
+  61%, 92% { opacity: 1; translate: 0 0; }
+  97%, 100% { opacity: 0; translate: 0 -12px; }
+}
+@keyframes demo-slot-fill {
+  0%, 62% { scale: 0 1; }
+  68%, 94% { scale: 1 1; }
+  99%, 100% { scale: 0 1; }
+}
+@keyframes demo-slot-text {
+  0%, 65% { opacity: 0; }
+  70%, 94% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+/* the owner's label lights up as the booking lands */
+@keyframes demo-owner-label {
+  0%, 57% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  61% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
+  66%, 84% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
+  90%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+}
+@keyframes demo-owner-label-n {
+  0%, 57% { background-color: var(--accent); color: var(--accent-ink); }
+  61%, 84% { background-color: var(--accent-ink); color: var(--accent); }
+  90%, 100% { background-color: var(--accent); color: var(--accent-ink); }
+}
+@keyframes demo-owner-glow {
+  0%, 57% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  61% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+  80%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+}
+
 /* "What else you get" tiles: a 4s loop each, only while the tile is on screen.
    Without motion (or before it scrolls in) every scene shows its end state. */
 .feat {
@@ -856,121 +1189,4 @@ html[data-vt="theme"]::view-transition-new(root) {
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
-}
-
-/* ---- Homepage industry demo (IndustryDemo.tsx): the component sets data-m (moment 0-3),
-   data-view (which screen the phone shows) and data-p (how far the booking has got, 0-3) */
-.idemo-rotor > span {
-  transition: translate 0.55s var(--ease-out-soft), opacity 0.4s;
-}
-.idemo-rotor > [data-pos="up"] { translate: 0 -100%; opacity: 0; }
-.idemo-rotor > [data-pos="down"] { translate: 0 100%; opacity: 0; }
-.idemo-tiles { scrollbar-width: none; }
-.idemo-tiles::-webkit-scrollbar { display: none; }
-
-.idemo-stage { position: relative; --row: 58px; }
-.idemo-cap { margin-top: 14px; text-align: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.idemo-laptop { display: none; }
-.idemo-phone {
-  position: relative;
-  width: 272px;
-  height: 528px;
-  padding: 11px;
-  border-radius: 40px;
-  background: #050807;
-  border: 1px solid #2e3b38;
-  box-shadow: 0 0 0 5px #0a100f, 0 30px 80px -24px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.idemo-screen { position: relative; height: 100%; overflow: hidden; border-radius: 30px; background: var(--surface); text-align: left; }
-.idemo-notch { position: absolute; top: 8px; left: 50%; z-index: 9; translate: -50% 0; width: 84px; height: 22px; border-radius: 99px; background: #050807; }
-.idemo-view { position: absolute; inset: 0; padding: 46px 14px 14px; transition: opacity 0.45s, translate 0.45s var(--ease-out-soft); }
-.idemo-v-owner { --row: 50px; opacity: 0; translate: 30px 0; pointer-events: none; }
-.idemo-stage[data-view="owner"] .idemo-v-client { opacity: 0; translate: -30px 0; }
-.idemo-stage[data-view="owner"] .idemo-v-owner { opacity: 1; translate: 0 0; }
-
-/* Client side: pick a service, pick a time, booked, later cancelled */
-.idemo-item,
-.idemo-time {
-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-  background: var(--surface-2);
-  transition: border-color 0.3s, background-color 0.3s, color 0.3s;
-}
-.idemo-stage:not([data-p="0"]) .idemo-item.is-first { border-color: var(--accent); background: var(--accent-soft); }
-.idemo-stage[data-p="2"] .idemo-time.is-pick,
-.idemo-stage[data-p="3"] .idemo-time.is-pick { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-.idemo-done {
-  position: absolute; left: 14px; right: 14px; bottom: 14px;
-  display: flex; align-items: center; gap: 10px; padding: 11px; border-radius: 18px;
-  background: var(--ink); color: var(--bg);
-  translate: 0 140%;
-  transition: translate 0.5s var(--ease-out-soft), background-color 0.3s;
-}
-.idemo-stage[data-p="3"][data-m="0"] .idemo-done,
-.idemo-stage[data-m="1"] .idemo-done,
-.idemo-stage[data-m="2"] .idemo-done,
-.idemo-stage[data-m="3"] .idemo-done { translate: 0 0; }
-.idemo-done > .t-cancel, .idemo-stage[data-m="3"] .idemo-done > .t-book { display: none; }
-.idemo-stage[data-m="3"] .idemo-done > .t-cancel { display: block; }
-.idemo-tick { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); }
-.idemo-stage[data-m="3"] .idemo-tick { background: #b4475c; color: #fff; }
-
-/* Notifications: the client's reminder, the owner's new booking */
-.idemo-remind,
-.idemo-toast {
-  position: absolute; z-index: 8; display: flex; gap: 9px; padding: 10px 11px; border-radius: 16px;
-  background: color-mix(in srgb, var(--surface-2) 96%, transparent);
-  border: 1px solid var(--line);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
-  translate: 0 -190%;
-  transition: translate 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15);
-}
-.idemo-remind { top: 38px; left: 9px; right: 9px; }
-.idemo-v-owner .idemo-toast { top: 38px; left: 9px; right: 9px; }
-.idemo-stage[data-m="2"] .idemo-remind,
-.idemo-stage[data-m="1"] .idemo-toast { translate: 0 0; }
-.idemo-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: #6fc0c7; color: #08191b; font: 800 15px var(--font-display-face), sans-serif; }
-
-/* The owner's calendar: on the laptop, and on the phone's second screen */
-.idemo-v-owner .idemo-cal { margin-top: 56px; }
-.idemo-cal { font-size: 12px; }
-.idemo-grid { display: grid; grid-template-columns: 38px 1fr 1fr; gap: 0 6px; }
-.idemo-gut > div { height: var(--row); padding-top: 2px; font-size: 10.5px; color: var(--muted); }
-.idemo-gut > div:first-child { height: auto; padding-top: 0; }
-.idemo-colh { padding: 0 2px 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
-.idemo-col {
-  position: relative; height: calc(var(--row) * 5); overflow: hidden; border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px) var(--row));
-}
-.idemo-blk { position: absolute; left: 4px; right: 4px; height: calc(var(--row) - 8px); padding: 6px 8px; border-radius: 9px; background: var(--surface-2); color: var(--muted); font-size: 11.5px; }
-.idemo-newb, .idemo-freeb { top: calc(var(--row) * 2 + 4px); }
-.idemo-newb { background: var(--accent); color: var(--accent-ink); font-weight: 600; opacity: 0; scale: 0.9; transition: opacity 0.4s, scale 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.2), box-shadow 0.4s; }
-.idemo-newb small { display: block; font-weight: 500; opacity: 0.8; }
-.idemo-stage[data-m="1"] .idemo-newb,
-.idemo-stage[data-m="2"] .idemo-newb { opacity: 1; scale: 1; }
-.idemo-stage[data-m="1"] .idemo-newb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
-.idemo-freeb { border: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent); background: transparent; color: var(--accent); opacity: 0; transition: opacity 0.4s; }
-.idemo-stage[data-m="3"] .idemo-freeb { opacity: 1; }
-
-/* Laptop and up: the owner's laptop and the client's phone side by side, centred */
-@media (min-width: 900px) {
-  .idemo-stage { display: flex; align-items: flex-end; justify-content: center; gap: 56px; }
-  .idemo-laptop { display: block; width: 560px; }
-  .idemo-lid { padding: 12px 12px 14px; border-radius: 18px 18px 6px 6px; background: #060b0a; border: 1px solid #2e3b38; box-shadow: 0 40px 90px -30px color-mix(in srgb, var(--accent) 35%, transparent); }
-  .idemo-lscreen { position: relative; --row: 42px; height: 304px; padding: 14px 16px; overflow: hidden; border-radius: 10px; background: var(--surface); }
-  .idemo-lbase { height: 12px; margin: 0 -28px; border-radius: 0 0 18px 18px; background: linear-gradient(#1b2523, #0c1311); border: 1px solid #2e3b38; border-top: 0; }
-  .idemo-lscreen .idemo-toast { top: 10px; right: 12px; width: 235px; }
-  .idemo-phonewrap { order: -1; }
-  .idemo-phone { width: 244px; height: 440px; }
-  .idemo-stage[data-view="owner"] .idemo-v-client { opacity: 1; translate: 0 0; }
-  .idemo-v-owner { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .idemo-slide { animation: idemo-in 0.55s var(--ease-out-soft); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .idemo-rotor > span, .idemo-done, .idemo-toast, .idemo-remind, .idemo-view, .idemo-newb, .idemo-freeb { transition: none; }
-}
-@keyframes idemo-in {
-  from { opacity: 0; }
 }

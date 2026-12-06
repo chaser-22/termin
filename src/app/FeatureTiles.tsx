@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Bell, Phone } from "lucide-react";
 import type { FeatureKind } from "./features";
-import { QrPattern } from "./QrPattern";
+import { QrPattern } from "./IndustryCarousel";
 
 type Mini = { reminder: string; tomorrow: string; cancel: string; free: string; byPhone: string; online: string; book: string };
 
