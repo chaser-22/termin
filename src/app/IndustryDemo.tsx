@@ -39,6 +39,8 @@ type Labels = {
   slotFreed: string;
   slotFree: string;
   calendar: string;
+  clientSees: string;
+  youSee: string;
   today: string;
   busy: string;
   now: string;
@@ -239,6 +241,7 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
               </div>
             </div>
             <div className="idemo-lbase" />
+            <p className="idemo-cap">{labels.youSee}</p>
           </div>
 
           {/* The client's phone */}
@@ -307,6 +310,11 @@ export function IndustryDemo({ slides, labels, startHref, contactHref }: { slide
                 </div>
               </div>
             </div>
+            <p className="idemo-cap">
+              <span className="hidden min-[900px]:inline">{labels.clientSees}</span>
+              {/* On a phone the one device flips, so the label flips with it */}
+              <span className="min-[900px]:hidden">{moment === 1 || moment === 3 ? labels.youSee : labels.clientSees}</span>
+            </p>
           </div>
         </div>
         <p className="mx-auto mt-4 max-w-[34ch] text-center text-[13px] text-muted">

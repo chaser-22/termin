@@ -113,6 +113,8 @@ async function Landing() {
               slotFreed: h.slotFreed,
               slotFree: h.slotFree,
               calendar: h.yourCalendar,
+              clientSees: h.clientSees,
+              youSee: h.youSee,
               today: h.calToday,
               busy: h.busy,
               industries: h.seeHow,
