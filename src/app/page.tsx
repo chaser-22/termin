@@ -106,19 +106,6 @@ async function Landing() {
           <p className="enter mx-auto mt-3 max-w-[30ch] sm:max-w-none text-[18px] sm:text-[21px] leading-snug text-muted text-balance" style={delay(220)}>
             {h.heroBody}
           </p>
-          {/* One clear next step, then the three answers an owner wants first: trial, no card, no commission */}
-          <div className="enter mt-6 sm:mt-8 flex flex-col items-center gap-3" style={delay(250)}>
-            <Link href="/start" className="btn-primary h-12 px-7 text-[16px]">
-              {t.trial.startTitle} <ArrowRight className="size-4" />
-            </Link>
-            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
-              {h.trust.map((x) => (
-                <li key={x} className="flex items-center gap-1.5">
-                  <Check className="size-3.5 text-accent" strokeWidth={2.5} /> {x}
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
         <section className="mt-6 sm:mt-8" aria-labelledby="pick">
@@ -152,6 +139,21 @@ async function Landing() {
                 today: t.common.today,
               }}
             />
+          </div>
+
+          {/* After the demo, one clear next step and the three answers an owner wants first:
+              trial, no card, no commission. (The header keeps its own button above.) */}
+          <div className="enter mt-2 flex flex-col items-center gap-3" style={delay(380)}>
+            <Link href="/start" className="btn-primary h-12 px-7 text-[16px]">
+              {t.trial.startTitle} <ArrowRight className="size-4" />
+            </Link>
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
+              {h.trust.map((x) => (
+                <li key={x} className="flex items-center gap-1.5">
+                  <Check className="size-3.5 text-accent" strokeWidth={2.5} /> {x}
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Phones: every industry one tap away, without swiping (desktop has the chip row above the cards) */}

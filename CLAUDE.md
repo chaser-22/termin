@@ -147,8 +147,8 @@ src/app/admin/                Founder area and its actions
 src/app/privacy/content.ts    Privacy text and OPERATOR details
 ```
 
-**Homepage order:** `PillHeader` → headline, subtitle, "Počnite besplatno", trust ticks → heading
-"Pogledajte kako radi za vaš posao" → carousel (chip row on desktop only) → phone-only "Ili izaberite
+**Homepage order:** `PillHeader` → headline, subtitle → heading
+"Pogledajte kako radi za vaš posao" → carousel (chip row on desktop only) → "Počnite besplatno" + trust ticks → phone-only "Ili izaberite
 direktno" list → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" → final sign-up block → footer.
 The owner chose this swipe carousel (2026-12-06) over three later experiments, all kept in git history: the single auto-playing
 phone (`2492f19`), the phone beside the owner's laptop with captions (`b8d46ec`), and the rolling-word headline with an industry
