@@ -45,7 +45,9 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   // Bumped each time the centred demo finishes a loop: the "next" arrow pulses and names the next industry
-  const [nudge, setNudge] = useState(0);
+  const [hint, setHint] = useState({ slide: -1, n: 0 });
+  // only shows on the slide it was raised for; moving on hides it until that slide's own timer fires
+  const nudge = hint.slide === active ? hint.n : 0;
 
   const centerOf = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2;
 
@@ -92,33 +94,19 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
     };
   }, []);
 
-  // Every 5 seconds, point at the next industry (the arrow lights up and names it), so
-  // visitors see there is more to swipe to. It stops for good once they have moved the
-  // carousel themselves.
+  // Every 5 seconds on whichever slide is centred, point at the next industry (the arrow
+  // lights up and names it), so visitors see there is more to swipe to. Moving to another
+  // slide restarts the 5 seconds there.
   useEffect(() => {
     const t = track.current;
-    const root = t?.parentElement?.parentElement;
-    if (!t || !root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const tick = () => {
+    if (!t || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => {
       const r = t.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || document.hidden) return;
-      setNudge((n) => n + 1);
-    };
-    const timer = setInterval(tick, 5000);
-    const stop = () => {
-      clearInterval(timer);
-      setNudge(0);
-    };
-    // Only sideways movement of the track counts (a swipe, a dot, an arrow); scrolling
-    // the page past the carousel doesn't
-    t.addEventListener("scroll", stop, { passive: true, once: true });
-    root.addEventListener("keydown", stop, { once: true });
-    return () => {
-      clearInterval(timer);
-      t.removeEventListener("scroll", stop);
-      root.removeEventListener("keydown", stop);
-    };
-  }, []);
+      setHint((h) => ({ slide: active, n: h.n + 1 }));
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [active]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") {
