@@ -94,9 +94,9 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
     };
   }, []);
 
-  // Every 5 seconds on whichever slide is centred, point at the next industry (the arrow
+  // Every 8.5 seconds on whichever slide is centred, point at the next industry (the arrow
   // lights up and names it), so visitors see there is more to swipe to. Moving to another
-  // slide restarts the 5 seconds there.
+  // slide restarts the 8.5 seconds there.
   useEffect(() => {
     const t = track.current;
     if (!t || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -104,7 +104,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
       const r = t.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || document.hidden) return;
       setHint((h) => ({ slide: active, n: h.n + 1 }));
-    }, 5000);
+    }, 8500);
     return () => clearInterval(timer);
   }, [active]);
 
