@@ -62,7 +62,7 @@ async function Landing() {
     })),
     { slug: "other", href: "/start", icon: "more" as const, title: h.other, line: h.otherLine },
   ];
-  // "Vaš posao. Vaši termini. Jednostavno." reads as three beats
+  // "Manje poziva. Više termina." reads as beats, the last one in the accent colour
   const beats = h.heroTitle.split(/(?<=\.)\s+/);
 
   return (
@@ -108,8 +108,9 @@ async function Landing() {
           </p>
         </div>
 
-        <section className="mt-6 sm:mt-8" aria-labelledby="pick">
-          <h2 id="pick" className="enter display scroll-mt-24 text-balance text-center text-[24px] sm:text-[30px] font-semibold tracking-[-0.02em]" style={delay(280)}>
+        {/* the industry chips speak for themselves; the heading stays for screen readers */}
+        <section id="pick" className="mt-5 sm:mt-7 scroll-mt-24" aria-labelledby="pick-title">
+          <h2 id="pick-title" className="sr-only">
             {h.pickTitle}
           </h2>
 

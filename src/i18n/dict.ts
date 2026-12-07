@@ -43,8 +43,8 @@ const me = {
   home: {
     pageTitle: "Termin — online zakazivanje",
     eyebrow: "Online zakazivanje u Crnoj Gori",
-    heroTitle: "Vaš posao. Vaši termini. Jednostavno.",
-    heroBody: "Klijenti zakazuju online, a vi se posvetite svom poslu.",
+    heroTitle: "Manje poziva. Više termina.",
+    heroBody: "Stavite link na Instagram ili Viber. Klijent izabere termin, a vi odmah dobijete obavještenje.",
     trust: ["14 dana besplatno", "Bez kartice", "Bez provizije"],
     other: "Ostale djelatnosti",
     example: "Primjer",
@@ -434,8 +434,8 @@ const en: Dict = {
   home: {
     pageTitle: "Termin — online booking",
     eyebrow: "Online booking in Montenegro",
-    heroTitle: "Your business. Your bookings. Made simple.",
-    heroBody: "Let your customers book online while you focus on your work.",
+    heroTitle: "Fewer calls. More bookings.",
+    heroBody: "Put your link on Instagram or Viber. Clients pick a time, and you get notified instantly.",
     trust: ["14 days free", "No card", "No commission"],
     other: "Other businesses",
     example: "Example",
