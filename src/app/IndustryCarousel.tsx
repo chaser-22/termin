@@ -90,6 +90,48 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
     };
   }, []);
 
+  // When the centred demo finishes a loop, the cards lean towards the next one for a
+  // moment, so visitors see there is more to swipe to. A few times at most, and never
+  // again once they have touched the carousel themselves.
+  useEffect(() => {
+    const t = track.current;
+    const root = t?.parentElement?.parentElement;
+    if (!t || !root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let peeks = 0;
+    let touched = false;
+    const stop = () => {
+      touched = true;
+    };
+    const onLoop = (e: AnimationEvent) => {
+      if (touched || peeks >= 3 || e.animationName !== "demo-home") return;
+      const r = t.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || document.hidden) return;
+      const items = Array.from(t.children) as HTMLElement[];
+      const current = items.findIndex((el) => el.contains(e.target as Node));
+      // far enough that the next card's edge comes into view past the faded edge
+      const gap = (t.clientWidth - (items[current]?.offsetWidth ?? 0)) / 2;
+      const dist = Math.min(180, Math.max(56, gap + 70));
+      const dx = current === items.length - 1 ? dist : -dist;
+      peeks++;
+      for (const el of items) {
+        el.animate([{ translate: "0 0" }, { translate: `${dx}px 0`, offset: 0.4 }, { translate: `${dx}px 0`, offset: 0.6 }, { translate: "0 0" }], {
+          duration: 1100,
+          easing: "cubic-bezier(0.3, 0, 0.2, 1)",
+        });
+      }
+    };
+    // Only sideways movement of the track counts (a swipe, a dot, an arrow); scrolling
+    // the page past the carousel doesn't
+    t.addEventListener("animationiteration", onLoop);
+    t.addEventListener("scroll", stop, { passive: true });
+    root.addEventListener("keydown", stop);
+    return () => {
+      t.removeEventListener("animationiteration", onLoop);
+      t.removeEventListener("scroll", stop);
+      root.removeEventListener("keydown", stop);
+    };
+  }, []);
+
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
