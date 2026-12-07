@@ -510,6 +510,22 @@ input[type="radio"] {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
   to { box-shadow: 0 0 0 20px transparent; }
 }
+/* the arrow itself brightens and swells while the hint is up */
+.swipe-nudge-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: color-mix(in srgb, #fff 22%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 28px var(--accent);
+  animation: swipe-glow 3.6s var(--ease-out-soft) both;
+}
+@keyframes swipe-glow {
+  0% { opacity: 0; scale: 0.9; }
+  12% { opacity: 1; scale: 1.12; }
+  24%, 80% { opacity: 1; scale: 1.04; }
+  100% { opacity: 0; scale: 1; }
+}
 .swipe-next-hint {
   position: absolute;
   z-index: 10;
@@ -526,6 +542,7 @@ input[type="radio"] {
 }
 @media (prefers-reduced-motion: reduce) {
   .swipe-nudge-ring,
+  .swipe-nudge-glow,
   .swipe-next-hint { display: none; }
 }
 .swipe-item {

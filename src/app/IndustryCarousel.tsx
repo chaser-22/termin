@@ -92,32 +92,29 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
     };
   }, []);
 
-  // When the centred demo finishes a loop, point at the next industry, so visitors see
-  // there is more to swipe to. A few times at most, and never again once they have
-  // moved the carousel themselves.
+  // Every 5 seconds, point at the next industry (the arrow lights up and names it), so
+  // visitors see there is more to swipe to. It stops for good once they have moved the
+  // carousel themselves.
   useEffect(() => {
     const t = track.current;
     const root = t?.parentElement?.parentElement;
     if (!t || !root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let peeks = 0;
-    let touched = false;
-    const stop = () => {
-      touched = true;
-    };
-    const onLoop = (e: AnimationEvent) => {
-      if (touched || peeks >= 3 || e.animationName !== "demo-home") return;
+    const tick = () => {
       const r = t.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || document.hidden) return;
-      peeks++;
       setNudge((n) => n + 1);
+    };
+    const timer = setInterval(tick, 5000);
+    const stop = () => {
+      clearInterval(timer);
+      setNudge(0);
     };
     // Only sideways movement of the track counts (a swipe, a dot, an arrow); scrolling
     // the page past the carousel doesn't
-    t.addEventListener("animationiteration", onLoop);
-    t.addEventListener("scroll", stop, { passive: true });
-    root.addEventListener("keydown", stop);
+    t.addEventListener("scroll", stop, { passive: true, once: true });
+    root.addEventListener("keydown", stop, { once: true });
     return () => {
-      t.removeEventListener("animationiteration", onLoop);
+      clearInterval(timer);
       t.removeEventListener("scroll", stop);
       root.removeEventListener("keydown", stop);
     };
@@ -304,6 +301,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
       >
         <ChevronRight className="size-7" />
         {nudge > 0 && <span key={nudge} aria-hidden className="swipe-nudge-ring" />}
+        {nudge > 0 && <span key={`g${nudge}`} aria-hidden className="swipe-nudge-glow" />}
       </button>
       {nudge > 0 && active < cards.length - 1 && (
         <span key={nudge} aria-hidden className="swipe-next-hint hidden sm:flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-glass-strong px-3.5 py-2 text-[14px] font-semibold text-ink shadow-lift backdrop-blur-xl">
@@ -335,6 +333,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
         <button type="button" onClick={() => goTo(Math.min(cards.length - 1, active + 1))} disabled={active === cards.length - 1} aria-label={labels.next} className="relative grid sm:hidden shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink shadow-[0_12px_28px_-12px_var(--accent)] hover:bg-accent-hover active:scale-95 disabled:opacity-35 disabled:shadow-none transition cursor-pointer">
           <ChevronRight className="size-6" />
           {nudge > 0 && <span key={nudge} aria-hidden className="swipe-nudge-ring" />}
+        {nudge > 0 && <span key={`g${nudge}`} aria-hidden className="swipe-nudge-glow" />}
         </button>
       </div>
       <p className="mt-2 text-center text-[14px] text-muted sm:hidden">{labels.swipeHint}</p>
