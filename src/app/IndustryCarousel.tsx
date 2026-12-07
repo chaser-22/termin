@@ -44,6 +44,8 @@ function nearbyTimes(time: string): string[] {
 export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; labels: Labels }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  // Bumped each time the centred demo finishes a loop: the "next" arrow pulses and names the next industry
+  const [nudge, setNudge] = useState(0);
 
   const centerOf = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2;
 
@@ -90,9 +92,9 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
     };
   }, []);
 
-  // When the centred demo finishes a loop, the cards lean towards the next one for a
-  // moment, so visitors see there is more to swipe to. A few times at most, and never
-  // again once they have touched the carousel themselves.
+  // When the centred demo finishes a loop, point at the next industry, so visitors see
+  // there is more to swipe to. A few times at most, and never again once they have
+  // moved the carousel themselves.
   useEffect(() => {
     const t = track.current;
     const root = t?.parentElement?.parentElement;
@@ -106,19 +108,8 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
       if (touched || peeks >= 3 || e.animationName !== "demo-home") return;
       const r = t.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || document.hidden) return;
-      const items = Array.from(t.children) as HTMLElement[];
-      const current = items.findIndex((el) => el.contains(e.target as Node));
-      // far enough that the next card's edge comes into view past the faded edge
-      const gap = (t.clientWidth - (items[current]?.offsetWidth ?? 0)) / 2;
-      const dist = Math.min(180, Math.max(56, gap + 70));
-      const dx = current === items.length - 1 ? dist : -dist;
       peeks++;
-      for (const el of items) {
-        el.animate([{ translate: "0 0" }, { translate: `${dx}px 0`, offset: 0.4 }, { translate: `${dx}px 0`, offset: 0.6 }, { translate: "0 0" }], {
-          duration: 1100,
-          easing: "cubic-bezier(0.3, 0, 0.2, 1)",
-        });
-      }
+      setNudge((n) => n + 1);
     };
     // Only sideways movement of the track counts (a swipe, a dot, an arrow); scrolling
     // the page past the carousel doesn't
@@ -312,7 +303,14 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
         className="swipe-side swipe-side-next hidden sm:grid place-items-center rounded-full bg-accent text-accent-ink shadow-[0_16px_36px_-14px_var(--accent)] hover:bg-accent-hover hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-0 cursor-pointer"
       >
         <ChevronRight className="size-7" />
+        {nudge > 0 && <span key={nudge} aria-hidden className="swipe-nudge-ring" />}
       </button>
+      {nudge > 0 && active < cards.length - 1 && (
+        <span key={nudge} aria-hidden className="swipe-next-hint hidden sm:flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-glass-strong px-3.5 py-2 text-[14px] font-semibold text-ink shadow-lift backdrop-blur-xl">
+          <span className="text-muted">{labels.next}:</span> {cards[active + 1]?.title}
+          <ChevronRight className="size-4 text-accent" />
+        </span>
+      )}
       </div>
 
       {/* Position and direct jumps */}
@@ -334,8 +332,9 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => goTo(Math.min(cards.length - 1, active + 1))} disabled={active === cards.length - 1} aria-label={labels.next} className="grid sm:hidden shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink shadow-[0_12px_28px_-12px_var(--accent)] hover:bg-accent-hover active:scale-95 disabled:opacity-35 disabled:shadow-none transition cursor-pointer">
+        <button type="button" onClick={() => goTo(Math.min(cards.length - 1, active + 1))} disabled={active === cards.length - 1} aria-label={labels.next} className="relative grid sm:hidden shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink shadow-[0_12px_28px_-12px_var(--accent)] hover:bg-accent-hover active:scale-95 disabled:opacity-35 disabled:shadow-none transition cursor-pointer">
           <ChevronRight className="size-6" />
+          {nudge > 0 && <span key={nudge} aria-hidden className="swipe-nudge-ring" />}
         </button>
       </div>
       <p className="mt-2 text-center text-[14px] text-muted sm:hidden">{labels.swipeHint}</p>

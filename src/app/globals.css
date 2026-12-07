@@ -497,6 +497,37 @@ input[type="radio"] {
 .swipe-side-next {
   right: calc(50% - var(--card-w) / 2 - 28px);
 }
+/* After a demo loop: the next arrow sends out two rings and the next industry's name
+   appears under it for a few seconds (IndustryCarousel bumps `nudge`) */
+.swipe-nudge-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: swipe-ring 1.4s ease-out 2;
+}
+@keyframes swipe-ring {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
+  to { box-shadow: 0 0 0 20px transparent; }
+}
+.swipe-next-hint {
+  position: absolute;
+  z-index: 10;
+  top: calc(50% + 40px);
+  right: calc(50% - var(--card-w) / 2 - 28px);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: swipe-hint 3.6s var(--ease-out-soft) both;
+}
+@keyframes swipe-hint {
+  0% { opacity: 0; translate: 0 8px; }
+  10%, 85% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-nudge-ring,
+  .swipe-next-hint { display: none; }
+}
 .swipe-item {
   --p: 0;
   --dir: 0;
