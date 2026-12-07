@@ -8,13 +8,14 @@ import { ThemeSwitch } from "./ThemeSwitch";
 
 const LABELS: Record<Locale, string> = { me: "MNE", en: "EN" };
 
-/** large: a roomier version on desktop (the homepage header); phones stay compact */
-export function LanguageSwitch({ current, large }: { current: Locale; large?: boolean }) {
+/** large: a roomier version on desktop (the homepage header); phones stay compact.
+ *  theme={false} leaves out the light/dark switch (the homepage keeps it in the footer) */
+export function LanguageSwitch({ current, large, theme = true }: { current: Locale; large?: boolean; theme?: boolean }) {
   const [pending, start] = useTransition();
   return (
     <div className={`flex items-center gap-2 ${large ? "lg:gap-2.5" : ""}`}>
       <HtmlLang locale={current} />
-      <ThemeSwitch large={large} />
+      {theme && <ThemeSwitch large={large} />}
       <div
         className={`inline-flex rounded-lg border border-line bg-surface p-0.5 text-xs font-medium ${large ? "lg:h-10 lg:rounded-xl lg:p-1 lg:text-[13.5px]" : ""}`}
         aria-busy={pending}

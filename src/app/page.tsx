@@ -4,6 +4,7 @@ import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { HtmlLang } from "@/components/HtmlLang";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { getDict } from "@/i18n/server";
 import { CONTACT, CONTACT_LINKS } from "@/lib/contact";
 import { VERTICALS } from "@/lib/verticals";
@@ -11,7 +12,6 @@ import { slugify } from "@/lib/slug";
 import { FeatureTiles } from "./FeatureTiles";
 import { FEATURES } from "./features";
 import { HomeMore } from "./HomeMore";
-import { HOME_MORE } from "./homeEnd";
 import { PillHeader } from "./PillHeader";
 import { IndustryCarousel, type CarouselCard } from "./IndustryCarousel";
 import { brandCss } from "@/lib/brand";
@@ -70,15 +70,9 @@ async function Landing() {
       <HtmlLang locale={locale} title={h.pageTitle} />
       <PillHeader
         brand={<span className="display text-[23px] lg:text-[26px] tracking-[-0.04em]">{t.appName}</span>}
-        sections={[
-          { id: "pick", label: HOME_MORE[locale].navIndustries },
-          { id: "features", label: HOME_MORE[locale].navFeatures },
-          { id: "steps-title", label: HOME_MORE[locale].navSteps },
-          { id: "faq-title", label: HOME_MORE[locale].navQuestions },
-        ]}
         controls={
           <>
-            <LanguageSwitch current={locale} large />
+            <LanguageSwitch current={locale} large theme={false} />
             <Link href="/login" className="btn-secondary btn-sm px-3 min-[360px]:px-3.5 whitespace-nowrap lg:h-10 lg:px-4.5 lg:text-[15px]">
               {t.auth.signIn}
             </Link>
@@ -188,7 +182,8 @@ async function Landing() {
           </Link>
         </span>
         <span className="flex items-center gap-1">
-          {t.home.contactTitle}
+          <ThemeSwitch />
+          <span className="ml-2">{t.home.contactTitle}</span>
           <a href={CONTACT_LINKS.instagram} target="_blank" rel="noreferrer" className="btn-ghost btn-sm px-2.5 text-ink">
             @{CONTACT.instagram}
           </a>

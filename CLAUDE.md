@@ -114,7 +114,7 @@ the response has started streaming (see `node_modules/next/dist/docs/01-app/02-g
 
 ```
 src/app/page.tsx              Homepage layout
-src/app/PillHeader.tsx        Desktop floating header: shrinks on scroll down, opens on scroll up or Tab
+src/app/PillHeader.tsx        Corners-only header: no bar at the top, hides on scroll down, returns as a glass bar on scroll up or Tab
 src/app/IndustryCarousel.tsx  Scroll-snap carousel with the animated client/owner split demo (also exports QrPattern)
 src/app/FeatureTiles.tsx      "Šta još dobijate" tiles; copy in features.ts
 src/app/HomeMore.tsx          Steps, FAQ, final sign-up; copy in homeEnd.ts
@@ -147,8 +147,8 @@ src/app/admin/                Founder area and its actions
 src/app/privacy/content.ts    Privacy text and OPERATOR details
 ```
 
-**Homepage order:** `PillHeader` → headline, subtitle → heading
-"Pogledajte kako radi za vaš posao" → carousel (chip row on desktop only) → "Počnite besplatno" + trust ticks → phone-only "Ili izaberite
+**Homepage order:** `PillHeader` (logo; MNE/EN, Prijava, Počnite besplatno; theme switch lives in the footer) →
+"Manje poziva. Više termina." + subtitle → carousel (chip row on desktop only) → "Počnite besplatno" + trust ticks → phone-only "Ili izaberite
 direktno" list → `FeatureTiles` → "Kako počinjete" → "Česta pitanja" → final sign-up block → footer.
 The owner chose this swipe carousel (2026-12-06) over three later experiments, all kept in git history: the single auto-playing
 phone (`2492f19`), the phone beside the owner's laptop with captions (`b8d46ec`), and the rolling-word headline with an industry
