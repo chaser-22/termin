@@ -1,11 +1,16 @@
 // The longer story on each industry page (/za/<slug>): what booking looks like for them
-// today, what they get, and their own questions. Only real, built features go here.
-// Industries without an entry yet keep the short page.
+// today, then one working day with Termin, step by step, on real screens, and their own
+// questions. The homepage shows one booking; this goes deeper. Only real, built
+// features go here. Industries without an entry yet keep the short page.
 import type { Locale } from "@/i18n/dict";
 
 type Text = Record<Locale, string>;
 
-export type FeatureIcon = "staff" | "walkin" | "clash" | "timeoff" | "reminder" | "qr";
+/** A booking in the example day: column (staff, room, court), start, length, who, what, how it came in */
+export type DayBooking = { col: 0 | 1; start: string; min: number; client: string; service: Text; source: "online" | "phone" | "walkin" };
+
+/** What the screen beside each step of the day shows */
+export type DayScreen = "booked" | "calendar" | "walkin" | "break" | "cancel" | "reminder";
 
 export type IndustryPage = {
   /** Today: a real-feeling chat between a client and the owner */
@@ -15,7 +20,23 @@ export type IndustryPage = {
   /** The same booking with Termin: the owner's notification */
   notice: { client: string; service: Text; time: string; staff: string };
   calm: Text[];
-  features: { icon: FeatureIcon; title: Text; body: Text }[];
+  /** One working day with Termin */
+  day: {
+    title: Text;
+    sub: Text;
+    cols: [string, string];
+    /** "with <col>" as a client reads it; Montenegrin needs the genitive (kod Marka) */
+    withCol: Record<Locale, [string, string]>;
+    bookings: DayBooking[];
+    /** Index in bookings: the one booked online last night, and the one cancelled in the afternoon */
+    online: number;
+    cancelled: number;
+    walkIn: DayBooking;
+    breaks: { col: 0 | 1; start: string; end: string }[];
+    /** Tomorrow's booking the reminder is about */
+    reminder: { time: string; service: Text; col: 0 | 1 };
+    steps: { screen: DayScreen; time: string; title: Text; body: Text }[];
+  };
   faq: { q: Text; a: Text }[];
 };
 
@@ -26,14 +47,15 @@ export const PAGE_TEXT = {
   withTermin: { me: "Isti termin, sa Terminom", en: "The same booking, with Termin" },
   newBooking: { me: "Novi termin", en: "New booking" },
   now: { me: "sada", en: "now" },
-  featuresTitle: { me: "Šta dobijate", en: "What you get" },
+  free: { me: "Slobodno", en: "Free" },
+  pause: { me: "Pauza", en: "Break" },
+  seeDay: { me: "Pogledajte jedan dan", en: "See a day with Termin" },
   tryTitle: { me: "Probajte kao klijent", en: "Try it as a client" },
   trySub: {
     me: "Ovo je prava stranica za zakazivanje, u probnom režimu. Izaberite uslugu i termin, ništa se ne čuva.",
     en: "This is a real booking page in example mode. Pick a service and a time; nothing is saved.",
   },
   faqTitle: { me: "Česta pitanja", en: "Common questions" },
-  seeDemo: { me: "Pogledajte kako radi", en: "See how it works" },
 } satisfies Record<string, Text>;
 
 export const INDUSTRY_PAGES: Partial<Record<string, IndustryPage>> = {
@@ -52,56 +74,85 @@ export const INDUSTRY_PAGES: Partial<Record<string, IndustryPage>> = {
       { me: "Vi dobijete email, a termin je već u kalendaru.", en: "You get an email, and the booking is already in your calendar." },
       { me: "Niste prekidali šišanje nijednom.", en: "You didn't stop cutting once." },
     ],
-    features: [
-      {
-        icon: "staff",
-        title: { me: "Svaki berberin, svoj kalendar", en: "Each barber, their own calendar" },
-        body: {
-          me: "Klijent bira kod koga će, ili „Bilo ko slobodan“. Svako vidi svoj raspored.",
-          en: "Clients choose who cuts their hair, or “Anyone available”. Everyone sees their own schedule.",
+    day: {
+      title: { me: "Jedan dan u vašoj berbernici", en: "A day in your barbershop" },
+      sub: { me: "Šta Termin radi umjesto vas, od noći prije do večeri.", en: "What Termin does for you, from the night before to closing time." },
+      cols: ["Marko", "Nemanja"],
+      withCol: { me: ["kod Marka", "kod Nemanje"], en: ["with Marko", "with Nemanja"] },
+      bookings: [
+        { col: 0, start: "09:00", min: 30, client: "Luka", service: { me: "Muško šišanje", en: "Men's haircut" }, source: "online" },
+        { col: 0, start: "10:00", min: 45, client: "Stefan", service: { me: "Šišanje i brada", en: "Haircut and beard" }, source: "phone" },
+        { col: 0, start: "16:30", min: 30, client: "Petar", service: { me: "Muško šišanje", en: "Men's haircut" }, source: "online" },
+        { col: 0, start: "18:30", min: 45, client: "Nikola", service: { me: "Šišanje i brada", en: "Haircut and beard" }, source: "online" },
+        { col: 1, start: "09:30", min: 30, client: "Filip", service: { me: "Muško šišanje", en: "Men's haircut" }, source: "online" },
+        { col: 1, start: "12:00", min: 20, client: "Vuk", service: { me: "Dječije šišanje", en: "Kids' haircut" }, source: "phone" },
+        { col: 1, start: "15:00", min: 45, client: "Andrej", service: { me: "Šišanje i brada", en: "Haircut and beard" }, source: "online" },
+      ],
+      online: 3,
+      cancelled: 2,
+      walkIn: { col: 1, start: "11:00", min: 30, client: "", service: { me: "Muško šišanje", en: "Men's haircut" }, source: "walkin" },
+      breaks: [
+        { col: 0, start: "13:00", end: "14:00" },
+        { col: 1, start: "13:30", end: "14:00" },
+      ],
+      reminder: { time: "10:00", service: { me: "Muško šišanje", en: "Men's haircut" }, col: 0 },
+      steps: [
+        {
+          screen: "booked",
+          time: "23:14",
+          title: { me: "Nikola zakaže dok vi spavate", en: "Nikola books while you sleep" },
+          body: {
+            me: "Otvori link iz vašeg Instagram profila, izabere Marka, šišanje i bradu i sjutra u 18:30. Bez ijedne poruke.",
+            en: "He opens the link in your Instagram profile and picks Marko, a haircut and beard, tomorrow at 6:30. Not a single message.",
+          },
         },
-      },
-      {
-        icon: "walkin",
-        title: { me: "I klijenti koji samo navrate", en: "Walk-ins too" },
-        body: {
-          me: "Upišete ih u kalendar za par sekundi, pa to vrijeme niko drugi ne može zakazati.",
-          en: "Add them to the calendar in seconds, so nobody else can book that time.",
+        {
+          screen: "calendar",
+          time: "08:50",
+          title: { me: "Ujutru je dan već složen", en: "In the morning, the day is already planned" },
+          body: {
+            me: "Svaki berberin ima svoju kolonu. Vidite ko dolazi, na šta i da li je zakazao online ili telefonom.",
+            en: "Each barber has their own column. You see who's coming, for what, and whether they booked online or by phone.",
+          },
         },
-      },
-      {
-        icon: "clash",
-        title: { me: "Nema duplih termina", en: "No double bookings" },
-        body: {
-          me: "Dvojica ne mogu zakazati isto vrijeme kod istog berberina. Svaki termin se provjeri u trenutku potvrde.",
-          en: "Two people can't book the same barber at the same time. Every booking is checked the moment it's confirmed.",
+        {
+          screen: "walkin",
+          time: "11:00",
+          title: { me: "Klijent samo navrati", en: "A client walks in" },
+          body: {
+            me: "Upišete ga za par sekundi kao „Navratio“, i to vrijeme kod Nemanje niko više ne može zakazati online.",
+            en: "You add him in seconds as a walk-in, and nobody else can book that time with Nemanja online.",
+          },
         },
-      },
-      {
-        icon: "timeoff",
-        title: { me: "Slobodni dani i pauze", en: "Days off and breaks" },
-        body: {
-          me: "Označite godišnji, bolovanje ili pauzu za ručak, i ti termini se ne nude.",
-          en: "Mark holidays, sick days or a lunch break, and those times aren't offered.",
+        {
+          screen: "break",
+          time: "13:00",
+          title: { me: "Pauza za ručak", en: "Lunch break" },
+          body: {
+            me: "Pauzu podesite jednom u radnom vremenu, a godišnji ili slobodan dan označite kad zatreba. U to vrijeme se termini ne nude.",
+            en: "Set the break once in your hours, and mark holidays or a day off when you need to. Those times aren't offered.",
+          },
         },
-      },
-      {
-        icon: "reminder",
-        title: { me: "Podsjetnik dan ranije", en: "A reminder the day before" },
-        body: {
-          me: "Klijent koji ostavi email dobije podsjetnik, a ako otkaže, vama stiže email.",
-          en: "Clients who leave an email get a reminder, and if they cancel, you get an email.",
+        {
+          screen: "cancel",
+          time: "15:40",
+          title: { me: "Petar otkaže sa svog linka", en: "Petar cancels from his link" },
+          body: {
+            me: "Vama stiže email, a 16:30 je opet slobodno za nekog drugog. Isto vrijeme kod istog berberina niko ne može zauzeti dvaput.",
+            en: "You get an email, and 4:30 is free again for someone else. Nobody can take the same time with the same barber twice.",
+          },
         },
-      },
-      {
-        icon: "qr",
-        title: { me: "Link za Instagram i QR kod", en: "Instagram link and QR code" },
-        body: {
-          me: "Link stavite u bio, a QR kod na ogledalo ili vrata. Klijent zakaže sljedeće šišanje dok plaća.",
-          en: "Put the link in your bio and the QR code on the mirror or door. Clients book their next cut while paying.",
+        {
+          screen: "reminder",
+          time: "17:00",
+          title: { me: "Sjutrašnji klijenti dobiju podsjetnik", en: "Tomorrow's clients get a reminder" },
+          body: {
+            me: "Ko je ostavio email, dobije podsjetnik sa linkom za otkazivanje. Manje zaboravljenih termina, bez vašeg kucanja.",
+            en: "Clients who left an email get a reminder with a cancel link. Fewer forgotten bookings, without you typing a thing.",
+          },
         },
-      },
-    ],
+      ],
+    },
     faq: [
       {
         q: { me: "Mogu li i dalje zakazivati telefonom?", en: "Can I still take bookings by phone?" },

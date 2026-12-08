@@ -1281,3 +1281,23 @@ html[data-vt="theme"]::view-transition-new(root) {
     animation: none;
   }
 }
+
+/* Industry pages: "a day with Termin". The active step fills a thin bar over the
+   6 seconds before the walkthrough moves on; each new screen fades up into place. */
+.day-progress {
+  animation: day-progress 6s linear both;
+}
+@keyframes day-progress {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+.day-screen > :last-child {
+  animation: day-screen 450ms var(--ease-out-soft) both;
+}
+@keyframes day-screen {
+  from { opacity: 0; translate: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-progress { display: none; }
+  .day-screen > :last-child { animation: none; }
+}

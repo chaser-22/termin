@@ -1,27 +1,20 @@
-// The long industry page: their day today, the same booking with Termin, the live
-// demo, what they get, a booking page to try, their questions. Content comes from
-// src/lib/industryPages.ts; everything on it must be a real feature.
+// The long industry page. The homepage already shows one booking as an animation, so
+// this page goes deeper instead of repeating it: their messy day today, then one whole
+// working day with Termin on real screens, a booking page to try, their own questions.
+// Content comes from src/lib/industryPages.ts; everything on it must be a real feature.
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowRight, BellRing, CalendarOff, Check, Clock, Mail, QrCode, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Clock, Mail } from "lucide-react";
 import type { Dict, Locale } from "@/i18n/dict";
 import type { Vertical } from "@/lib/verticals";
-import { PAGE_TEXT, type FeatureIcon, type IndustryPage } from "@/lib/industryPages";
+import { PAGE_TEXT, type IndustryPage } from "@/lib/industryPages";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import { FaqItem } from "../../FaqItem";
-import { SplitDemo } from "../../IndustryCarousel";
-import { demoLabels, demoPreview } from "../../demoData";
 import { StartLink } from "../../StartLink";
-
-const ICONS: Record<FeatureIcon, typeof Users> = {
-  staff: Users,
-  walkin: UserPlus,
-  clash: ShieldCheck,
-  timeoff: CalendarOff,
-  reminder: BellRing,
-  qr: QrCode,
-};
+import { DayWalkthrough } from "./DayWalkthrough";
 
 type Props = { v: Vertical; page: IndustryPage; locale: Locale; t: Dict; steps: { title: string; body: string }[]; tryPhone: ReactNode };
+
+const h2 = "display text-center text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] text-balance reveal";
 
 export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
   const h = t.home;
@@ -44,28 +37,16 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
           <StartLink type={v.setupType} className="btn-primary h-13 px-8 text-base">
             {h.tryFree} <ArrowRight className="size-4" />
           </StartLink>
-          <a href="#demo" className="btn-secondary h-13 px-7 text-base">
-            {L(PAGE_TEXT.seeDemo)} <ArrowDown className="size-4" />
+          <a href="#dan" className="btn-secondary h-13 px-7 text-base">
+            {L(PAGE_TEXT.seeDay)} <ArrowDown className="size-4" />
           </a>
         </div>
         <p className="relative mt-3 text-sm text-muted animate-rise [animation-delay:220ms]">{h.noCommit}</p>
       </section>
 
-      {/* 2. The live demo: their client books, they see it arrive */}
-      <section id="demo" className="scroll-mt-4 px-5 pt-4 animate-rise [animation-delay:280ms]">
-        <div className="swipe">
-          <div className="swipe-item mx-auto py-6">
-            <div aria-current="true" className="swipe-card relative flex flex-col overflow-hidden rounded-[34px] border p-4 min-[360px]:p-5 sm:p-8">
-              <span aria-hidden className="swipe-wash" />
-              <SplitDemo preview={demoPreview(v, locale)} labels={demoLabels(t)} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Their day today, and the same booking with Termin */}
-      <section className="mx-auto mt-16 w-full max-w-5xl px-5">
-        <h2 className="display text-center text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] text-balance reveal">{L(PAGE_TEXT.todayTitle)}</h2>
+      {/* 2. Their day today, and the same booking with Termin */}
+      <section className="mx-auto mt-16 w-full max-w-5xl px-5 animate-rise [animation-delay:280ms]">
+        <h2 className={h2}>{L(PAGE_TEXT.todayTitle)}</h2>
         <p className="mt-2 text-center text-[16px] sm:text-[18px] text-muted reveal">{L(PAGE_TEXT.todaySub)}</p>
         <div className="mt-8 grid gap-4 lg:grid-cols-2">
           <Chat page={page} locale={locale} />
@@ -73,27 +54,39 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
         </div>
       </section>
 
-      {/* 4. What they get, in their words */}
-      <section className="mx-auto mt-20 w-full max-w-5xl px-5">
-        <h2 className="display text-center text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] reveal">{L(PAGE_TEXT.featuresTitle)}</h2>
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {page.features.map((f, i) => {
-            const Icon = ICONS[f.icon];
-            return (
-              <li key={f.icon} className="card p-5 sm:p-6 reveal" style={{ animationRangeStart: `entry ${(i % 3) * 10}%` }}>
-                <span className="grid place-items-center size-11 rounded-[14px] bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-accent">
-                  <Icon className="size-5" strokeWidth={2} />
-                </span>
-                <h3 className="mt-4 text-[17px] font-semibold leading-snug">{L(f.title)}</h3>
-                <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{L(f.body)}</p>
-              </li>
-            );
-          })}
-        </ul>
+      {/* 3. One whole working day with Termin, on real screens */}
+      <section id="dan" className="mx-auto mt-20 w-full max-w-6xl scroll-mt-6 px-5">
+        <h2 className={h2}>{L(page.day.title)}</h2>
+        <p className="mt-2 text-center text-[16px] sm:text-[18px] text-muted reveal">{L(page.day.sub)}</p>
+        <DayWalkthrough
+          day={page.day}
+          locale={locale}
+          business={{ name: v.mock.name, initial: v.mock.initial }}
+          labels={{
+            online: t.dash.online,
+            phone: t.dash.phoneBooking,
+            walkIn: t.dash.walkIn,
+            newBooking: t.dash.newBooking,
+            service: t.dash.service,
+            time: t.dash.time,
+            save: t.common.save,
+            today: t.common.today,
+            tomorrow: t.common.tomorrow,
+            booked: h.booked,
+            clientCancelled: t.notify.clientCancelled,
+            reminder: t.notify.reminder,
+            reminderBody: t.notify.reminderBody,
+            reminderCancel: t.notify.reminderCancel,
+            bookings: t.dash.bookingsToday,
+            free: L(PAGE_TEXT.free),
+            pause: L(PAGE_TEXT.pause),
+            now: L(PAGE_TEXT.now),
+          }}
+        />
       </section>
 
-      {/* 5. A real booking page to try */}
-      <section className="mx-auto mt-20 grid w-full max-w-5xl items-center gap-8 px-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1fr_auto] lg:gap-14">
+      {/* 4. A real booking page to try */}
+      <section className="mx-auto mt-20 grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] items-center gap-8 px-5 lg:grid-cols-[1fr_auto] lg:gap-14">
         <div className="text-center lg:text-left reveal">
           <h2 className="display text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em]">{L(PAGE_TEXT.tryTitle)}</h2>
           <p className="mx-auto mt-3 max-w-md text-[16px] sm:text-[17px] leading-relaxed text-muted lg:mx-0">{L(PAGE_TEXT.trySub)}</p>
@@ -101,23 +94,9 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
         <div className="flex justify-center reveal">{tryPhone}</div>
       </section>
 
-      {/* 6. How to start */}
-      <section className="mx-auto mt-20 w-full max-w-5xl px-5">
-        <h2 className="display text-center text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] reveal">{h.stepsTitle}</h2>
-        <ol className="mt-8 grid gap-3 sm:grid-cols-3">
-          {steps.map((s, i) => (
-            <li key={s.title} className="card p-5 sm:p-6 reveal" style={{ animationRangeStart: `entry ${i * 10}%` }}>
-              <span className="grid place-items-center size-9 rounded-full bg-accent text-accent-ink font-bold">{i + 1}</span>
-              <h3 className="mt-4 font-semibold leading-snug">{s.title}</h3>
-              <p className="mt-1 text-sm text-muted leading-relaxed">{s.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* 7. Their questions */}
+      {/* 5. Their questions */}
       <section className="mx-auto mt-20 w-full max-w-3xl px-5">
-        <h2 className="display text-center text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] reveal">{L(PAGE_TEXT.faqTitle)}</h2>
+        <h2 className={h2}>{L(PAGE_TEXT.faqTitle)}</h2>
         <div className="mt-8 flex flex-col gap-2.5">
           {page.faq.map((f) => (
             <FaqItem key={f.q.en} question={L(f.q)} className="reveal">
@@ -127,14 +106,22 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
         </div>
       </section>
 
-      {/* 8. Start */}
+      {/* 6. Start: the three steps in one line, the homepage explains them in full */}
       <section className="card reveal relative mx-auto mt-20 mb-14 w-[calc(100%-2.5rem)] max-w-5xl overflow-hidden px-6 py-12 text-center sm:py-16">
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-25" style={{ background: "radial-gradient(60% 80% at 50% 0%, var(--accent), transparent 70%)" }} />
         <h2 className="relative display text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] text-balance">{h.tryFree}</h2>
-        <p className="relative mt-2 text-muted">{h.noCommit}</p>
+        <ol className="relative mx-auto mt-5 flex max-w-3xl flex-col items-center justify-center gap-x-5 gap-y-2 text-[14.5px] text-muted sm:flex-row sm:flex-wrap">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex items-center gap-2">
+              <span className="grid shrink-0 place-items-center size-6 rounded-full bg-accent text-[12px] font-bold text-accent-ink">{i + 1}</span>
+              {s.title}
+            </li>
+          ))}
+        </ol>
         <StartLink type={v.setupType} className="btn-primary relative mt-7 h-13 px-8 text-base">
           {t.trial.startTitle} <ArrowRight className="size-4" />
         </StartLink>
+        <p className="relative mt-3 text-sm text-muted">{h.noCommit}</p>
       </section>
     </>
   );
@@ -185,9 +172,7 @@ function Calm({ page, locale }: { page: IndustryPage; locale: Locale }) {
           <Mail className="size-5" />
         </span>
         <span className="min-w-0 leading-tight">
-          <span className="flex items-center gap-2 text-[12px] text-muted">
-            Email · Termin · {PAGE_TEXT.now[locale]}
-          </span>
+          <span className="block text-[12px] text-muted">Email · Termin · {PAGE_TEXT.now[locale]}</span>
           <span className="mt-1 block font-semibold">{PAGE_TEXT.newBooking[locale]}</span>
           <span className="mt-0.5 block text-[14px] text-muted">
             {n.time} · {n.client} · {n.service[locale]} · {n.staff}
