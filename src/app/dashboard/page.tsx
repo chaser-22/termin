@@ -1,5 +1,5 @@
 import { Suspense, ViewTransition } from "react";
-import { ChevronDown } from "lucide-react";
+import { CalendarCheck, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import Link from "next/link";
 import { and, asc, eq, gt, inArray, lt } from "drizzle-orm";
@@ -29,11 +29,12 @@ export default function CalendarPage({ searchParams }: PageProps<"/dashboard">) 
   );
 }
 
+// A block per booking: a tinted fill with a solid edge on the left in the status colour
 const STATUS_STYLE: Record<BookingStatus, string> = {
-  confirmed: "bg-accent-soft border-accent/40 text-ink",
-  completed: "bg-ok-soft border-ok/30 text-ink",
-  no_show: "bg-danger-soft border-danger/30 text-muted line-through",
-  cancelled: "bg-surface-2 border-line text-muted line-through opacity-70",
+  confirmed: "bg-accent-soft border-l-accent text-ink",
+  completed: "bg-ok-soft border-l-ok text-ink",
+  no_show: "bg-danger-soft border-l-danger text-muted line-through",
+  cancelled: "bg-surface-2 border-l-line text-muted line-through opacity-70",
 };
 
 async function Calendar({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -105,11 +106,11 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
     <div className="space-y-5 stagger">
       <Welcome business={business} link={link} hasBookings={!!anyBooking} next={nextRow ?? null} now={new Date()} t={t} locale={locale} />
       {/* Day header */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1">
-          <Link href={hrefFor({ date: addDays(date, -1) })} transitionTypes={["day-prev"]} className="btn-secondary btn-sm w-9 px-0" aria-label="Previous day">‹</Link>
-          <Link href={hrefFor({ date: today })} transitionTypes={[today < date ? "day-prev" : "day-next"]} className="btn-secondary btn-sm">{t.common.today}</Link>
-          <Link href={hrefFor({ date: addDays(date, 1) })} transitionTypes={["day-next"]} className="btn-secondary btn-sm w-9 px-0" aria-label="Next day">›</Link>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex h-10 items-center rounded-xl border border-line/80 bg-surface p-1 shadow-soft">
+          <Link href={hrefFor({ date: addDays(date, -1) })} transitionTypes={["day-prev"]} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink" aria-label="Previous day"><ChevronLeft className="size-4" /></Link>
+          <Link href={hrefFor({ date: today })} transitionTypes={[today < date ? "day-prev" : "day-next"]} className={`h-8 rounded-lg px-3 text-[13.5px] font-semibold leading-8 transition ${date === today ? "bg-ink text-bg" : "text-ink hover:bg-surface-2"}`}>{t.common.today}</Link>
+          <Link href={hrefFor({ date: addDays(date, 1) })} transitionTypes={["day-next"]} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink" aria-label="Next day"><ChevronRight className="size-4" /></Link>
         </div>
         <ViewTransition
             key={date}
@@ -117,9 +118,10 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
             exit={{ "day-next": "day-next", "day-prev": "day-prev", default: "none" }}
             default="none"
           >
-            <h1 className="display text-[30px]">{formatDateLong(date, t, locale)}</h1>
+            <h1 className="display text-[26px] sm:text-[30px] font-semibold tracking-[-0.025em]">{formatDateLong(date, t, locale)}</h1>
           </ViewTransition>
-        <div className="ml-auto flex items-center gap-4 text-sm text-muted">
+        <div className="ml-auto flex h-10 items-center gap-2 rounded-xl border border-line/80 bg-surface px-3.5 text-sm text-muted shadow-soft">
+          <CalendarCheck className="size-4 text-accent" />
           <span>
             <Odometer value={String(active.length)} className="font-bold text-ink" /> {t.dash.bookingsToday}
           </span>
@@ -135,7 +137,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
             exit={{ "day-next": "day-next", "day-prev": "day-prev", default: "none" }}
             default="none"
           >
-        <div className="card overflow-x-auto">
+        <div className="card overflow-x-auto rounded-[22px]">
           {staffRows.length === 0 ? (
             <p className="p-8 text-center text-muted">{date === today && !anyBooking ? t.trial.noBookings : t.dash.noBookings}</p>
           ) : (
@@ -143,7 +145,10 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
               <div className="flex border-b border-line sticky top-0 bg-surface z-[1]">
                 <div className="w-14 shrink-0" />
                 {staffRows.map((s) => (
-                  <div key={s.id} className="flex-1 min-w-36 px-3 py-2.5 text-sm font-semibold border-l border-line">{s.name}</div>
+                  <div key={s.id} className="flex flex-1 min-w-36 items-center gap-2.5 px-3 py-3 text-sm font-semibold border-l border-line">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[12px] font-bold text-accent">{s.name.trim().charAt(0).toUpperCase()}</span>
+                    <span className="truncate">{s.name}</span>
+                  </div>
                 ))}
               </div>
               <div className="flex relative my-3" style={{ height }}>
@@ -201,7 +206,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
                               key={booking.id}
                               href={hrefFor({ b: booking.id })}
                               scroll={false}
-                              className={`absolute inset-x-1 rounded-lg border px-2 py-1 text-xs leading-tight overflow-hidden animate-pop-in hover:shadow-md hover:-translate-y-px transition-[box-shadow,translate] duration-200 ${STATUS_STYLE[booking.status]} ${
+                              className={`absolute inset-x-1 rounded-lg border-l-[3px] px-2 py-1 text-xs leading-tight overflow-hidden animate-pop-in hover:shadow-md hover:-translate-y-px transition-[box-shadow,translate] duration-200 ${STATUS_STYLE[booking.status]} ${
                                 booking.id === selectedId || inSelectedClass ? "ring-2 ring-accent" : ""
                               }`}
                               style={{ top: top + 1, height: h, animationDelay: `${120 + i * 40}ms` }}
@@ -250,7 +255,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
         </div>
 
         {/* Side panel */}
-        <aside className="space-y-5 order-first lg:order-none lg:sticky lg:top-20">
+        <aside className="space-y-5 order-first lg:order-none lg:sticky lg:top-7">
           {selected && (serviceById.get(selected.booking.serviceId)?.capacity ?? 1) > 1 && (
             <div className="card p-4">
               <p className="display text-[20px]">

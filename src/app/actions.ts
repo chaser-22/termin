@@ -1,7 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -9,7 +9,7 @@ import { z } from "zod";
 import { BUSINESS_TYPES, businesses, invites } from "@/db/schema";
 import { DICTS, isLocale } from "@/i18n/dict";
 import { getDict } from "@/i18n/server";
-import { consumeLoginToken, createLoginToken, LOGIN_TOKEN_MINUTES, signOut, type Activation } from "@/lib/server/auth";
+import { consumeLoginCode, consumeLoginToken, createLoginToken, LOGIN_TOKEN_MINUTES, signOut, type Activation } from "@/lib/server/auth";
 import { createBusinessWithDefaults, trialEnd, uniqueSlug } from "@/lib/server/setup";
 import { SETUP_TRIAL_DAYS } from "@/lib/plans";
 import { cancelByToken, createBooking, getBookingByToken, moveBooking } from "@/lib/server/booking";
@@ -127,7 +127,7 @@ export async function rescheduleAppointment(input: z.input<typeof moveSchema>): 
   return { ok: true };
 }
 
-export type LoginState = { status: "idle" } | { status: "sent"; email: string; devLink?: string } | { status: "error" };
+export type LoginState = { status: "idle" } | { status: "sent"; email: string; devLink?: string } | { status: "limited" } | { status: "error" };
 
 export async function requestLoginLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = z.email().max(120).safeParse(String(formData.get("email") ?? "").trim().toLowerCase());
@@ -136,14 +136,18 @@ export async function requestLoginLink(_prev: LoginState, formData: FormData): P
 }
 
 async function sendLoginLink(email: string, activation?: Activation): Promise<LoginState> {
-  const token = await createLoginToken(email, activation);
+  // Vercel sets this header itself, so a visitor can't fake it there
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
+  const created = await createLoginToken(email, activation, ip);
+  if (!created) return { status: "limited" };
+  const { token, code } = created;
   const link = `${await appOrigin()}/auth/verify?token=${token}`;
   const { locale } = await getDict();
   const t = DICTS[locale];
   const sent = await sendEmail({
     to: email,
     subject: `${t.appName}: ${t.auth.loginTitle}`,
-    text: `${t.notify.loginEmail.replace("{m}", String(LOGIN_TOKEN_MINUTES))}\n\n${link}\n\n${t.notify.loginEmailIgnore}\n`,
+    text: `${t.notify.loginEmail.replace("{c}", code).replace("{m}", String(LOGIN_TOKEN_MINUTES))}\n\n${link}\n\n${t.notify.loginEmailIgnore}\n`,
   });
   // Without an email provider in development, show the link on screen.
   const devLink = !sent && !emailEnabled() && process.env.NODE_ENV !== "production" ? link : undefined;
@@ -153,11 +157,25 @@ async function sendLoginLink(email: string, activation?: Activation): Promise<Lo
 /** Second step of email sign-in: a button press, so link scanners can't spend the token. */
 export async function confirmLogin(token: string) {
   const session = await consumeLoginToken(token);
-  if (session?.activation) await activateBusiness(session.userId, session.activation);
-  const ok = !!session;
+  if (!session) redirect("/login?error=1");
+  await finishLogin(session);
+}
+
+/** The other second step: the code typed on the page that asked for the email. */
+export async function confirmLoginCode(_prev: { wrong: boolean }, fd: FormData): Promise<{ wrong: boolean }> {
+  const parsed = z
+    .object({ email: z.email().max(120), code: z.string().regex(/^\d{6}$/) })
+    .safeParse({ email: fd.get("email"), code: String(fd.get("code") ?? "").replace(/\s/g, "") });
+  const session = parsed.success ? await consumeLoginCode(parsed.data.email, parsed.data.code) : null;
+  if (!session) return { wrong: true };
+  return finishLogin(session);
+}
+
+async function finishLogin(session: { userId: string; activation: Activation | null }): Promise<never> {
+  if (session.activation) await activateBusiness(session.userId, session.activation);
   // Pages fetched while signed out (e.g. a /dashboard that redirects to /login) are stale now
-  if (ok) revalidatePath("/", "layout");
-  redirect(ok ? "/dashboard" : "/login?error=1");
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
 }
 
 /** First sign-in from /start: create the business (from the invite, if any) and start the trial. */

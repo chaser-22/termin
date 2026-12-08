@@ -20,13 +20,19 @@ export const users = pgTable("users", {
   createdAt: createdAt(),
 });
 
-// One-time sign-in links. Only a SHA-256 hash of the token is stored.
+// One-time sign-in links, each with a 6-digit code for the same sign-in. Only hashes are stored.
 export const loginTokens = pgTable("login_tokens", {
   tokenHash: text("token_hash").primaryKey(),
   email: text("email").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   // Set when the link also activates a new business (from /start)
   activation: jsonb("activation").$type<{ name: string; type: BusinessType; invite?: string }>(),
+  codeHash: text("code_hash"),
+  // Code guesses made against this row
+  attempts: integer("attempts").notNull().default(0),
+  // For the send limit
+  ipHash: text("ip_hash"),
+  createdAt: createdAt(),
 });
 
 export const sessions = pgTable("sessions", {

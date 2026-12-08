@@ -21,16 +21,16 @@ export function HomeMore({ locale, t }: { locale: Locale; t: Dict }) {
 
   return (
     <>
-      <section aria-labelledby="steps-title" className="mx-auto mt-20 w-full max-w-5xl">
-        <h2 id="steps-title" className={`${heading} scroll-mt-24 reveal`}>
+      <section aria-labelledby="steps-title" className="stage-wide mt-20">
+        <h2 id="steps-title" className={`${heading} xl:text-[40px] scroll-mt-24 reveal`}>
           {h.stepsTitle}
         </h2>
-        <ol className="mt-6 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+        <ol className="mt-6 grid gap-2.5 sm:grid-cols-3 sm:gap-3 xl:mt-8 xl:gap-5">
           {steps.map((s, i) => (
-            <li key={s.title} className="card p-5 sm:p-6 reveal" style={{ animationRangeStart: `entry ${i * 12}%` }}>
-              <span className="grid size-9 place-items-center rounded-full bg-accent font-bold text-accent-ink">{i + 1}</span>
-              <h3 className="mt-4 text-[16px] font-semibold leading-snug tracking-[-0.01em]">{s.title}</h3>
-              <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{s.body}</p>
+            <li key={s.title} className="card p-5 sm:p-6 xl:p-9 reveal" style={{ animationRangeStart: `entry ${i * 12}%` }}>
+              <span className="grid size-9 xl:size-12 xl:text-[20px] place-items-center rounded-full bg-accent font-bold text-accent-ink">{i + 1}</span>
+              <h3 className="mt-4 xl:mt-6 text-[16px] xl:text-[22px] font-semibold leading-snug tracking-[-0.01em]">{s.title}</h3>
+              <p className="mt-1 xl:mt-2 text-[13.5px] xl:text-[17px] leading-relaxed text-muted">{s.body}</p>
             </li>
           ))}
         </ol>

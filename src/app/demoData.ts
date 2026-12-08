@@ -20,7 +20,7 @@ export function demoColumns(v: Vertical, locale: Locale): [string, string] {
   return DEMO_COLS[v.slug]?.[locale] ?? ["", ""];
 }
 
-export function demoPreview(v: Vertical, locale: Locale): NonNullable<CarouselCard["preview"]> {
+export function demoPreview(v: Vertical, locale: Locale): CarouselCard["preview"] {
   return {
     initial: v.mock.initial,
     name: v.mock.name,
@@ -35,6 +35,35 @@ export function demoPreview(v: Vertical, locale: Locale): NonNullable<CarouselCa
       link: `termin.me/${slugify(v.mock.name)}`,
     },
     cols: demoColumns(v, locale),
+    // nail studios and barbers book a person; the others a room, court or piece of gear
+    byResource: !["nokti", "berbernice"].includes(v.slug),
+  };
+}
+
+/** The "your business" card: the same story with a business and services anyone can read as theirs */
+export function ownPreview(locale: Locale): CarouselCard["preview"] {
+  const me = locale === "me";
+  const name = me ? "Vaš biznis" : "Your business";
+  return {
+    initial: "V",
+    name,
+    typeLabel: me ? "Vaša djelatnost · Vaš grad" : "Your trade · Your town",
+    items: [
+      { name: me ? "Vaša usluga" : "Your service", meta: "30 min", price: "15 €" },
+      { name: me ? "Duži termin" : "Longer visit", meta: "60 min", price: "25 €" },
+      { name: me ? "Konsultacija" : "Consultation", meta: "15 min" },
+      { name: me ? "Kontrola" : "Follow-up", meta: "20 min" },
+    ],
+    nextFree: { day: me ? "Danas" : "Today", time: "10:00" },
+    arrive: {
+      bio2: me ? "Zakažite termin online ↓" : "Book your appointment online ↓",
+      follow: me ? "Prati" : "Follow",
+      message: me ? "Poruka" : "Message",
+      caption: "",
+      link: `termin.me/${slugify(name)}`,
+    },
+    cols: me ? ["Osoba 1", "Osoba 2"] : ["Person 1", "Person 2"],
+    byResource: false,
   };
 }
 
@@ -58,7 +87,29 @@ export function demoLabels(t: Dict): Labels {
     busy: h.busy,
     clientSide: h.clientSide,
     ownerSide: h.ownerSide,
-    confirm: h.confirm,
+    confirm: t.book.confirm.split(" ")[0],
+    chooseService: t.book.chooseService,
+    chooseStaff: t.book.chooseStaff,
+    chooseResource: t.book.chooseResource,
+    anyStaff: t.book.anyStaff,
+    anyResource: t.book.anyResource,
+    chooseTime: t.book.chooseTime,
+    yourDetails: t.book.yourDetails,
+    name: t.book.name,
+    phone: t.book.phone,
+    email: t.book.email,
+    emailHint: t.book.emailHint,
+    note: t.book.note,
+    priceOnRequest: t.common.priceOnRequest,
+    days: h.demoDays,
+    confirmedTitle: t.booking.confirmedTitle,
+    seeYou: t.booking.seeYou,
+    bookedService: t.booking.service,
+    bookedWhen: t.booking.when,
+    bookedStaff: t.booking.staff,
+    bookedReserved: t.booking.reserved,
+    addToCalendar: t.booking.addToCalendar,
+    cancelBooking: t.booking.cancelBooking,
     today: t.common.today,
   };
 }

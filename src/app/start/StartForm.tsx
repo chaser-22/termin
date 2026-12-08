@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Check, Mail } from "lucide-react";
 import { startTrial, type LoginState } from "@/app/actions";
 import type { Dict } from "@/i18n/dict";
+import { CodeForm } from "@/components/CodeForm";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import type { Vertical } from "@/lib/verticals";
 import type { BusinessType } from "@/lib/slug";
@@ -26,13 +27,14 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
 
   if (state.status === "sent") {
     return (
-      <div className="text-center animate-rise">
+      <div className="start-card text-center animate-rise">
         <span className="mx-auto grid place-items-center size-16 rounded-full bg-accent text-accent-ink animate-pop">
           <Mail className="size-7" />
         </span>
         <h1 className="display text-[34px] mt-6">{t.trial.checkEmail}</h1>
         <p className="mt-2 text-lg text-muted">{t.trial.checkEmailBody}</p>
         <p className="mt-4 text-sm text-muted animate-rise [animation-delay:160ms]">{state.email}</p>
+        <CodeForm email={state.email} t={t.auth} />
         {state.devLink && (
           <div className="mt-6 rounded-xl bg-warn-soft text-warn text-sm p-3.5 space-y-2 text-left animate-pop-in [animation-delay:240ms]">
             <p>{t.auth.devLink}</p>
@@ -46,8 +48,8 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
   }
 
   return (
-    <form action={action} className="animate-rise">
-      <h1 className="display text-[34px] text-center">{invite ? t.trial.oneStep : t.trial.startTitle}</h1>
+    <form action={action} className="start-card animate-rise">
+      <h1 className="display text-[30px] sm:text-[34px] text-center">{invite ? t.trial.oneStep : t.trial.startTitle}</h1>
       <p className="mt-2 text-center text-sm text-muted">{invite?.prebuilt ? t.trial.reassuranceSetup : t.trial.reassurance}</p>
       <div className="mt-8 space-y-5">
         {invite ? (
@@ -78,11 +80,12 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
             ) : (
             <fieldset className={picking ? "animate-pop-in" : ""}>
               <legend className="label">{t.trial.businessType}</legend>
-              <div className="grid grid-cols-3 gap-2">
+              {/* eight types: 2 x 4 on phones (icon beside the name), 4 x 2 wider (icon above) */}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {types.map((x) => (
-                  <label key={x.type} className="card cursor-pointer px-2 py-3 flex flex-col items-center gap-1.5 text-sm font-semibold hover:-translate-y-0.5 active:scale-[0.97] has-[:checked]:ring-2 has-[:checked]:ring-accent has-[:checked]:animate-select-pop has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+                  <label key={x.type} className="flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-2xl border border-line/70 bg-surface/60 px-3 py-2.5 text-[13px] font-semibold leading-tight transition hover:border-ink/30 active:scale-[0.97] sm:min-h-[92px] sm:flex-col sm:justify-center sm:gap-2 sm:px-1.5 sm:text-center has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:animate-select-pop has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
                     <input type="radio" name="type" value={x.type} required checked={type === x.type} onChange={() => setType(x.type)} className="sr-only" />
-                    <VerticalIcon icon={x.icon} className="size-5 text-accent" />
+                    <VerticalIcon icon={x.icon} className="size-5 shrink-0 text-accent sm:size-6" strokeWidth={1.9} />
                     {x.label}
                   </label>
                 ))}
@@ -107,6 +110,7 @@ export function StartForm({ invite, defaultType, namePlaceholder, types, t }: Pr
           />
         </div>
         {state.status === "error" && <p className="text-sm text-danger animate-pop-in">{t.common.error}</p>}
+        {state.status === "limited" && <p role="alert" className="text-sm text-danger animate-pop-in">{t.auth.tooMany}</p>}
         <button className="btn-primary w-full h-14 text-base" disabled={pending}>
           {pending && <span className="spinner" aria-hidden />} {pending ? t.common.loading : t.trial.sendLink}
         </button>

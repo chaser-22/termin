@@ -4,7 +4,6 @@ import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { HtmlLang } from "@/components/HtmlLang";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { getDict } from "@/i18n/server";
 import { CONTACT, CONTACT_LINKS } from "@/lib/contact";
 import { VERTICALS } from "@/lib/verticals";
@@ -13,7 +12,7 @@ import { FEATURES } from "./features";
 import { HomeMore } from "./HomeMore";
 import { PillHeader } from "./PillHeader";
 import { IndustryCarousel, type CarouselCard } from "./IndustryCarousel";
-import { demoLabels, demoPreview } from "./demoData";
+import { demoLabels, demoPreview, ownPreview } from "./demoData";
 import { brandCss } from "@/lib/brand";
 
 export default function Home() {
@@ -41,7 +40,7 @@ async function Landing() {
       line: v.tile.line[locale],
       preview: demoPreview(v, locale),
     })),
-    { slug: "other", href: "/start", icon: "more" as const, title: h.other, line: h.otherLine },
+    { slug: "other", href: "/start", icon: "more" as const, title: h.other, line: h.otherLine, preview: ownPreview(locale) },
   ];
   // "Manje poziva. Više termina." reads as beats, the last one in the accent colour
   const beats = h.heroTitle.split(/(?<=\.)\s+/);
@@ -53,7 +52,7 @@ async function Landing() {
         brand={<span className="display text-[23px] lg:text-[26px] tracking-[-0.04em]">{t.appName}</span>}
         controls={
           <>
-            <LanguageSwitch current={locale} large theme={false} />
+            <LanguageSwitch current={locale} large />
             <Link href="/login" className="btn-secondary btn-sm px-3 min-[360px]:px-3.5 whitespace-nowrap lg:h-10 lg:px-4.5 lg:text-[15px]">
               {t.auth.signIn}
             </Link>
@@ -143,8 +142,7 @@ async function Landing() {
           </Link>
         </span>
         <span className="flex items-center gap-1">
-          <ThemeSwitch />
-          <span className="ml-2">{t.home.contactTitle}</span>
+          <span>{t.home.contactTitle}</span>
           <a href={CONTACT_LINKS.instagram} target="_blank" rel="noreferrer" className="btn-ghost btn-sm px-2.5 text-ink">
             @{CONTACT.instagram}
           </a>

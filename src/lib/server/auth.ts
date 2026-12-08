@@ -1,5 +1,6 @@
 import "server-only";
-import { and, eq, gt } from "drizzle-orm";
+import { randomInt } from "node:crypto";
+import { and, count, eq, gt, isNotNull, lt, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { businesses, loginTokens, sessions, users } from "@/db/schema";
@@ -13,24 +14,64 @@ export const LOGIN_TOKEN_MINUTES = 20;
 
 export type Activation = NonNullable<typeof loginTokens.$inferSelect.activation>;
 
-export async function createLoginToken(email: string, activation?: Activation): Promise<string> {
+const HOUR = 3_600_000;
+export const LINKS_PER_EMAIL_HOUR = 5;
+export const LINKS_PER_IP_HOUR = 20;
+export const CODE_ATTEMPTS = 5;
+
+/** A new sign-in token and code, or null when this address or visitor has asked too often. */
+export async function createLoginToken(email: string, activation?: Activation, ip?: string): Promise<{ token: string; code: string } | null> {
   const token = randomToken();
+  const tokenHash = sha256(token);
+  const code = String(randomInt(1_000_000)).padStart(6, "0");
+  const ipHash = ip ? sha256(ip) : null;
   const d = await db();
+  const hourAgo = new Date(Date.now() - HOUR);
+  await d.delete(loginTokens).where(lt(loginTokens.createdAt, hourAgo));
   await d.insert(loginTokens).values({
-    tokenHash: sha256(token),
+    tokenHash,
     email,
     expiresAt: new Date(Date.now() + LOGIN_TOKEN_MINUTES * 60_000),
     activation: activation ?? null,
+    codeHash: sha256(tokenHash + code),
+    ipHash,
   });
-  return token;
+  // Counted after inserting, so a burst of parallel requests can't all slip under the limit
+  const recent = async (match: ReturnType<typeof eq>) => {
+    const [row] = await d.select({ n: count() }).from(loginTokens).where(and(match, gt(loginTokens.createdAt, hourAgo)));
+    return row.n;
+  };
+  if ((await recent(eq(loginTokens.email, email))) > LINKS_PER_EMAIL_HOUR || (ipHash && (await recent(eq(loginTokens.ipHash, ipHash))) > LINKS_PER_IP_HOUR)) {
+    await d.delete(loginTokens).where(eq(loginTokens.tokenHash, tokenHash));
+    return null;
+  }
+  return { token, code };
 }
 
+type SignedIn = { userId: string; activation: Activation | null };
+
 /** Spends a sign-in token. Returns null when it is unknown or expired. */
-export async function consumeLoginToken(token: string): Promise<{ userId: string; activation: Activation | null } | null> {
+export async function consumeLoginToken(token: string): Promise<SignedIn | null> {
+  return spend(sha256(token));
+}
+
+/** Signs in with the emailed code. Every guess counts, right or wrong, so codes can't be tried one by one. */
+export async function consumeLoginCode(email: string, code: string): Promise<SignedIn | null> {
+  const d = await db();
+  const open = await d
+    .update(loginTokens)
+    .set({ attempts: sql`${loginTokens.attempts} + 1` })
+    .where(and(eq(loginTokens.email, email), gt(loginTokens.expiresAt, new Date()), lt(loginTokens.attempts, CODE_ATTEMPTS), isNotNull(loginTokens.codeHash)))
+    .returning();
+  const match = open.find((row) => row.codeHash === sha256(row.tokenHash + code));
+  return match ? spend(match.tokenHash) : null;
+}
+
+async function spend(tokenHash: string): Promise<SignedIn | null> {
   const d = await db();
   const [row] = await d
     .delete(loginTokens)
-    .where(and(eq(loginTokens.tokenHash, sha256(token)), gt(loginTokens.expiresAt, new Date())))
+    .where(and(eq(loginTokens.tokenHash, tokenHash), gt(loginTokens.expiresAt, new Date())))
     .returning();
   if (!row) return null;
 

@@ -40,18 +40,21 @@ export function FeatureTiles({
   }, []);
 
   return (
-    <section ref={ref} id="features" aria-labelledby="features-title" className="mx-auto mt-10 w-full max-w-5xl scroll-mt-24">
-      <h2 id="features-title" className="display text-center text-[24px] sm:text-[30px] font-semibold tracking-[-0.02em] reveal">
+    <section ref={ref} id="features" aria-labelledby="features-title" className="stage-wide mt-10 scroll-mt-24">
+      <h2 id="features-title" className="display text-center text-[24px] sm:text-[30px] xl:text-[40px] font-semibold tracking-[-0.02em] reveal">
         {title}
       </h2>
-      <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+      <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:mt-8 xl:gap-5">
         {items.map((f, i) => (
-          <li key={f.kind} className="feat card overflow-hidden p-3 sm:p-4 reveal hover:-translate-y-0.5 hover:shadow-lift" style={{ animationRangeStart: `entry ${(i % 3) * 10}%` }}>
-            <div aria-hidden className="relative grid h-[104px] grid-cols-1 place-items-center overflow-hidden rounded-2xl border border-line/50 bg-bg/70">
-              <Scene kind={f.kind} mini={mini} bookBoth={bookBoth} />
+          <li key={f.kind} className="feat card overflow-hidden p-3 sm:p-4 xl:p-6 reveal hover:-translate-y-0.5 hover:shadow-lift" style={{ animationRangeStart: `entry ${(i % 3) * 10}%` }}>
+            <div aria-hidden className="relative grid h-[104px] grid-cols-1 place-items-center overflow-hidden rounded-2xl border border-line/50 bg-bg/70 xl:h-[176px]">
+              {/* the little scene is drawn once and enlarged on wide screens */}
+              <div className="grid h-[104px] w-full max-w-[300px] grid-cols-1 place-items-center xl:[zoom:1.55]">
+                <Scene kind={f.kind} mini={mini} bookBoth={bookBoth} />
+              </div>
             </div>
-            <h3 className="mt-3 text-[14.5px] sm:text-[16px] font-semibold leading-snug tracking-[-0.01em]">{f.title}</h3>
-            <p className="mt-1 text-[12.5px] sm:text-[13.5px] leading-snug text-muted">{f.body}</p>
+            <h3 className="mt-3 xl:mt-5 text-[14.5px] sm:text-[16px] xl:text-[21px] font-semibold leading-snug tracking-[-0.01em]">{f.title}</h3>
+            <p className="mt-1 text-[12.5px] sm:text-[13.5px] xl:text-[16px] leading-snug text-muted">{f.body}</p>
           </li>
         ))}
       </ul>

@@ -443,9 +443,8 @@ input[type="radio"] {
 
 /* ------------------------------------------------------------ homepage */
 
-/* Swipeable industries. A native scroll-snap track; IndustryCarousel sets each
-   item's distance from the centre (--p, 0 = centred) and side (--dir). The
-   centred card is the hero of the page: full size, lit in its industry colour,
+/* Swipeable industries. A native scroll-snap track; each item's position in it
+   drives its card's size and fade, off the main thread. The centred card is the hero of the page: full size, lit in its industry colour,
    with a coloured shadow. Neighbours shrink, dim and slide their preview a
    little, which reads as depth while swiping. */
 .swipe {
@@ -546,26 +545,32 @@ input[type="radio"] {
   .swipe-next-hint { display: none; }
 }
 .swipe-item {
-  --p: 0;
-  --dir: 0;
   width: var(--card-w);
   padding-inline: 8px;
 }
+/* No backdrop blur and no per-frame colour or shadow changes here: repainting a card
+   this large while it moves is what made swiping stutter */
 .swipe-card {
-  --on: calc(1 - var(--p));
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
-  border-color: color-mix(in srgb, var(--accent) calc(var(--on) * 38%), var(--glass-border));
-  scale: calc(1 - var(--p) * 0.12);
-  opacity: calc(1 - var(--p) * 0.55);
+  border-color: var(--glass-border);
+  scale: 0.88;
+  opacity: 0.45;
   box-shadow:
     0 1px 0 rgb(255 255 255 / 0.06) inset,
-    0 2px 8px rgb(var(--shadow-color) / 0.08),
-    0 44px 80px -40px color-mix(in srgb, var(--accent) calc(var(--on) * 70%), rgb(var(--shadow-color) / 0.5));
+    0 2px 8px rgb(var(--shadow-color) / 0.08);
+  transition: transform 120ms var(--ease-out-soft), border-color 300ms;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+.swipe-card[aria-current] {
+  scale: 1;
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--glass-border));
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 2px 8px rgb(var(--shadow-color) / 0.08),
+    0 44px 80px -40px color-mix(in srgb, var(--accent) 70%, rgb(var(--shadow-color) / 0.5));
 }
 /* The industry colour washes in from the top, strongest on the centred card */
 .swipe-wash {
@@ -575,38 +580,145 @@ input[type="radio"] {
   background:
     radial-gradient(120% 55% at 50% -8%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 62%),
     radial-gradient(80% 40% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
-  opacity: calc(0.35 + var(--on) * 0.65);
+  opacity: 0.35;
 }
-.swipe-preview {
-  translate: calc(var(--dir) * -18px) 0;
+.swipe-card[aria-current] .swipe-wash {
+  opacity: 1;
+}
+/* Where the browser can, size and fade follow the finger exactly. The inset narrows the
+   timeline to the centred slot: 0% is one card to the right, 50% centred, 100% one to the left.
+   Elsewhere the rules above just switch at the halfway point. */
+@supports (animation-timeline: view()) {
+  .swipe-item {
+    view-timeline: --slide inline;
+    view-timeline-inset: calc(50% - var(--card-w) / 2);
+  }
+  .swipe .swipe-card,
+  .swipe .swipe-wash {
+    animation: linear both;
+    animation-timeline: --slide;
+  }
+  .swipe .swipe-card { animation-name: swipe-depth; }
+  .swipe .swipe-wash { animation-name: swipe-wash; }
+  @media (prefers-reduced-motion: no-preference) {
+    .swipe .swipe-preview {
+      animation: swipe-parallax linear both;
+      animation-timeline: --slide;
+    }
+  }
+}
+@keyframes swipe-depth {
+  0%, 100% { scale: 0.88; opacity: 0.45; }
+  50% { scale: 1; opacity: 1; }
+}
+@keyframes swipe-wash {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes swipe-parallax {
+  from { translate: -18px 0; }
+  to { translate: 18px 0; }
 }
 .swipe-card:active {
-  scale: calc(0.975 - var(--p) * 0.12);
-  transition: scale 120ms var(--ease-out-soft);
+  transform: scale(0.975);
 }
 .swipe-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .swipe-preview {
-    translate: none;
+
+/* Homepage sections that line up with the edges of the demo card on desktop */
+@utility stage-wide {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  @media (min-width: 1024px) {
+    width: min(1544px, calc(100vw - 166px));
+    max-width: none;
+    margin-inline: calc(50% - min(772px, 50vw - 83px));
+  }
+}
+
+/* "Your business" gets a violet no industry uses. Homepage only, so it isn't one of the
+   colours a business can pick (lib/brand.ts). */
+[data-accent="other"] {
+  --accent: #5b3f9e;
+  --accent-hover: #4a3283;
+  --accent-soft: #ece7f7;
+  --accent-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-accent="other"] {
+    --accent: #b7a1f0;
+    --accent-hover: #c9b8f5;
+    --accent-soft: #2a2145;
+    --accent-ink: #160d2e;
+  }
+}
+:root[data-theme="dark"] [data-accent="other"] {
+  --accent: #b7a1f0;
+  --accent-hover: #c9b8f5;
+  --accent-soft: #2a2145;
+  --accent-ink: #160d2e;
+}
+
+/* The demo phone's home screen: a soft wallpaper in the industry colour, and frosted
+   widgets and icons that read in both themes */
+.home-wall {
+  background:
+    radial-gradient(90% 55% at 15% 0%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
+    radial-gradient(80% 50% at 100% 45%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    radial-gradient(90% 60% at 30% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    var(--bg);
+}
+.home-glass {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.18) inset,
+    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 8px 20px -10px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.home-tile {
+  color: var(--accent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--surface) 92%, #fff), color-mix(in srgb, var(--surface) 70%, transparent));
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.22) inset,
+    0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent),
+    0 3px 8px -2px rgb(0 0 0 / 0.3);
+}
+
+/* The sign-up form's card */
+.start-card {
+  border-radius: 30px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  padding: 1.5rem 1.25rem;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 40px 80px -40px rgb(var(--shadow-color) / 0.5);
+}
+@media (min-width: 640px) {
+  .start-card {
+    padding: 2.25rem 2rem;
   }
 }
 
 /* Split story: the centred card shows both sides of one booking at once, on one
-   shared 16.6 s timeline (--loop). Only the centred card plays; nothing moves for
+   shared 21.4 s timeline (--loop). Only the centred card plays; nothing moves for
    reduced motion (the card is then just both static screens).
-   0-22%   a client taps the booking link, in an Instagram bio or on the business's website
-   26-60%  the booking page opens: they pick a service and a time, and tap Potvrdi
-   57-66%  a dot travels from Potvrdi to the owner's calendar
-   64-95%  the owner gets the email and the slot fills, while the client sees "booked" */
+   0-6s     the client opens Instagram from the home screen and taps the bio link
+   6-16s    the booking page: service, who, day and time, name, phone and email, Potvrdi
+   16-17s   a dot travels from the phone to the owner's calendar
+   17-21s   the owner gets the email and the slot fills, while the client sees "booked" */
 .swipe {
-  --loop: 16.6s;
+  --loop: 21.4s;
 }
-.demo-times,
-.demo-booked,
-.demo-confirm,
+.bk-s2,
+.bk-s3,
+.bk-s4,
+.bk-s5,
 .demo-arrive,
 .demo-badge,
 .demo-home,
@@ -618,25 +730,25 @@ input[type="radio"] {
   pointer-events: none;
 }
 .demo-arrive {
-  transform-origin: 37% 17%;
+  transform-origin: 39% 31%; /* the Instagram icon on the home screen */
 }
 .demo-toast {
   opacity: 0;
   translate: 0 -12px;
 }
-.demo-pick::after,
-.demo-time::after,
-.demo-confirm::after {
+.bk-progress {
+  scale: 0.25 1;
+}
+.bk-tap {
   /* the tap */
-  content: "";
   position: absolute;
-  inset: -2px;
+  inset: 0;
   border-radius: inherit;
   background: var(--accent);
   opacity: 0;
   pointer-events: none;
 }
-.demo-confirm::after {
+.bk-tap-4 {
   background: var(--accent-ink);
 }
 .demo-slot-fill {
@@ -647,18 +759,20 @@ input[type="radio"] {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .swipe-card[aria-current] :is(.demo-arrive, .demo-badge, .demo-dockmail, .demo-home, .demo-hand, .demo-ig, .demo-phone, .demo-qrframe, .demo-pick, .demo-next, .demo-times, .demo-time, .demo-confirm, .demo-booked, .demo-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
+  .swipe-card[aria-current] :is(.demo-arrive, .demo-badge, .demo-dockmail, .demo-home, .demo-hand, .demo-ig, .demo-phone, .demo-qrframe, .bk-progress, .bk-s1, .bk-s2, .bk-s3, .bk-s4, .bk-s5, .bk-pick, .bk-who, .bk-time, .bk-f1, .bk-f2, .bk-f3, .bk-confirm, .bk-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
     animation-duration: var(--loop);
     animation-iteration-count: infinite;
     animation-timing-function: var(--ease-out-soft);
   }
-  .swipe-card[aria-current] .demo-pick::after,
-  .swipe-card[aria-current] .demo-time::after,
-  .swipe-card[aria-current] .demo-confirm::after {
+  .swipe-card[aria-current] :is(.bk-tap, .bk-f1-text, .bk-f2-text, .bk-f3-text) {
     animation-duration: var(--loop);
     animation-iteration-count: infinite;
     animation-timing-function: ease-out;
   }
+  /* typed letter by letter */
+  .swipe-card[aria-current] .bk-f1-text { animation-name: bk-f1-text; animation-timing-function: steps(12, end); }
+  .swipe-card[aria-current] .bk-f2-text { animation-name: bk-f2-text; animation-timing-function: steps(11, end); }
+  .swipe-card[aria-current] .bk-f3-text { animation-name: bk-f3-text; animation-timing-function: steps(13, end); }
   .swipe-card[aria-current] .demo-arrive { animation-name: demo-arrive; }
   .swipe-card[aria-current] .demo-home { animation-name: demo-home; }
   .swipe-card[aria-current] .demo-dockmail { animation-name: demo-dockmail; animation-timing-function: ease-out; }
@@ -667,16 +781,24 @@ input[type="radio"] {
   .swipe-card[aria-current] .demo-ig { animation-name: demo-ig; }
   .swipe-card[aria-current] .demo-phone { animation-name: demo-phone; }
   .swipe-card[aria-current] .demo-qrframe { animation-name: demo-qrframe; }
-  .swipe-card[aria-current] .demo-pick { animation-name: demo-pick; }
-  .swipe-card[aria-current] .demo-pick::after { animation-name: demo-tap-1; }
-  .swipe-card[aria-current] .demo-next { animation-name: demo-next; }
-  .swipe-card[aria-current] .demo-times { animation-name: demo-times; }
-  .swipe-card[aria-current] .demo-time { animation-name: demo-time; }
-  .swipe-card[aria-current] .demo-time::after { animation-name: demo-tap-2; }
-  .swipe-card[aria-current] .demo-confirm { animation-name: demo-confirm; }
-  .swipe-card[aria-current] .demo-confirm::after { animation-name: demo-tap-3; }
-  .swipe-card[aria-current] .demo-booked { animation-name: demo-booked; }
-  .swipe-card[aria-current] .demo-check { animation-name: demo-check; }
+  .swipe-card[aria-current] .bk-progress { animation-name: bk-progress; }
+  .swipe-card[aria-current] .bk-s1 { animation-name: bk-s1; }
+  .swipe-card[aria-current] .bk-s2 { animation-name: bk-s2; }
+  .swipe-card[aria-current] .bk-s3 { animation-name: bk-s3; }
+  .swipe-card[aria-current] .bk-s4 { animation-name: bk-s4; }
+  .swipe-card[aria-current] .bk-s5 { animation-name: bk-s5; }
+  .swipe-card[aria-current] .bk-who { animation-name: bk-who; }
+  .swipe-card[aria-current] .bk-f3 { animation-name: bk-f3; }
+  .swipe-card[aria-current] .bk-tap-4 { animation-name: bk-tap-4; }
+  .swipe-card[aria-current] .bk-pick { animation-name: bk-pick; }
+  .swipe-card[aria-current] .bk-time { animation-name: bk-time; }
+  .swipe-card[aria-current] .bk-f1 { animation-name: bk-f1; }
+  .swipe-card[aria-current] .bk-f2 { animation-name: bk-f2; }
+  .swipe-card[aria-current] .bk-confirm { animation-name: bk-confirm; }
+  .swipe-card[aria-current] .bk-check { animation-name: bk-check; }
+  .swipe-card[aria-current] .bk-tap-1 { animation-name: bk-tap-1; }
+  .swipe-card[aria-current] .bk-tap-2 { animation-name: bk-tap-2; }
+  .swipe-card[aria-current] .bk-tap-3 { animation-name: bk-tap-3; }
   .swipe-card[aria-current] .split-dot { animation-name: split-dot-y; animation-timing-function: cubic-bezier(0.55, 0, 0.35, 1); }
   .swipe-card[aria-current] .demo-toast { animation-name: demo-toast; }
   .swipe-card[aria-current] .demo-slot-fill { animation-name: demo-slot-fill; }
@@ -705,166 +827,211 @@ input[type="radio"] {
 
 /* ---- 1. the client opens Instagram from the home screen, then taps the bio link */
 @keyframes demo-home {
-  0%, 34% { opacity: 1; }
-  37%, 96% { opacity: 0; }
+  0%, 26.4% { opacity: 1; }
+  28.7%, 96.9% { opacity: 0; }
   100% { opacity: 1; }
 }
 @keyframes demo-hand {
-  0%, 3% { opacity: 0; translate: 46px 64px; scale: 1; }
-  7.8% { opacity: 1; translate: 0 0; scale: 1; }
-  8.8% { opacity: 1; translate: 0 0; scale: 0.8; }
-  10.5% { opacity: 1; translate: 0 0; scale: 1; }
-  12.7%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+  0%, 2.3% { opacity: 0; translate: 46px 64px; scale: 1; }
+  6% { opacity: 1; translate: 0 0; scale: 1; }
+  6.8% { opacity: 1; translate: 0 0; scale: 0.8; }
+  8.2% { opacity: 1; translate: 0 0; scale: 1; }
+  9.9%, 100% { opacity: 0; translate: 0 0; scale: 1; }
 }
 @keyframes demo-ig {
-  0%, 8% { scale: 1; }
-  9% { scale: 0.84; }
-  12%, 100% { scale: 1; }
+  0%, 6.2% { scale: 1; }
+  7% { scale: 0.84; }
+  9.3%, 100% { scale: 1; }
 }
 /* Instagram opens out of its icon */
 @keyframes demo-arrive {
-  0%, 10.8% { opacity: 0; scale: 0.25; }
-  14% { opacity: 1; scale: 1; }
-  34.3% { opacity: 1; scale: 1; }
-  36.7%, 100% { opacity: 0; scale: 1; }
+  0%, 8.3% { opacity: 0; scale: 0.25; }
+  10.8% { opacity: 1; scale: 1; }
+  26.6% { opacity: 1; scale: 1; }
+  28.5%, 100% { opacity: 0; scale: 1; }
 }
 /* the fingertip lands on the bio link and presses it */
 @keyframes demo-phone {
-  0%, 19% { opacity: 0; translate: 22px 40px; scale: 1; }
-  25.9% { opacity: 1; translate: 0 0; scale: 1; }
-  28.3% { opacity: 1; translate: 0 0; scale: 0.8; }
-  30.8%, 34.3% { opacity: 1; translate: 0 0; scale: 1; }
-  36.7%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+  0%, 14.7% { opacity: 0; translate: 22px 40px; scale: 1; }
+  20.1% { opacity: 1; translate: 0 0; scale: 1; }
+  21.9% { opacity: 1; translate: 0 0; scale: 0.8; }
+  23.9%, 26.6% { opacity: 1; translate: 0 0; scale: 1; }
+  28.5%, 100% { opacity: 0; translate: 0 0; scale: 1; }
 }
 /* the link lights up as it is tapped */
 @keyframes demo-qrframe {
-  0%, 27.5% { opacity: 0; scale: 1.08; }
-  30%, 35% { opacity: 1; scale: 1; }
-  37.6%, 100% { opacity: 0; scale: 1; }
+  0%, 21.3% { opacity: 0; scale: 1.08; }
+  23.3%, 27.2% { opacity: 1; scale: 1; }
+  29.6%, 100% { opacity: 0; scale: 1; }
 }
 
-/* ---- 2. the booking page: pick a service, pick a time, confirm */
-@keyframes demo-pick {
-  0%, 40.1% {
-    border-color: color-mix(in srgb, var(--line) 50%, transparent);
-    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
-  }
-  41.8%, 94.9% {
-    border-color: var(--accent);
-    background-color: var(--accent-soft);
-  }
-  98.3%, 100% {
-    border-color: color-mix(in srgb, var(--line) 50%, transparent);
-    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
-  }
+/* ---- 2. the booking page, exactly as the real one asks: service, who or which room,
+   day and time, then name and phone (required) and email (optional, so the reminder
+   can go by email), and the confirmation page. Times below are in seconds of the loop. */
+@keyframes bk-progress {
+  0%, 39.3% { scale: 0.25 1; }
+  40.2%, 47.2% { scale: 0.5 1; }
+  48.1%, 55.1% { scale: 0.75 1; }
+  56.1%, 96.7% { scale: 1 1; }
+  98.1%, 100% { scale: 0.25 1; }
 }
-@keyframes demo-tap-1 {
-  0%, 39.3% { opacity: 0; scale: 0.9; }
-  41% { opacity: 0.35; scale: 1; }
-  46%, 100% { opacity: 0; scale: 1.04; }
+@keyframes bk-s1 {
+  0%, 37.4% { opacity: 1; translate: 0 0; }
+  39.3%, 97.2% { opacity: 0; translate: -28px 0; }
+  98.6%, 100% { opacity: 1; translate: 0 0; }
 }
-@keyframes demo-next {
-  0%, 44.3% { opacity: 1; translate: 0 0; }
-  46.9%, 96.6% { opacity: 0; translate: 0 -14px; }
-  100% { opacity: 1; translate: 0 0; }
+@keyframes bk-pick {
+  0%, 33.9% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+  34.8%, 39.3% { border-color: var(--accent); background-color: var(--accent-soft); }
+  40.2%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
 }
-@keyframes demo-times {
-  0%, 46% { opacity: 0; translate: 0 14px; }
-  48.6%, 55.3% { opacity: 1; translate: 0 0; }
-  57.8%, 100% { opacity: 0; translate: 0 -14px; }
+@keyframes bk-tap-1 {
+  0%, 33.4% { opacity: 0; scale: 0.9; }
+  34.1% { opacity: 0.3; scale: 1; }
+  37.1%, 100% { opacity: 0; scale: 1.04; }
 }
-@keyframes demo-time {
-  0%, 51.1% { background-color: transparent; color: inherit; }
-  52.8%, 100% { background-color: var(--accent); color: var(--accent-ink); }
+@keyframes bk-s2 {
+  0%, 38.3% { opacity: 0; translate: 28px 0; }
+  40.2%, 45.3% { opacity: 1; translate: 0 0; }
+  47.2%, 100% { opacity: 0; translate: -28px 0; }
 }
-@keyframes demo-tap-2 {
-  0%, 51.1% { opacity: 0; scale: 0.8; }
-  52.8% { opacity: 0.5; scale: 1; }
-  57.8%, 100% { opacity: 0; scale: 1.5; }
+@keyframes bk-who {
+  0%, 43% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+  43.9%, 47.2% { border-color: var(--accent); background-color: var(--accent-soft); }
+  48.1%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
 }
-@keyframes demo-confirm {
-  0%, 57% { opacity: 0; scale: 0.9; }
-  59.5% { opacity: 1; scale: 1; }
-  62% { opacity: 1; scale: 1; }
-  63.7% { opacity: 1; scale: 0.94; }
-  65.4% { opacity: 1; scale: 1; }
-  68%, 100% { opacity: 0; scale: 1; }
+@keyframes bk-tap-2 {
+  0%, 42.5% { opacity: 0; scale: 0.9; }
+  43.2% { opacity: 0.3; scale: 1; }
+  46.3%, 100% { opacity: 0; scale: 1.04; }
 }
-@keyframes demo-tap-3 {
-  0%, 62% { opacity: 0; }
-  63.7% { opacity: 0.25; }
-  68%, 100% { opacity: 0; }
+@keyframes bk-s3 {
+  0%, 46.3% { opacity: 0; translate: 28px 0; }
+  48.1%, 53.3% { opacity: 1; translate: 0 0; }
+  55.1%, 100% { opacity: 0; translate: -28px 0; }
 }
-@keyframes demo-booked {
-  0%, 67.1% { opacity: 0; translate: 0 14px; }
-  70.5%, 94.9% { opacity: 1; translate: 0 0; }
-  98.3%, 100% { opacity: 0; translate: 0 0; }
+@keyframes bk-time {
+  0%, 50.9% { background-color: transparent; color: inherit; border-color: color-mix(in srgb, var(--line) 70%, transparent); }
+  51.9%, 100% { background-color: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 }
-@keyframes demo-check {
-  0%, 68.8% { scale: 0.4; }
-  73% { scale: 1.12; }
-  76.4%, 100% { scale: 1; }
+@keyframes bk-tap-3 {
+  0%, 50.5% { opacity: 0; scale: 0.9; }
+  51.2% { opacity: 0.45; scale: 1; }
+  54.2%, 100% { opacity: 0; scale: 1.04; }
+}
+@keyframes bk-s4 {
+  0%, 54.2% { opacity: 0; translate: 28px 0; }
+  56.1%, 73.8% { opacity: 1; translate: 0 0; }
+  75.7%, 100% { opacity: 0; translate: -28px 0; }
+}
+/* each field lights up while it is typed into; the note stays empty (it is optional) */
+@keyframes bk-f1 {
+  0%, 56.1% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  56.3%, 60.3% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  60.5%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+}
+@keyframes bk-f1-text {
+  0%, 56.5% { clip-path: inset(0 100% 0 0); }
+  59.8%, 100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes bk-f2 {
+  0%, 60.3% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  60.5%, 64.5% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  64.7%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+}
+@keyframes bk-f2-text {
+  0%, 60.7% { clip-path: inset(0 100% 0 0); }
+  64%, 100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes bk-f3 {
+  0%, 64.5% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  64.7%, 68.7% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  68.9%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+}
+@keyframes bk-f3-text {
+  0%, 65% { clip-path: inset(0 100% 0 0); }
+  68.2%, 100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes bk-confirm {
+  0%, 71.5% { scale: 1; }
+  72% { scale: 0.95; }
+  72.9%, 100% { scale: 1; }
+}
+@keyframes bk-tap-4 {
+  0%, 71.5% { opacity: 0; scale: 0.9; }
+  72.2% { opacity: 0.25; scale: 1; }
+  75.2%, 100% { opacity: 0; scale: 1.04; }
+}
+@keyframes bk-s5 {
+  0%, 74.3% { opacity: 0; translate: 0 14px; }
+  76.2%, 95.8% { opacity: 1; translate: 0 0; }
+  97.2%, 100% { opacity: 0; translate: 0 0; }
+}
+@keyframes bk-check {
+  0%, 75.7% { scale: 0.4; }
+  78% { scale: 1.12; }
+  79.4%, 100% { scale: 1; }
 }
 
 /* ---- 3. it travels to the owner */
 @keyframes split-dot-y {
-  0%, 62.9% { top: 0; opacity: 0; }
-  64.6% { top: 0; opacity: 1; }
-  70.5% { top: 100%; opacity: 1; }
-  73%, 100% { top: 100%; opacity: 0; }
+  0%, 70.5% { top: 0; opacity: 0; }
+  72.6% { top: 0; opacity: 1; }
+  77.1% { top: 100%; opacity: 1; }
+  79%, 100% { top: 100%; opacity: 0; }
 }
 @keyframes split-dot-x {
-  0%, 62.9% { left: 0; opacity: 0; }
-  64.6% { left: 0; opacity: 1; }
-  70.5% { left: 100%; opacity: 1; }
-  73%, 100% { left: 100%; opacity: 0; }
+  0%, 70.5% { left: 0; opacity: 0; }
+  72.6% { left: 0; opacity: 1; }
+  77.1% { left: 100%; opacity: 1; }
+  79%, 100% { left: 100%; opacity: 0; }
 }
 
 /* ---- 4. the owner sees it */
 @keyframes demo-toast {
-  0%, 70.5% { opacity: 0; translate: 0 -12px; }
-  73.9%, 93.3% { opacity: 1; translate: 0 0; }
-  97.5%, 100% { opacity: 0; translate: 0 -12px; }
+  0%, 77.1% { opacity: 0; translate: 0 -12px; }
+  79.8%, 94.8% { opacity: 1; translate: 0 0; }
+  98%, 100% { opacity: 0; translate: 0 -12px; }
 }
 @keyframes demo-slot-fill {
-  0%, 74.7% { scale: 0 1; }
-  79.8%, 94.9% { scale: 1 1; }
-  99.2%, 100% { scale: 0 1; }
+  0%, 80.4% { scale: 0 1; }
+  84.4%, 96% { scale: 1 1; }
+  99.4%, 100% { scale: 0 1; }
 }
 @keyframes demo-slot-text {
-  0%, 77.2% { opacity: 0; }
-  81.4%, 94.9% { opacity: 1; }
-  98.3%, 100% { opacity: 0; }
+  0%, 82.3% { opacity: 0; }
+  85.5%, 96% { opacity: 1; }
+  98.7%, 100% { opacity: 0; }
 }
 /* the owner's label lights up as the booking lands */
 @keyframes demo-owner-label {
-  0%, 70.5% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
-  73.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
-  78.1%, 88.2% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
-  93.3%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  0%, 77.1% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  79.8% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
+  83%, 90.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
+  94.8%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
 }
 @keyframes demo-owner-label-n {
-  0%, 70.5% { background-color: var(--accent); color: var(--accent-ink); }
-  73.9%, 88.2% { background-color: var(--accent-ink); color: var(--accent); }
-  93.3%, 100% { background-color: var(--accent); color: var(--accent-ink); }
+  0%, 77.1% { background-color: var(--accent); color: var(--accent-ink); }
+  79.8%, 90.9% { background-color: var(--accent-ink); color: var(--accent); }
+  94.8%, 100% { background-color: var(--accent); color: var(--accent-ink); }
 }
 @keyframes demo-owner-glow {
-  0%, 70.5% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
-  73.9% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
-  88.2%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  0%, 77.1% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  79.8% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+  90.9%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
 }
 /* the laptop's Mail icon jumps and shows its badge as the email arrives */
 @keyframes demo-dockmail {
-  0%, 73% { translate: 0 0; }
-  75.5% { translate: 0 -14px; }
-  78% { translate: 0 0; }
-  80% { translate: 0 -7px; }
-  82%, 100% { translate: 0 0; }
+  0%, 79% { translate: 0 0; }
+  81% { translate: 0 -14px; }
+  83% { translate: 0 0; }
+  84.5% { translate: 0 -7px; }
+  86.1%, 100% { translate: 0 0; }
 }
 @keyframes demo-badge {
-  0%, 74% { opacity: 0; scale: 0.4; }
-  77%, 96% { opacity: 1; scale: 1; }
-  98.5%, 100% { opacity: 0; scale: 1; }
+  0%, 79.8% { opacity: 0; scale: 0.4; }
+  82.2%, 96.9% { opacity: 1; scale: 1; }
+  98.8%, 100% { opacity: 0; scale: 1; }
 }
 
 /* "What else you get" tiles: a 4s loop each, only while the tile is on screen.
@@ -1300,4 +1467,82 @@ html[data-vt="theme"]::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   .day-progress { display: none; }
   .day-screen > :last-child { animation: none; }
+}
+
+/* Sign-in pages: a living week behind a frosted card (AuthShell) */
+.auth-col {
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--surface) 45%, transparent);
+}
+.auth-block {
+  /* light: a fresher teal than the deep brand accent, which turns grey when mixed with white */
+  --block: #c9ebe6;
+  --block-line: #2f9a93;
+  --block-edge: #13838a;
+  border-left: 3px solid var(--block-edge);
+  background: var(--block);
+  box-shadow: 0 6px 16px -10px rgb(var(--shadow-color) / 0.35);
+  transform-origin: top;
+  animation: auth-land 9s var(--ease-out-soft) infinite both;
+}
+/* two short lines, like a name and a service, so each block reads as a booking */
+.auth-block::before,
+.auth-block::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--block-line);
+}
+.auth-block::before { top: 10px; width: min(58%, 90px); }
+.auth-block::after { top: 22px; width: min(38%, 60px); opacity: 0.55; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .auth-block { --block: color-mix(in srgb, var(--accent) 18%, var(--surface)); --block-line: color-mix(in srgb, var(--accent) 55%, transparent); --block-edge: var(--accent); }
+}
+:root[data-theme="dark"] .auth-block { --block: color-mix(in srgb, var(--accent) 18%, var(--surface)); --block-line: color-mix(in srgb, var(--accent) 55%, transparent); --block-edge: var(--accent); }
+@keyframes auth-land {
+  0%, 4% { opacity: 0; transform: scaleY(0.4) translateY(-8px); }
+  12%, 82% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: none; }
+}
+/* fades the week toward the card so the form stays easy to read */
+.auth-veil {
+  background: radial-gradient(ellipse 46% 48% at 50% 52%, var(--bg) 25%, color-mix(in srgb, var(--bg) 40%, transparent) 75%, transparent);
+}
+.auth-card {
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.06), 0 50px 100px -40px rgb(var(--shadow-color) / 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-block { animation: none; }
+}
+/* Login ticket. drop-shadow, unlike box-shadow, follows the notches. */
+.ticket {
+  filter: drop-shadow(0 1px 1px rgb(var(--shadow-color) / 0.12)) drop-shadow(0 28px 36px rgb(var(--shadow-color) / 0.28));
+}
+.ticket .input:not(:focus) { border-color: var(--line); }
+.ticket-tear {
+  position: relative;
+  height: 24px;
+  margin-block: -0.5px; /* no hairline between the three pieces */
+  background: var(--surface);
+  mask:
+    radial-gradient(circle 12px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+}
+.ticket-tear::after {
+  content: "";
+  position: absolute;
+  inset-inline: 22px;
+  top: 11px;
+  border-top: 2px dashed var(--line);
+}
+.ticket-barcode {
+  width: 74px;
+  height: 22px;
+  opacity: 0.55;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px);
 }

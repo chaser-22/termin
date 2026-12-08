@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users, BatteryFull, Wifi, Calendar, Camera, Cloud, Compass, MapPin, MessageCircle, Music, Phone, Settings, ChevronDown, SquarePlus, Menu, Image as ImageIcon, Calculator, StickyNote, Wallet, House, Search, Clapperboard, User } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users, BatteryFull, Wifi, Calendar, Camera, Cloud, Compass, MapPin, MessageCircle, Music, Phone, Settings, ChevronDown, SquarePlus, Menu, Image as ImageIcon, Calculator, StickyNote, Wallet, House, Search, Clapperboard, User, Sun } from "lucide-react";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import type { Vertical } from "@/lib/verticals";
 
@@ -12,8 +12,8 @@ export type CarouselCard = {
   icon: Vertical["icon"] | "more";
   title: string;
   line: string;
-  /** A small example booking page; absent for "other businesses" */
-  preview?: {
+  /** A small example booking page */
+  preview: {
     initial: string;
     name: string;
     typeLabel: string;
@@ -22,24 +22,16 @@ export type CarouselCard = {
     arrive: { bio2: string; follow: string; message: string; caption: string; link: string };
     /** The two columns of the owner's calendar: staff, rooms, courts */
     cols: [string, string];
+    /** The second step books a room, court or gear rather than a person */
+    byResource: boolean;
   };
 };
 
-export type Labels = { now: string; pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string };
-
-/** The times shown around the next free one in the little booking demo */
-function nearbyTimes(time: string): string[] {
-  const [h, m] = time.split(":").map(Number);
-  const at = (d: number) => {
-    const t = (((h * 60 + m + d) % 1440) + 1440) % 1440;
-    return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
-  };
-  return [at(-30), at(0), at(30)];
-}
+export type Labels = { now: string; pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string; chooseService: string; chooseStaff: string; chooseResource: string; anyStaff: string; anyResource: string; chooseTime: string; yourDetails: string; name: string; phone: string; email: string; emailHint: string; note: string; priceOnRequest: string; days: string[]; confirmedTitle: string; seeYou: string; bookedService: string; bookedWhen: string; bookedStaff: string; bookedReserved: string; addToCalendar: string; cancelBooking: string };
 
 // Industries as a native swipe carousel (CSS scroll snap). The centred card is
-// full size; neighbours shrink and fade with their distance from the centre,
-// updated once per frame from scroll position only. Dots, arrows and arrow keys
+// full size; neighbours shrink and fade with their distance from the centre
+// (a CSS scroll timeline in globals.css, so no script runs per frame to draw it). Dots, arrows and arrow keys
 // jump directly, so nobody has to swipe to find their business.
 export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; labels: Labels }) {
   const track = useRef<HTMLDivElement>(null);
@@ -70,10 +62,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
       let best = 0;
       let bestDist = Infinity;
       items.forEach((el, i) => {
-        const offset = (centerOf(el) - mid) / el.offsetWidth;
-        const dist = Math.abs(offset);
-        el.style.setProperty("--p", Math.min(1, dist).toFixed(3));
-        el.style.setProperty("--dir", Math.max(-1, Math.min(1, offset)).toFixed(3));
+        const dist = Math.abs(centerOf(el) - mid);
         if (dist < bestDist) {
           bestDist = dist;
           best = i;
@@ -172,18 +161,20 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
                   </span>
                   <span className="text-[24px] sm:text-[32px] font-semibold leading-tight tracking-[-0.025em] text-balance">{c.title}</span>
                 </span>
-                {c.preview && <span className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted/80">{labels.example}</span>}
+                {/* "your business" has no industry page, so it says what it means instead */}
+                {c.slug === "other" && <span className="mt-2 text-[15px] sm:text-[17px] text-muted text-balance">{c.line}</span>}
+                <span className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted/80">{labels.example}</span>
               </span>
 
-              {c.preview ? (
-                <SplitDemo preview={c.preview} labels={labels} />
-              ) : (
-                <span className="relative mt-5 flex flex-1 items-center rounded-[26px] border border-dashed border-line p-5 text-[16px] leading-relaxed text-muted">{c.line}</span>
+              <SplitDemo preview={c.preview} labels={labels} />
+
+              {/* Outlined, so it doesn't compete with the filled sign-up button under the carousel.
+                  The "your business" card leads to sign-up, so that button is enough there. */}
+              {c.slug !== "other" && (
+                <span className="relative mx-auto mt-5 sm:mt-6 flex h-11 w-fit items-center justify-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] px-6 text-[15px] font-semibold text-accent transition group-hover:bg-accent-soft group-active:scale-[0.98]">
+                  {labels.open} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
               )}
-
-              <span className="relative mx-auto mt-5 sm:mt-6 flex h-12 w-fit items-center justify-center gap-2 rounded-full bg-accent px-8 text-[15px] font-semibold text-accent-ink shadow-[0_14px_30px_-14px_var(--accent)] transition-transform duration-300 group-active:scale-[0.98]">
-                {labels.open} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-              </span>
             </Link>
           </div>
         ))}
@@ -212,7 +203,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
       </button>
       {nudge > 0 && active < cards.length - 1 && (
         <span key={nudge} aria-hidden className="swipe-next-hint hidden sm:flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-glass-strong px-3.5 py-2 text-[14px] font-semibold text-ink shadow-lift backdrop-blur-xl">
-          <span className="text-muted">{labels.next}:</span> {cards[active + 1]?.title}
+          {cards[active + 1]?.title}
           <ChevronRight className="size-4 text-accent" />
         </span>
       )}
@@ -250,7 +241,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
 
 /** Both sides of one booking, animated on the shared --loop. It plays inside an element
  *  with `.swipe-card[aria-current]` within `.swipe` (the homepage carousel, or an industry page). */
-export function SplitDemo({ preview, labels }: { preview: NonNullable<CarouselCard["preview"]>; labels: Labels }) {
+export function SplitDemo({ preview, labels }: { preview: CarouselCard["preview"]; labels: Labels }) {
   return (
     // Both sides of one booking at once: the client books (top / left),
     // the owner sees it arrive (bottom / right), joined by a dot that
@@ -269,59 +260,7 @@ export function SplitDemo({ preview, labels }: { preview: NonNullable<CarouselCa
           <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-[#1a1d22]" />
           <HomeScene />
           <ArriveScene arrive={preview.arrive} name={preview.name} bio={preview.typeLabel} initial={preview.initial} />
-          {/* The booking page, as a client sees it: logo, type, name, services */}
-          <span className="flex flex-col items-center text-center">
-            <span className="grid shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink display text-[20px] ring-4 ring-[color-mix(in_srgb,var(--accent)_18%,transparent)]">{preview.initial}</span>
-            <span className="mt-2 block max-w-full truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted">{preview.typeLabel}</span>
-            <span className="mt-0.5 block line-clamp-2 display text-[19px] font-semibold leading-tight tracking-[-0.02em]">{preview.name}</span>
-          </span>
-          <span className="mt-3 block text-center text-[13.5px] font-semibold">{preview.items.some((it) => it.left !== undefined) ? labels.pickClass : labels.pickService}</span>
-          <span className="mt-2 grid grid-cols-2 gap-2">
-            {preview.items.map((it, n) => (
-              // Phones show two services so both sides fit; desktop shows all
-              <span key={it.name} className={`${n >= 2 ? "hidden lg:flex" : "flex"} ${n === 0 ? "demo-pick" : ""} relative min-h-[66px] flex-col justify-between gap-2 rounded-2xl border border-line/50 bg-surface/70 px-3 py-2 text-[13.5px]`}>
-                <span className="block line-clamp-2 font-semibold leading-snug">{it.name}</span>
-                <span className="flex items-end justify-between gap-2">
-                  <span className="flex items-center gap-1 text-[11px] text-muted tabular-nums">
-                    {it.left !== undefined ? <Users className="size-3" /> : <Clock className="size-3" />}
-                    {it.left !== undefined ? `${it.meta} · ${it.left} ${labels.placesLeft}` : it.meta}
-                  </span>
-                  {it.price && <span className="shrink-0 text-[14px] font-semibold tabular-nums">{it.price}</span>}
-                </span>
-              </span>
-            ))}
-          </span>
-          {/* next free -> pick a time -> Potvrdi -> booked */}
-          <span className="demo-stage relative mt-3 block h-[64px] lg:mt-auto overflow-hidden rounded-[32px] bg-[var(--pill-bg)] text-[var(--pill-fg)]">
-            <span className="demo-next absolute inset-0 flex items-center justify-between py-2 pl-5 pr-2">
-              <span className="min-w-0 leading-tight">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">{labels.nextFree}</span>
-                <span className="block truncate text-[12.5px] opacity-90">{preview.nextFree.day.split(" · ")[0]}</span>
-              </span>
-              <span className="display text-[24px] text-[var(--pill-time)] tabular-nums px-2">{preview.nextFree.time}</span>
-            </span>
-            <span aria-hidden className="demo-times absolute inset-0 flex items-center justify-center gap-1.5 min-[360px]:gap-2 px-2">
-              {nearbyTimes(preview.nextFree.time).map((tm, k) => (
-                <span key={tm} className={`relative rounded-full px-2.5 min-[360px]:px-3.5 py-1.5 text-[13px] min-[360px]:text-[14px] font-semibold tabular-nums ring-1 ring-white/15 ${k === 1 ? "demo-time" : "opacity-70"}`}>
-                  {tm}
-                </span>
-              ))}
-            </span>
-            <span aria-hidden className="demo-confirm absolute inset-1.5 flex items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-accent-ink">
-              {labels.confirm} <Check className="size-4" strokeWidth={3} />
-            </span>
-            <span aria-hidden className="demo-booked absolute inset-0 flex items-center gap-3 py-2 pl-2 pr-5">
-              <span className="demo-check grid shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink">
-                <Check className="size-5" strokeWidth={3} />
-              </span>
-              <span className="min-w-0 leading-tight">
-                <span className="block text-[13.5px] font-semibold leading-tight">{labels.booked}</span>
-                <span className="mt-0.5 block line-clamp-2 text-[11.5px] leading-tight opacity-80">
-                  {preview.nextFree.time} · {preview.items[0]?.name}
-                </span>
-              </span>
-            </span>
-          </span>
+          <BookingSteps preview={preview} labels={labels} />
         </span>
       </span>
 
@@ -333,6 +272,153 @@ export function SplitDemo({ preview, labels }: { preview: NonNullable<CarouselCa
 
       {/* ---- the owner */}
       <OwnerSide preview={preview} labels={labels} />
+    </span>
+  );
+}
+
+/** Times around `time`, `d` minutes apart */
+function shift(time: string, d: number): string {
+  const [h, m] = time.split(":").map(Number);
+  const t = (((h * 60 + m + d) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/** The booking page exactly as a client goes through it (app/[slug]/BookingFlow and the
+ *  confirmation page): service, who or which room, day and time, their details, then the
+ *  confirmation. Without motion only the first screen shows. */
+function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; labels: Labels }) {
+  const service = preview.items[0];
+  const day = preview.nextFree.day.split(" · ")[0];
+  const dayIndex = day === labels.today ? 0 : 1;
+  const time = preview.nextFree.time;
+  const who = preview.cols[0];
+  // a few taken times around the free one, so the grid looks like a real day
+  const times = [-90, -60, -30, 0, 30, 60].map((d) => ({ t: shift(time, d), taken: d === -60 || d === 30 }));
+  const price = (p?: string) => (p && p !== "—" ? p : labels.priceOnRequest);
+  const title = "text-[15px] font-semibold tracking-[-0.01em]";
+  return (
+    <span className="flex min-h-0 flex-1 flex-col">
+      {/* the business */}
+      <span className="flex items-center gap-2.5">
+        <span className="grid shrink-0 place-items-center size-10 rounded-full bg-accent text-accent-ink display text-[18px]">{preview.initial}</span>
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-[14.5px] font-semibold tracking-[-0.01em]">{preview.name}</span>
+          <span className="block truncate text-[11px] text-muted">{preview.typeLabel}</span>
+        </span>
+      </span>
+      {/* how far along: four steps */}
+      <span className="mt-3 block h-1 overflow-hidden rounded-full bg-line/60">
+        <span className="bk-progress block h-full origin-left rounded-full bg-accent" />
+      </span>
+
+      <span className="relative mt-3 block h-[352px] lg:h-auto lg:flex-1">
+        {/* 1. service */}
+        <span className="bk-s1 absolute inset-0 flex flex-col">
+          <span className={title}>{labels.chooseService}</span>
+          <span className="mt-2.5 flex flex-col gap-2">
+            {preview.items.map((it, n) => (
+              <span key={it.name} className={`${n === 0 ? "bk-pick" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2.5`}>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate text-[13.5px] font-semibold">{it.name}</span>
+                  <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted tabular-nums">
+                    {it.left !== undefined ? <Users className="size-3" /> : <Clock className="size-3" />}
+                    {it.left !== undefined ? `${it.meta} · ${it.left} ${labels.placesLeft}` : it.meta}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right text-[12.5px] font-semibold tabular-nums">{price(it.price)}</span>
+                {n === 0 && <span className="bk-tap bk-tap-1" />}
+              </span>
+            ))}
+          </span>
+        </span>
+
+        {/* 2. with whom, or which room / court */}
+        <span className="bk-s2 absolute inset-0 flex flex-col">
+          <span className={title}>{preview.byResource ? labels.chooseResource : labels.chooseStaff}</span>
+          <span className="mt-1 block truncate text-[11.5px] text-muted">{service?.name}</span>
+          <span className="mt-2.5 flex flex-col gap-2">
+            {[preview.byResource ? labels.anyResource : labels.anyStaff, ...preview.cols].map((name, k) => (
+              <span key={name} className={`${k === 1 ? "bk-who" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2`}>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-bold text-accent">
+                  {k === 0 ? <Users className="size-4" /> : name.charAt(0)}
+                </span>
+                <span className="truncate text-[13.5px] font-semibold">{name}</span>
+                {k === 1 && <span className="bk-tap bk-tap-2" />}
+              </span>
+            ))}
+          </span>
+        </span>
+
+        {/* 3. day and time */}
+        <span className="bk-s3 absolute inset-0 flex flex-col">
+          <span className={title}>{labels.chooseTime}</span>
+          <span className="mt-1 block truncate text-[11.5px] text-muted">{service?.name} · {who}</span>
+          <span className="mt-2.5 grid grid-cols-5 gap-1">
+            {labels.days.map((dn, k) => (
+              <span key={dn} className={`flex flex-col items-center rounded-xl py-1.5 leading-tight ${k === dayIndex ? "bg-ink text-bg" : "border border-line/60 text-ink/80"}`}>
+                <span className="text-[10px] font-semibold uppercase opacity-70">{dn}</span>
+                <span className="text-[14px] font-semibold tabular-nums">{14 + k}</span>
+              </span>
+            ))}
+          </span>
+          <span className="mt-3 grid grid-cols-3 gap-1.5">
+            {times.map(({ t, taken }) => (
+              <span key={t} className={`relative overflow-hidden rounded-xl py-2 text-center text-[13px] font-semibold tabular-nums ${taken ? "text-muted/50 line-through decoration-1" : t === time ? "bk-time border border-line/70" : "border border-line/70"}`}>
+                {t}
+                {t === time && <span className="bk-tap bk-tap-3" />}
+              </span>
+            ))}
+          </span>
+        </span>
+
+        {/* 4. their details: name and phone are required, email and a note are optional;
+            the confirm button sits in the bar at the bottom, as on the real page */}
+        <span className="bk-s4 absolute inset-0 flex flex-col">
+          <span className={title}>{labels.yourDetails}</span>
+          {[
+            { label: labels.name, value: "Ana Petrović", n: 1 },
+            { label: labels.phone, value: "067 123 456", n: 2 },
+            { label: labels.email, value: "ana@gmail.com", n: 3, hint: labels.emailHint },
+            { label: labels.note, value: "", n: 4 },
+          ].map((f) => (
+            <span key={f.n} className="mt-2 block">
+              <span className="block truncate text-[10.5px] font-semibold text-muted">{f.label}</span>
+              <span className={`bk-f${f.n} mt-0.5 flex h-8 items-center rounded-lg border border-line/70 bg-surface/80 px-2.5 text-[12.5px]`}>
+                {f.value && <span className={`bk-f${f.n}-text whitespace-nowrap`}>{f.value}</span>}
+              </span>
+              {f.hint && <span className="mt-0.5 block truncate text-[10px] text-muted">{f.hint}</span>}
+            </span>
+          ))}
+          <span className="mt-auto flex items-center gap-2 rounded-[22px] bg-[var(--pill-bg)] py-1.5 pl-3.5 pr-1.5 text-[var(--pill-fg)]">
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-[10.5px] opacity-85">{day} · {price(service?.price)} · {who}</span>
+              <span className="display block text-[19px] text-[var(--pill-time)] tabular-nums">{time}</span>
+            </span>
+            <span className="bk-confirm relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-accent px-3.5 text-[13px] font-semibold text-accent-ink">
+              {labels.confirm} <Check className="size-3.5" strokeWidth={3} />
+              <span className="bk-tap bk-tap-4" />
+            </span>
+          </span>
+        </span>
+
+        {/* 5. the confirmation page */}
+        <span className="bk-s5 absolute inset-0 flex flex-col items-center text-center">
+          <span className="bk-check mt-1 grid size-12 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_10px_28px_-8px_var(--accent)]">
+            <Check className="size-6" strokeWidth={3} />
+          </span>
+          <span className="mt-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{labels.confirmedTitle}</span>
+          <span className="display mt-0.5 text-[24px] font-semibold leading-tight">{labels.seeYou}</span>
+          <span className="mt-3 block w-full rounded-2xl border border-line/60 bg-surface/80 p-3 text-left text-[12px]">
+            <span className="flex justify-between gap-2"><span className="text-muted">{labels.bookedService}</span><span className="truncate font-semibold">{service?.name}</span></span>
+            <span className="mt-1.5 flex justify-between gap-2"><span className="text-muted">{labels.bookedWhen}</span><span className="font-semibold tabular-nums">{day} · {time}</span></span>
+            <span className="mt-1.5 flex justify-between gap-2"><span className="text-muted">{preview.byResource ? labels.bookedReserved : labels.bookedStaff}</span><span className="truncate font-semibold">{who}</span></span>
+          </span>
+          <span className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-accent text-[13px] font-semibold text-accent-ink">
+            <Calendar className="size-4" /> {labels.addToCalendar}
+          </span>
+          <span className="mt-2.5 text-[12px] font-semibold text-muted">{labels.cancelBooking}</span>
+        </span>
+      </span>
     </span>
   );
 }
@@ -400,9 +486,17 @@ const TONES: { bg: string; fg: string }[] = [
   { bg: "var(--surface)", fg: "var(--accent)" },
   { bg: "color-mix(in srgb, var(--accent) 38%, var(--bg))", fg: "var(--ink)" },
 ];
-function AppTile({ id, size, className = "", children }: { id: string; size: number; className?: string; children?: ReactNode }) {
+/** glass: the phone's home screen, where every icon is the same frosted tile so only Instagram stands out */
+function AppTile({ id, size, glass, className = "", children }: { id: string; size: number; glass?: boolean; className?: string; children?: ReactNode }) {
   const app = APP[id];
   const tone = TONES[Object.keys(APP).indexOf(id) % TONES.length];
+  if (glass)
+    return (
+      <span className={`${className} home-tile relative grid place-items-center`} style={{ width: size, height: size, borderRadius: size * 0.27 }}>
+        <app.Icon style={{ width: size * 0.48, height: size * 0.48 }} strokeWidth={1.9} />
+        {children}
+      </span>
+    );
   return (
     <span className={`${className} relative grid place-items-center shadow-[0_2px_6px_rgb(0_0_0/0.25)] ring-1 ring-white/10`} style={{ width: size, height: size, borderRadius: size * 0.28, background: tone.bg, color: tone.fg }}>
       <app.Icon style={{ width: size * 0.52, height: size * 0.52 }} strokeWidth={1.8} />
@@ -411,38 +505,70 @@ function AppTile({ id, size, className = "", children }: { id: string; size: num
   );
 }
 
-/** The phone's home screen, where the story starts: the Instagram icon stands out (its
- *  badge says there is news), a fingertip taps it and the app opens out of it. */
+/** The phone's home screen, where the story starts: a clock and weather widget, one row of
+ *  frosted apps with Instagram lit up (its badge says there is news), and the dock. A fingertip
+ *  taps Instagram and the app opens out of it. Only numbers on it, so it needs no translation. */
 function HomeScene() {
+  const apps = ["calendar", "ig", "camera", "maps", "photos", "music", "notes", "settings"];
   return (
-    <span aria-hidden className="demo-home absolute inset-0 z-10 block rounded-[inherit] bg-[linear-gradient(165deg,color-mix(in_srgb,var(--accent)_38%,var(--bg)),var(--bg)_75%)] px-4 pt-12 lg:pt-14">
-      <span className="grid grid-cols-4 gap-x-2 gap-y-3 lg:gap-y-4">
-        {["calendar", "ig", "camera", "maps", "clock", "music", "weather", "settings", "photos", "calculator", "notes", "wallet"].map((id) =>
+    <span aria-hidden className="demo-home home-wall absolute inset-0 z-10 flex flex-col overflow-hidden rounded-[inherit] px-4 pt-11 lg:pt-12">
+      {/* widgets */}
+      <span className="grid grid-cols-2 gap-2.5">
+        <span className="home-glass flex flex-col justify-between rounded-[20px] px-3 py-2.5">
+          <span className="display text-[34px] font-semibold leading-none tracking-[-0.04em] tabular-nums">9:41</span>
+          <span className="mt-2 flex items-center gap-1.5 text-[10.5px] font-semibold text-ink/70">
+            <Calendar className="size-3" />
+            <span className="h-1 flex-1 rounded-full bg-[color-mix(in_srgb,var(--accent)_70%,transparent)]" />
+            <span className="h-1 w-3 rounded-full bg-ink/25" />
+          </span>
+        </span>
+        <span className="home-glass flex flex-col justify-between rounded-[20px] px-3 py-2.5">
+          <span className="flex items-start justify-between">
+            <span className="display text-[26px] font-semibold leading-none tabular-nums">24°</span>
+            <Sun className="size-5 text-[#ffc94a]" strokeWidth={2.2} />
+          </span>
+          {/* the next hours, as little bars */}
+          <span className="mt-2 flex h-5 items-end gap-[3px]">
+            {[45, 60, 80, 100, 85, 65, 50].map((h, k) => (
+              <span key={k} className="flex-1 rounded-full bg-ink/30" style={{ height: `${h}%` }} />
+            ))}
+          </span>
+        </span>
+      </span>
+      {/* apps */}
+      <span className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3 lg:mt-5 lg:gap-y-4">
+        {apps.map((id) =>
           id === "ig" ? (
             <span key={id} className="flex flex-col items-center gap-1">
-              <span className="demo-ig relative grid size-[50px] place-items-center rounded-[14px] shadow-[0_0_0_2.5px_rgb(255_255_255/0.55),0_6px_20px_rgb(238_42_123/0.6)]" style={{ background: "linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7)" }}>
+              <span className="demo-ig relative grid size-[50px] place-items-center rounded-[14px] shadow-[0_0_0_2.5px_rgb(255_255_255/0.6),0_8px_22px_rgb(238_42_123/0.55)]" style={{ background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%)" }}>
                 <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="white" strokeWidth="2">
                   <rect x="4" y="4" width="16" height="16" rx="5" />
                   <circle cx="12" cy="12" r="3.6" />
                   <circle cx="17" cy="7" r="0.9" fill="white" stroke="none" />
                 </svg>
-                <span className="absolute -right-2 -top-2 grid size-[20px] place-items-center rounded-full bg-[#ff3b30] text-[12px] font-bold text-white ring-2 ring-white/80">1</span>
+                <span className="absolute -right-2 -top-2 grid size-[20px] place-items-center rounded-full bg-[#ff3b30] text-[12px] font-bold text-white ring-2 ring-white/90">1</span>
                 <span className="demo-hand absolute left-[28px] top-[28px] z-10 block size-9 rounded-full bg-white/45 ring-2 ring-white/80" />
               </span>
               <span className="text-[10px] font-semibold leading-none text-ink">Instagram</span>
             </span>
           ) : (
-            <span key={id} className="flex flex-col items-center gap-1 opacity-85">
-              <AppTile id={id} size={46} />
-              <span className="text-[10px] leading-none text-ink/80">{APP[id].label}</span>
+            <span key={id} className="flex flex-col items-center gap-1">
+              <AppTile id={id} size={46} glass />
+              <span className="text-[10px] leading-none text-ink/70">{APP[id].label}</span>
             </span>
           ),
         )}
       </span>
+      {/* which home page this is */}
+      <span className="mt-auto mb-[86px] flex justify-center gap-1.5">
+        <span className="size-1.5 rounded-full bg-ink/80" />
+        <span className="size-1.5 rounded-full bg-ink/25" />
+        <span className="size-1.5 rounded-full bg-ink/25" />
+      </span>
       {/* the dock */}
-      <span className="absolute inset-x-3 bottom-6 flex justify-around rounded-[26px] bg-white/15 p-2.5 ring-1 ring-white/20 backdrop-blur-md">
+      <span className="home-glass absolute inset-x-3 bottom-6 flex justify-around rounded-[26px] p-2.5">
         {["phone", "browser", "messages", "mail"].map((id) => (
-          <AppTile key={id} id={id} size={46} />
+          <AppTile key={id} id={id} size={46} glass />
         ))}
       </span>
     </span>

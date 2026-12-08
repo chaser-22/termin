@@ -9,8 +9,9 @@ import { ThemeSwitch } from "./ThemeSwitch";
 const LABELS: Record<Locale, string> = { me: "MNE", en: "EN" };
 
 /** large: a roomier version on desktop (the homepage header); phones stay compact.
- *  theme={false} leaves out the light/dark switch (the homepage keeps it in the footer) */
-export function LanguageSwitch({ current, large, theme = true }: { current: Locale; large?: boolean; theme?: boolean }) {
+ *  theme={false} leaves out the light/dark switch, which otherwise sits left of the languages.
+ *  id: needed when a page renders two (the dashboard's sidebar and phone bar), so their sliding highlights stay apart */
+export function LanguageSwitch({ current, large, theme = true, id = "" }: { current: Locale; large?: boolean; theme?: boolean; id?: string }) {
   const [pending, start] = useTransition();
   return (
     <div className={`flex items-center gap-2 ${large ? "lg:gap-2.5" : ""}`}>
@@ -31,7 +32,7 @@ export function LanguageSwitch({ current, large, theme = true }: { current: Loca
             aria-pressed={l === current}
           >
             {l === current && (
-              <ViewTransition name="lang-active">
+              <ViewTransition name={`lang-active${id}`}>
                 <span
                   aria-hidden
                   className={`absolute inset-0 -z-10 rounded-md bg-ink ${large ? "lg:rounded-lg" : ""}`}

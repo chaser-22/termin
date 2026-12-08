@@ -1,61 +1,62 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CalendarDays, Clock, LayoutGrid, Settings, Tag, Users } from "lucide-react";
 
-// On narrow phones the tabs don't all fit: the row scrolls sideways, fades at
-// the edge that has more tabs behind it, and keeps the current tab in view.
-export function DashNav({ items, className = "" }: { items: { href: string; label: string }[]; className?: string }) {
+const ICONS = { calendar: CalendarDays, services: Tag, team: Users, hours: Clock, resources: LayoutGrid, settings: Settings };
+export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
+
+/** side: the desktop sidebar list. bottom: the phone tab bar, fixed to the bottom edge. */
+export function DashNav({ items, variant, className = "" }: { items: NavItem[]; variant: "side" | "bottom"; className?: string }) {
   const pathname = usePathname();
-  const nav = useRef<HTMLElement>(null);
-  const [more, setMore] = useState({ left: false, right: false });
+  const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
 
-  const measure = useCallback(() => {
-    const el = nav.current;
-    if (!el) return;
-    setMore({ left: el.scrollLeft > 2, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
-  }, []);
-
-  useEffect(() => {
-    const el = nav.current;
-    if (!el) return;
-    el.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [pathname, measure]);
-
-  const fade = more.left && more.right ? "linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent)"
-    : more.right ? "linear-gradient(90deg, #000 calc(100% - 36px), transparent)"
-    : more.left ? "linear-gradient(90deg, transparent, #000 36px)"
-    : undefined;
+  if (variant === "bottom")
+    return (
+      <nav className="dash-tabs fixed inset-x-0 bottom-0 z-30 border-t glass-bar pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-4">
+          {items.map((item) => {
+            const Icon = ICONS[item.icon];
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] font-semibold transition-colors ${active ? "text-accent" : "text-muted hover:text-ink"}`}
+              >
+                <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${active ? "bg-accent-soft" : ""}`}>
+                  <Icon className="size-[19px]" strokeWidth={active ? 2.3 : 1.9} />
+                </span>
+                <span className="max-w-full truncate px-1">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    );
 
   return (
-    <nav
-      ref={nav}
-      onScroll={measure}
-      style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
-      className={`flex gap-1 overflow-x-auto [scrollbar-width:none] -mx-1 px-1 ${className}`}
-    >
+    <nav className={`flex flex-col gap-1 ${className}`}>
       {items.map((item) => {
-        const active = item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href);
+        const Icon = ICONS[item.icon];
+        const active = isActive(item.href);
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`relative isolate whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors duration-300 ${
-              active ? "text-bg" : "text-muted hover:text-ink hover:bg-surface-2"
-            }`}
+            className={`relative isolate flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px] font-semibold transition-colors duration-200 ${active ? "text-ink" : "text-muted hover:bg-surface-2/70 hover:text-ink"}`}
           >
-            {/* The active pill is one shared element, so it glides to the new tab */}
+            {/* The active background is one shared element, so it glides to the new item */}
             {active && (
               <ViewTransition name="nav-active">
-                <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-ink" />
+                <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-surface shadow-[0_1px_0_rgb(255_255_255/0.05)_inset,0_0_0_1px_var(--line)]" />
               </ViewTransition>
             )}
+            <Icon className={`size-[18px] ${active ? "text-accent" : ""}`} strokeWidth={active ? 2.2 : 1.9} />
             {item.label}
           </Link>
         );
