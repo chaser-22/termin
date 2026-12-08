@@ -68,16 +68,16 @@ export function DayWalkthrough({ day, locale, business, labels }: { day: Day; lo
   const step = steps[at];
 
   return (
-    <div ref={root} className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-8">
+    <div ref={root} className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
       {/* Steps: chips that scroll sideways on phones, a list on desktop */}
       <ol ref={chips} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
         {steps.map((s, i) => (
-          <li key={s.time} className="shrink-0 lg:shrink">
+          <li key={s.time} className="shrink-0 lg:flex lg:flex-1 lg:shrink">
             <button
               type="button"
               onClick={() => pick(i)}
               aria-current={i === at ? "step" : undefined}
-              className={`relative flex w-full items-start gap-3 overflow-hidden rounded-2xl border px-3.5 py-2.5 text-left transition cursor-pointer lg:px-4 lg:py-3.5 ${
+              className={`relative flex w-full items-start gap-3 overflow-hidden lg:grid lg:grid-cols-[auto_1fr] lg:content-center rounded-2xl border px-3.5 py-2.5 text-left transition cursor-pointer lg:px-4 lg:py-3.5 ${
                 i === at ? "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surface shadow-soft" : "border-line/50 hover:border-line hover:bg-surface/50"
               }`}
             >
@@ -94,7 +94,7 @@ export function DayWalkthrough({ day, locale, business, labels }: { day: Day; lo
       </ol>
 
       <div className="min-w-0">
-        <div key={at} className="day-screen relative grid min-h-[480px] place-items-center overflow-hidden rounded-[28px] border border-line/60 bg-[color-mix(in_srgb,var(--surface)_55%,transparent)] p-4 sm:min-h-[560px] sm:p-6">
+        <div key={at} className="day-screen relative grid min-h-[480px] place-items-center overflow-hidden rounded-[28px] border border-line/60 bg-[color-mix(in_srgb,var(--surface)_55%,transparent)] p-4 sm:min-h-[560px] sm:p-6 lg:min-h-[660px] lg:p-8">
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-20" style={{ background: "radial-gradient(70% 60% at 50% 0%, var(--accent), transparent 70%)" }} />
           <Screen screen={step.screen} day={day} locale={locale} business={business} labels={labels} />
         </div>
@@ -109,6 +109,7 @@ function Screen({ screen, day, locale, business, labels }: { screen: Day["steps"
   const cancelled = day.bookings[day.cancelled];
   if (screen === "booked") {
     return (
+      <div className="relative flex w-full items-center justify-center gap-10 xl:gap-16">
       <PhoneFrame clock="23:14">
         <span className="mt-6 grid place-items-center size-12 rounded-full bg-accent text-accent-ink display text-[22px]">{business.initial}</span>
         <span className="mt-2 text-[15px] font-semibold">{business.name}</span>
@@ -122,6 +123,20 @@ function Screen({ screen, day, locale, business, labels }: { screen: Day["steps"
           <span className="block text-muted">{day.withCol[locale][online.col]}</span>
         </span>
       </PhoneFrame>
+        {/* what reaches the owner at the same moment (wide screens have room for it) */}
+        <div className="hidden w-full max-w-[380px] items-start gap-3 rounded-2xl border border-line/70 bg-surface p-4 text-left shadow-lift xl:flex">
+          <span className="grid shrink-0 place-items-center size-10 rounded-xl bg-accent text-accent-ink">
+            <Mail className="size-5" />
+          </span>
+          <span className="min-w-0 leading-tight">
+            <span className="block text-[12px] text-muted">Email · Termin · {labels.now}</span>
+            <span className="mt-1 block text-[16px] font-semibold">{labels.newBooking}</span>
+            <span className="mt-1 block text-[14px] text-muted">
+              {online.start} · {online.client} · {online.service[locale]}
+            </span>
+          </span>
+        </div>
+      </div>
     );
   }
   if (screen === "reminder") {
@@ -155,7 +170,7 @@ function Screen({ screen, day, locale, business, labels }: { screen: Day["steps"
   if (screen === "walkin" || screen === "break" || screen === "cancel") bookings.push({ ...day.walkIn, mark: screen === "walkin" ? "new" : undefined });
   const count = bookings.filter((b) => b.mark !== "freed").length;
   return (
-    <div className="relative w-full max-w-[640px]">
+    <div className="relative w-full">
       <Calendar day={day} bookings={bookings} breaks={screen === "break"} labels={labels} locale={locale} count={count} />
       {screen === "walkin" && (
         <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-line/70 bg-surface p-4 shadow-lift sm:inset-x-auto sm:right-4 sm:w-[300px]">
@@ -231,7 +246,7 @@ function Calendar({ day, bookings, breaks, labels, locale, count }: { day: Day; 
         <span className="truncate px-1">{day.cols[0]}</span>
         <span className="truncate px-1">{day.cols[1]}</span>
       </div>
-      <div className="relative mx-2 mb-2 mt-1 grid h-[420px] grid-cols-[38px_1fr_1fr] gap-x-1.5 sm:mx-3 sm:mb-3 sm:h-[460px] sm:grid-cols-[44px_1fr_1fr]">
+      <div className="relative mx-2 mb-2 mt-1 grid h-[420px] grid-cols-[38px_1fr_1fr] gap-x-1.5 sm:mx-3 sm:mb-3 sm:h-[460px] lg:h-[540px] sm:grid-cols-[44px_1fr_1fr]">
         {/* hour lines */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {hours.map((h, i) => (
@@ -268,7 +283,7 @@ function Calendar({ day, bookings, breaks, labels, locale, count }: { day: Day; 
                 return (
                   <span
                     key={b.start}
-                    className={`absolute inset-x-0 overflow-hidden rounded-lg px-1.5 py-1 text-[11px] leading-tight sm:px-2 sm:text-[11.5px] ${
+                    className={`absolute inset-x-0 overflow-hidden rounded-lg px-1.5 ${b.min < 30 ? "py-px" : "py-1"} text-[11px] leading-tight sm:px-2 sm:text-[11.5px] ${
                       b.mark === "new"
                         ? "bg-accent text-accent-ink shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
                         : "bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface))]"
@@ -279,6 +294,7 @@ function Calendar({ day, bookings, breaks, labels, locale, count }: { day: Day; 
                     <span className="flex items-center gap-1 font-semibold">
                       <span className="tabular-nums">{b.start}</span>
                       <span className="truncate">{b.client || labels.walkIn}</span>
+                      {b.min < 45 && <span className="hidden truncate font-normal opacity-70 lg:inline">· {b.service[locale]}</span>}
                       <Icon className="ml-auto hidden size-3 shrink-0 opacity-70 sm:block" aria-label={sourceLabel[b.source]} />
                     </span>
                     {b.min >= 45 && <span className={`block truncate ${b.mark === "new" ? "opacity-85" : "text-muted"}`}>{b.service[locale]}</span>}
@@ -295,7 +311,7 @@ function Calendar({ day, bookings, breaks, labels, locale, count }: { day: Day; 
 /** A small phone for the client's side of the day */
 function PhoneFrame({ clock, children }: { clock: string; children: React.ReactNode }) {
   return (
-    <div className="relative flex h-[440px] w-[260px] flex-col items-center overflow-hidden rounded-[42px] border-[9px] border-[#1a1d22] bg-bg px-4 pb-6 pt-8 text-center shadow-lift ring-[3px] ring-ink/30">
+    <div className="relative flex h-[440px] w-[260px] shrink-0 flex-col lg:h-[540px] lg:w-[300px] items-center overflow-hidden rounded-[42px] border-[9px] border-[#1a1d22] bg-bg px-4 pb-6 pt-8 text-center shadow-lift ring-[3px] ring-ink/30">
       <span aria-hidden className="absolute inset-x-5 top-2 flex items-center justify-between text-[11px] font-semibold tabular-nums">
         <span>{clock}</span>
         <span className="flex items-center gap-1">

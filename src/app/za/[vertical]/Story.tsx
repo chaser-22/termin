@@ -55,7 +55,7 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
       </section>
 
       {/* 3. One whole working day with Termin, on real screens */}
-      <section id="dan" className="mx-auto mt-20 w-full max-w-6xl scroll-mt-6 px-5">
+      <section id="dan" className="mx-auto mt-20 w-full max-w-[1600px] scroll-mt-6 px-5 lg:px-10">
         <h2 className={h2}>{L(page.day.title)}</h2>
         <p className="mt-2 text-center text-[16px] sm:text-[18px] text-muted reveal">{L(page.day.sub)}</p>
         <DayWalkthrough
