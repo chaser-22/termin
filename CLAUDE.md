@@ -115,7 +115,10 @@ the response has started streaming (see `node_modules/next/dist/docs/01-app/02-g
 ```
 src/app/page.tsx              Homepage layout
 src/app/PillHeader.tsx        Corners-only header: no bar at the top, hides on scroll down, returns as a glass bar on scroll up or Tab
-src/app/IndustryCarousel.tsx  Scroll-snap carousel with the animated client/owner split demo (also exports QrPattern)
+src/app/IndustryCarousel.tsx  Scroll-snap carousel; exports SplitDemo (the animated client/owner demo) and QrPattern
+src/app/demoData.ts           Builds the demo's data and labels for an industry (homepage and /za pages share it)
+src/app/za/[vertical]/Story.tsx  Long industry page: demo, today's chat vs Termin, features, try-it, FAQ
+src/lib/industryPages.ts      Content for the long industry pages; only `berbernice` so far, others keep the short page
 src/app/FeatureTiles.tsx      "Šta još dobijate" tiles; copy in features.ts
 src/app/HomeMore.tsx          Steps, FAQ, final sign-up; copy in homeEnd.ts
 src/app/FaqItem.tsx           Animated FAQ row

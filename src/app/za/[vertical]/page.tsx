@@ -14,6 +14,8 @@ import { db } from "@/lib/server/db";
 import { termsFor } from "@/lib/terms";
 import { VERTICALS, verticalBySlug } from "@/lib/verticals";
 import { StartLink } from "../../StartLink";
+import { INDUSTRY_PAGES } from "@/lib/industryPages";
+import { Story } from "./Story";
 
 export function generateStaticParams() {
   return VERTICALS.map((v) => ({ vertical: v.slug }));
@@ -44,6 +46,35 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
     { title: h.stepShare.replace("{with}", terms.withAudience[locale]), body: h.stepShareSub },
     { title: h.stepBook, body: h.stepBookSub },
   ];
+  // A real booking page in example mode, or a drawn one when this environment has no demo business
+  const tryPhone = (
+    <div className="relative w-[320px] max-w-full rounded-[46px] bg-gradient-to-b from-[#2b2e2e] to-[#0c0d0d] p-2.5 shadow-lift ring-1 ring-white/10">
+      <div className="absolute left-1/2 top-4 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#0c0d0d]" />
+      {demo ? (
+        <iframe src={`${v.demo}?preview=1`} title={v.mock.name} loading="lazy" className="block h-[600px] w-full rounded-[37px] bg-bg pt-6" />
+      ) : (
+        // No demo business in this environment: a drawn picture instead
+        <div className="h-[600px] overflow-hidden rounded-[37px]">
+          <div className="origin-top-left scale-[0.94]">
+            <PhoneMock
+              mock={v.mock}
+              locale={locale}
+              labels={{
+                nextFree: t.book.nextFree,
+                openUntil: `${t.book.openNow} · ${t.book.until} 20:00`,
+                chooseResource: t.book.chooseResource,
+                anyResource: t.book.anyResource,
+                groupClass: t.book.groupClass,
+                placesLeft: t.book.placesLeft,
+                lastPlace: t.book.lastPlace,
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+  const story = INDUSTRY_PAGES[v.slug];
 
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
@@ -55,6 +86,10 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
         <LanguageSwitch current={locale} />
       </header>
 
+      {story ? (
+        <Story v={v} page={story} locale={locale} t={t} steps={steps} tryPhone={tryPhone} />
+      ) : (
+        <>
       {/* 1. Is this for me? */}
       <section className="relative mx-auto w-full max-w-3xl px-5 pt-6 sm:pt-12 pb-10 text-center">
         <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 size-[560px] max-w-[100vw] rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(circle, var(--accent), transparent 65%)" }} />
@@ -71,31 +106,7 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
 
       {/* 2. What will my clients see? A real booking page, in example mode */}
       <section id="primjer" className="scroll-mt-4 px-5 pb-14 flex flex-col items-center">
-        <div className="relative w-[320px] max-w-full rounded-[46px] bg-gradient-to-b from-[#2b2e2e] to-[#0c0d0d] p-2.5 shadow-lift ring-1 ring-white/10 animate-rise [animation-delay:260ms]">
-          <div className="absolute left-1/2 top-4 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#0c0d0d]" />
-          {demo ? (
-            <iframe src={`${v.demo}?preview=1`} title={v.mock.name} loading="lazy" className="block h-[600px] w-full rounded-[37px] bg-bg pt-6" />
-          ) : (
-            // No demo business in this environment: a drawn picture instead
-            <div className="h-[600px] overflow-hidden rounded-[37px]">
-              <div className="origin-top-left scale-[0.94]">
-                <PhoneMock
-                  mock={v.mock}
-                  locale={locale}
-                  labels={{
-                    nextFree: t.book.nextFree,
-                    openUntil: `${t.book.openNow} · ${t.book.until} 20:00`,
-                    chooseResource: t.book.chooseResource,
-                    anyResource: t.book.anyResource,
-                    groupClass: t.book.groupClass,
-                    placesLeft: t.book.placesLeft,
-                    lastPlace: t.book.lastPlace,
-                  }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
+        {tryPhone}
         <p className="mt-4 text-sm text-muted text-center animate-rise [animation-delay:340ms]">{demo ? h.tryIt.replace("{as}", terms.asClient[locale]) : h.demoCaption}</p>
       </section>
 
@@ -120,6 +131,9 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
         </StartLink>
         <p className="mt-3 text-sm text-muted">{h.noCommit}</p>
       </section>
+
+        </>
+      )}
 
       <ContactBlock t={t} />
     </div>

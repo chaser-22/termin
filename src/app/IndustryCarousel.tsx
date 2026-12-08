@@ -25,7 +25,7 @@ export type CarouselCard = {
   };
 };
 
-type Labels = { now: string; pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string };
+export type Labels = { now: string; pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string };
 
 /** The times shown around the next free one in the little booking demo */
 function nearbyTimes(time: string): string[] {
@@ -176,88 +176,7 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
               </span>
 
               {c.preview ? (
-                // Both sides of one booking at once: the client books (top / left),
-                // the owner sees it arrive (bottom / right), joined by a dot that
-                // travels from the client's Potvrdi to the owner's calendar.
-                <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,300px)_minmax(28px,96px)_minmax(0,860px)] lg:justify-center lg:items-stretch">
-                  {/* ---- the client */}
-                  <span className="flex min-w-0 flex-col">
-                    <SideLabel n={1} icon={<Smartphone className="size-4" />}>{labels.clientSide}</SideLabel>
-                    <span className="swipe-preview relative mx-auto flex w-full max-w-[360px] flex-1 flex-col overflow-hidden rounded-[48px] border-[10px] border-[#1a1d22] bg-bg px-3 pb-7 pt-10 min-[360px]:px-4 shadow-lift ring-[3px] ring-ink/35 lg:min-h-[560px]">
-                      {/* the phone: status bar and home bar */}
-                      <span aria-hidden className="absolute inset-x-6 top-2.5 z-20 flex items-center justify-between text-[11px] font-semibold tabular-nums"><span>9:41</span><span className="flex items-center gap-1"><Wifi className="size-3" /><BatteryFull className="size-4" /></span></span>
-                      <span aria-hidden className="absolute bottom-2 left-1/2 z-20 h-1 w-24 -translate-x-1/2 rounded-full bg-ink/40" />
-                      <span aria-hidden className="absolute -right-[13px] top-24 z-20 h-12 w-[3px] rounded-r bg-ink/50" />
-                      <span aria-hidden className="absolute -left-[13px] top-20 z-20 h-8 w-[3px] rounded-l bg-ink/50" />
-                      {/* the phone: notch */}
-                      <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-[#1a1d22]" />
-                      <HomeScene />
-                      <ArriveScene arrive={c.preview.arrive} name={c.preview.name} bio={c.preview.typeLabel} initial={c.preview.initial} />
-                      {/* The booking page, as a client sees it: logo, type, name, services */}
-                      <span className="flex flex-col items-center text-center">
-                        <span className="grid shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink display text-[20px] ring-4 ring-[color-mix(in_srgb,var(--accent)_18%,transparent)]">{c.preview.initial}</span>
-                        <span className="mt-2 block max-w-full truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted">{c.preview.typeLabel}</span>
-                        <span className="mt-0.5 block line-clamp-2 display text-[19px] font-semibold leading-tight tracking-[-0.02em]">{c.preview.name}</span>
-                      </span>
-                      <span className="mt-3 block text-center text-[13.5px] font-semibold">{c.preview.items.some((it) => it.left !== undefined) ? labels.pickClass : labels.pickService}</span>
-                      <span className="mt-2 grid grid-cols-2 gap-2">
-                        {c.preview.items.map((it, n) => (
-                          // Phones show two services so both sides fit; desktop shows all
-                          <span key={it.name} className={`${n >= 2 ? "hidden lg:flex" : "flex"} ${n === 0 ? "demo-pick" : ""} relative min-h-[66px] flex-col justify-between gap-2 rounded-2xl border border-line/50 bg-surface/70 px-3 py-2 text-[13.5px]`}>
-                            <span className="block line-clamp-2 font-semibold leading-snug">{it.name}</span>
-                            <span className="flex items-end justify-between gap-2">
-                              <span className="flex items-center gap-1 text-[11px] text-muted tabular-nums">
-                                {it.left !== undefined ? <Users className="size-3" /> : <Clock className="size-3" />}
-                                {it.left !== undefined ? `${it.meta} · ${it.left} ${labels.placesLeft}` : it.meta}
-                              </span>
-                              {it.price && <span className="shrink-0 text-[14px] font-semibold tabular-nums">{it.price}</span>}
-                            </span>
-                          </span>
-                        ))}
-                      </span>
-                      {/* next free -> pick a time -> Potvrdi -> booked */}
-                      <span className="demo-stage relative mt-3 block h-[64px] lg:mt-auto overflow-hidden rounded-[32px] bg-[var(--pill-bg)] text-[var(--pill-fg)]">
-                        <span className="demo-next absolute inset-0 flex items-center justify-between py-2 pl-5 pr-2">
-                          <span className="min-w-0 leading-tight">
-                            <span className="block text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">{labels.nextFree}</span>
-                            <span className="block truncate text-[12.5px] opacity-90">{c.preview.nextFree.day.split(" · ")[0]}</span>
-                          </span>
-                          <span className="display text-[24px] text-[var(--pill-time)] tabular-nums px-2">{c.preview.nextFree.time}</span>
-                        </span>
-                        <span aria-hidden className="demo-times absolute inset-0 flex items-center justify-center gap-1.5 min-[360px]:gap-2 px-2">
-                          {nearbyTimes(c.preview.nextFree.time).map((tm, k) => (
-                            <span key={tm} className={`relative rounded-full px-2.5 min-[360px]:px-3.5 py-1.5 text-[13px] min-[360px]:text-[14px] font-semibold tabular-nums ring-1 ring-white/15 ${k === 1 ? "demo-time" : "opacity-70"}`}>
-                              {tm}
-                            </span>
-                          ))}
-                        </span>
-                        <span aria-hidden className="demo-confirm absolute inset-1.5 flex items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-accent-ink">
-                          {labels.confirm} <Check className="size-4" strokeWidth={3} />
-                        </span>
-                        <span aria-hidden className="demo-booked absolute inset-0 flex items-center gap-3 py-2 pl-2 pr-5">
-                          <span className="demo-check grid shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink">
-                            <Check className="size-5" strokeWidth={3} />
-                          </span>
-                          <span className="min-w-0 leading-tight">
-                            <span className="block text-[13.5px] font-semibold leading-tight">{labels.booked}</span>
-                            <span className="mt-0.5 block line-clamp-2 text-[11.5px] leading-tight opacity-80">
-                              {c.preview.nextFree.time} · {c.preview.items[0]?.name}
-                            </span>
-                          </span>
-                        </span>
-                      </span>
-                    </span>
-                  </span>
-
-                  {/* ---- the link between them */}
-                  <span aria-hidden className="split-link relative mx-auto block h-9 w-px lg:my-auto lg:h-px lg:w-full">
-                    <span className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,var(--line)_0_4px,transparent_4px_8px)] lg:bg-[repeating-linear-gradient(to_right,var(--line)_0_4px,transparent_4px_8px)]" />
-                    <span className="split-dot absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_5px_color-mix(in_srgb,var(--accent)_22%,transparent),0_0_18px_var(--accent)] lg:left-0 lg:top-1/2" />
-                  </span>
-
-                  {/* ---- the owner */}
-                  <OwnerSide preview={c.preview} labels={labels} />
-                </span>
+                <SplitDemo preview={c.preview} labels={labels} />
               ) : (
                 <span className="relative mt-5 flex flex-1 items-center rounded-[26px] border border-dashed border-line p-5 text-[16px] leading-relaxed text-muted">{c.line}</span>
               )}
@@ -326,6 +245,95 @@ export function IndustryCarousel({ cards, labels }: { cards: CarouselCard[]; lab
       </div>
       <p className="mt-2 text-center text-[14px] text-muted sm:hidden">{labels.swipeHint}</p>
     </div>
+  );
+}
+
+/** Both sides of one booking, animated on the shared --loop. It plays inside an element
+ *  with `.swipe-card[aria-current]` within `.swipe` (the homepage carousel, or an industry page). */
+export function SplitDemo({ preview, labels }: { preview: NonNullable<CarouselCard["preview"]>; labels: Labels }) {
+  return (
+    // Both sides of one booking at once: the client books (top / left),
+    // the owner sees it arrive (bottom / right), joined by a dot that
+    // travels from the client's Potvrdi to the owner's calendar.
+    <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,300px)_minmax(28px,96px)_minmax(0,860px)] lg:justify-center lg:items-stretch">
+      {/* ---- the client */}
+      <span className="flex min-w-0 flex-col">
+        <SideLabel n={1} icon={<Smartphone className="size-4" />}>{labels.clientSide}</SideLabel>
+        <span className="swipe-preview relative mx-auto flex w-full max-w-[360px] flex-1 flex-col overflow-hidden rounded-[48px] border-[10px] border-[#1a1d22] bg-bg px-3 pb-7 pt-10 min-[360px]:px-4 shadow-lift ring-[3px] ring-ink/35 lg:min-h-[560px]">
+          {/* the phone: status bar and home bar */}
+          <span aria-hidden className="absolute inset-x-6 top-2.5 z-20 flex items-center justify-between text-[11px] font-semibold tabular-nums"><span>9:41</span><span className="flex items-center gap-1"><Wifi className="size-3" /><BatteryFull className="size-4" /></span></span>
+          <span aria-hidden className="absolute bottom-2 left-1/2 z-20 h-1 w-24 -translate-x-1/2 rounded-full bg-ink/40" />
+          <span aria-hidden className="absolute -right-[13px] top-24 z-20 h-12 w-[3px] rounded-r bg-ink/50" />
+          <span aria-hidden className="absolute -left-[13px] top-20 z-20 h-8 w-[3px] rounded-l bg-ink/50" />
+          {/* the phone: notch */}
+          <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-[#1a1d22]" />
+          <HomeScene />
+          <ArriveScene arrive={preview.arrive} name={preview.name} bio={preview.typeLabel} initial={preview.initial} />
+          {/* The booking page, as a client sees it: logo, type, name, services */}
+          <span className="flex flex-col items-center text-center">
+            <span className="grid shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink display text-[20px] ring-4 ring-[color-mix(in_srgb,var(--accent)_18%,transparent)]">{preview.initial}</span>
+            <span className="mt-2 block max-w-full truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted">{preview.typeLabel}</span>
+            <span className="mt-0.5 block line-clamp-2 display text-[19px] font-semibold leading-tight tracking-[-0.02em]">{preview.name}</span>
+          </span>
+          <span className="mt-3 block text-center text-[13.5px] font-semibold">{preview.items.some((it) => it.left !== undefined) ? labels.pickClass : labels.pickService}</span>
+          <span className="mt-2 grid grid-cols-2 gap-2">
+            {preview.items.map((it, n) => (
+              // Phones show two services so both sides fit; desktop shows all
+              <span key={it.name} className={`${n >= 2 ? "hidden lg:flex" : "flex"} ${n === 0 ? "demo-pick" : ""} relative min-h-[66px] flex-col justify-between gap-2 rounded-2xl border border-line/50 bg-surface/70 px-3 py-2 text-[13.5px]`}>
+                <span className="block line-clamp-2 font-semibold leading-snug">{it.name}</span>
+                <span className="flex items-end justify-between gap-2">
+                  <span className="flex items-center gap-1 text-[11px] text-muted tabular-nums">
+                    {it.left !== undefined ? <Users className="size-3" /> : <Clock className="size-3" />}
+                    {it.left !== undefined ? `${it.meta} · ${it.left} ${labels.placesLeft}` : it.meta}
+                  </span>
+                  {it.price && <span className="shrink-0 text-[14px] font-semibold tabular-nums">{it.price}</span>}
+                </span>
+              </span>
+            ))}
+          </span>
+          {/* next free -> pick a time -> Potvrdi -> booked */}
+          <span className="demo-stage relative mt-3 block h-[64px] lg:mt-auto overflow-hidden rounded-[32px] bg-[var(--pill-bg)] text-[var(--pill-fg)]">
+            <span className="demo-next absolute inset-0 flex items-center justify-between py-2 pl-5 pr-2">
+              <span className="min-w-0 leading-tight">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">{labels.nextFree}</span>
+                <span className="block truncate text-[12.5px] opacity-90">{preview.nextFree.day.split(" · ")[0]}</span>
+              </span>
+              <span className="display text-[24px] text-[var(--pill-time)] tabular-nums px-2">{preview.nextFree.time}</span>
+            </span>
+            <span aria-hidden className="demo-times absolute inset-0 flex items-center justify-center gap-1.5 min-[360px]:gap-2 px-2">
+              {nearbyTimes(preview.nextFree.time).map((tm, k) => (
+                <span key={tm} className={`relative rounded-full px-2.5 min-[360px]:px-3.5 py-1.5 text-[13px] min-[360px]:text-[14px] font-semibold tabular-nums ring-1 ring-white/15 ${k === 1 ? "demo-time" : "opacity-70"}`}>
+                  {tm}
+                </span>
+              ))}
+            </span>
+            <span aria-hidden className="demo-confirm absolute inset-1.5 flex items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-accent-ink">
+              {labels.confirm} <Check className="size-4" strokeWidth={3} />
+            </span>
+            <span aria-hidden className="demo-booked absolute inset-0 flex items-center gap-3 py-2 pl-2 pr-5">
+              <span className="demo-check grid shrink-0 place-items-center size-11 rounded-full bg-accent text-accent-ink">
+                <Check className="size-5" strokeWidth={3} />
+              </span>
+              <span className="min-w-0 leading-tight">
+                <span className="block text-[13.5px] font-semibold leading-tight">{labels.booked}</span>
+                <span className="mt-0.5 block line-clamp-2 text-[11.5px] leading-tight opacity-80">
+                  {preview.nextFree.time} · {preview.items[0]?.name}
+                </span>
+              </span>
+            </span>
+          </span>
+        </span>
+      </span>
+
+      {/* ---- the link between them */}
+      <span aria-hidden className="split-link relative mx-auto block h-9 w-px lg:my-auto lg:h-px lg:w-full">
+        <span className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,var(--line)_0_4px,transparent_4px_8px)] lg:bg-[repeating-linear-gradient(to_right,var(--line)_0_4px,transparent_4px_8px)]" />
+        <span className="split-dot absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_5px_color-mix(in_srgb,var(--accent)_22%,transparent),0_0_18px_var(--accent)] lg:left-0 lg:top-1/2" />
+      </span>
+
+      {/* ---- the owner */}
+      <OwnerSide preview={preview} labels={labels} />
+    </span>
   );
 }
 

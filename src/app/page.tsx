@@ -8,12 +8,12 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { getDict } from "@/i18n/server";
 import { CONTACT, CONTACT_LINKS } from "@/lib/contact";
 import { VERTICALS } from "@/lib/verticals";
-import { slugify } from "@/lib/slug";
 import { FeatureTiles } from "./FeatureTiles";
 import { FEATURES } from "./features";
 import { HomeMore } from "./HomeMore";
 import { PillHeader } from "./PillHeader";
 import { IndustryCarousel, type CarouselCard } from "./IndustryCarousel";
+import { demoLabels, demoPreview } from "./demoData";
 import { brandCss } from "@/lib/brand";
 
 export default function Home() {
@@ -28,17 +28,6 @@ export default function Home() {
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-/** The two columns of the owner's calendar: staff, rooms, courts */
-const DEMO_COLS: Record<string, Record<"me" | "en", [string, string]>> = {
-  nokti: { me: ["Lena", "Mia"], en: ["Lena", "Mia"] },
-  berbernice: { me: ["Marko", "Nemanja"], en: ["Marko", "Nemanja"] },
-  masaza: { me: ["Soba 1", "Soba 2"], en: ["Room 1", "Room 2"] },
-  stomatolozi: { me: ["Ordinacija 1", "Ordinacija 2"], en: ["Room 1", "Room 2"] },
-  fitness: { me: ["Sala 1", "Sala 2"], en: ["Studio 1", "Studio 2"] },
-  tereni: { me: ["Teren 1", "Teren 2"], en: ["Court 1", "Court 2"] },
-  iznajmljivanje: { me: ["Bicikli", "Kajaci"], en: ["Bikes", "Kayaks"] },
-};
-
 // For visitors from the Termin Instagram bio: one sentence, then a demo for their kind of business.
 async function Landing() {
   const { locale, t } = await getDict();
@@ -50,15 +39,7 @@ async function Landing() {
       icon: v.icon,
       title: v.tile.title[locale],
       line: v.tile.line[locale],
-      preview: {
-        initial: v.mock.initial,
-        name: v.mock.name,
-        typeLabel: v.mock.typeLabel[locale],
-        items: v.mock.items.slice(0, 4).map((it) => ({ name: it.name[locale], meta: it.meta, price: it.price, left: it.left })),
-        nextFree: { day: v.mock.pill.day[locale], time: v.mock.pill.time },
-        arrive: { bio2: locale === "me" ? "Zakažite termin online ↓" : "Book your appointment online ↓", follow: locale === "me" ? "Prati" : "Follow", message: locale === "me" ? "Poruka" : "Message", caption: v.arrive.caption[locale], link: `termin.me/${slugify(v.mock.name)}` },
-        cols: DEMO_COLS[v.slug]?.[locale] ?? ["", ""],
-      },
+      preview: demoPreview(v, locale),
     })),
     { slug: "other", href: "/start", icon: "more" as const, title: h.other, line: h.otherLine },
   ];
@@ -112,27 +93,7 @@ async function Landing() {
             <style>{VERTICALS.map((v) => brandCss(v.accent, `[data-accent="${v.slug}"]`)).join("")}</style>
             <IndustryCarousel
               cards={cards}
-              labels={{
-                pickService: h.pickService,
-                now: h.now,
-                pickClass: h.pickClass,
-                example: h.example,
-                nextFree: t.book.nextFree,
-                open: h.seeHow,
-                prev: h.prev,
-                next: h.next,
-                swipeHint: h.swipeHint,
-                placesLeft: t.book.placesLeft,
-                booked: h.booked,
-                newBooking: h.newBooking,
-                yourCalendar: h.yourCalendar,
-                ownerSees: h.ownerSees,
-                busy: h.busy,
-                clientSide: h.clientSide,
-                ownerSide: h.ownerSide,
-                confirm: h.confirm,
-                today: t.common.today,
-              }}
+              labels={demoLabels(t)}
             />
           </div>
 
