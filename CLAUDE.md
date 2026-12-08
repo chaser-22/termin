@@ -42,7 +42,7 @@ Run everything from the `booking-app` folder.
 |---|---|
 | `npm install` | Install dependencies |
 | `npm run dev` | Start at http://localhost:3000 |
-| `npm test` | Unit tests (vitest; 75 tests) |
+| `npm test` | Unit tests (vitest; 83 tests) |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
 | `npm run build` | Migrations (only when `DATABASE_URL` is set), then production build |
@@ -119,7 +119,7 @@ src/app/IndustryCarousel.tsx  Scroll-snap carousel; exports SplitDemo (the anima
 src/app/demoData.ts           Builds the demo's data and labels for an industry (homepage and /za pages share it)
 src/app/za/[vertical]/Story.tsx  Long industry page: today's chat vs Termin, a day with Termin, try-it, FAQ (no repeat of the homepage demo)
 src/app/za/[vertical]/DayWalkthrough.tsx  "Jedan dan": steps of a working day beside mock screens (booked, calendar, walk-in, break, cancel, reminder)
-src/lib/industryPages.ts      Content for the long industry pages; only `berbernice` so far, others keep the short page
+src/lib/industryPages.ts      Content for the long industry pages, one entry per industry (a test checks the mock days)
 src/app/FeatureTiles.tsx      "Šta još dobijate" tiles; copy in features.ts
 src/app/HomeMore.tsx          Steps, FAQ, final sign-up; copy in homeEnd.ts
 src/app/FaqItem.tsx           Animated FAQ row

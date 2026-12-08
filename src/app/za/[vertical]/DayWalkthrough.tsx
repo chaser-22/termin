@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BatteryFull, Check, Mail, Phone, Footprints, Globe, Wifi } from "lucide-react";
+import { BatteryFull, Check, Mail, Phone, Footprints, Globe, Users, Wifi } from "lucide-react";
 import type { Locale } from "@/i18n/dict";
 import type { DayBooking, IndustryPage } from "@/lib/industryPages";
 
@@ -22,7 +22,6 @@ export type DayLabels = {
   reminderCancel: string;
   bookings: string;
   free: string;
-  pause: string;
   now: string;
 };
 
@@ -105,8 +104,8 @@ export function DayWalkthrough({ day, locale, business, labels }: { day: Day; lo
 }
 
 function Screen({ screen, day, locale, business, labels }: { screen: Day["steps"][number]["screen"]; day: Day; locale: Locale; business: { name: string; initial: string }; labels: DayLabels }) {
-  const online = day.bookings[day.online];
-  const cancelled = day.bookings[day.cancelled];
+  const online = day.bookings[day.online.at];
+  const cancelled = day.bookings[day.cancelled.at];
   if (screen === "booked") {
     return (
       <div className="relative flex w-full items-center justify-center gap-10 xl:gap-16">
@@ -132,7 +131,7 @@ function Screen({ screen, day, locale, business, labels }: { screen: Day["steps"
             <span className="block text-[12px] text-muted">Email · Termin · {labels.now}</span>
             <span className="mt-1 block text-[16px] font-semibold">{labels.newBooking}</span>
             <span className="mt-1 block text-[14px] text-muted">
-              {online.start} · {online.client} · {online.service[locale]}
+              {online.start} · {day.online.who} · {online.service[locale]}
             </span>
           </span>
         </div>
@@ -164,11 +163,20 @@ function Screen({ screen, day, locale, business, labels }: { screen: Day["steps"
     );
   }
   // The owner's calendar, in four states
-  const bookings: (DayBooking & { mark?: "new" | "freed" })[] = day.bookings.map((b, i) =>
-    screen === "cancel" && i === day.cancelled ? { ...b, mark: "freed" } : screen === "calendar" && i === day.online ? { ...b, mark: "new" } : b,
-  );
-  if (screen === "walkin" || screen === "break" || screen === "cancel") bookings.push({ ...day.walkIn, mark: screen === "walkin" ? "new" : undefined });
-  const count = bookings.filter((b) => b.mark !== "freed").length;
+  const bookings: (DayBooking & { mark?: "new" | "freed" })[] = day.bookings.map((b) => b);
+  if (screen === "walkin" || screen === "break" || screen === "cancel") {
+    const added = { ...day.walkIn, mark: screen === "walkin" ? ("new" as const) : undefined };
+    if (added.replaces !== undefined) bookings[added.replaces] = added;
+    else bookings.push(added);
+  }
+  if (screen === "calendar") bookings[day.online.at] = { ...bookings[day.online.at], mark: "new" };
+  if (screen === "cancel") {
+    // a cancelled appointment frees its time; a class just has one place back
+    const { at, places } = day.cancelled;
+    bookings[at] = places ? { ...bookings[at], places, mark: "new" } : { ...bookings[at], mark: "freed" };
+  }
+  // the real dashboard counts people, so a class counts everyone signed up
+  const count = bookings.reduce((n, b) => n + (b.mark === "freed" ? 0 : b.places ? parseInt(b.places, 10) : 1), 0);
   return (
     <div className="relative w-full">
       <Calendar day={day} bookings={bookings} breaks={screen === "break"} labels={labels} locale={locale} count={count} />
@@ -176,12 +184,15 @@ function Screen({ screen, day, locale, business, labels }: { screen: Day["steps"
         <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-line/70 bg-surface p-4 shadow-lift sm:inset-x-auto sm:right-4 sm:w-[300px]">
           <span className="block font-semibold">{labels.newBooking}</span>
           <span className="mt-3 flex gap-1.5 text-[12.5px] font-semibold">
-            <span className="rounded-full bg-accent px-2.5 py-1 text-accent-ink">{labels.walkIn}</span>
-            <span className="rounded-full border border-line/70 px-2.5 py-1 text-muted">{labels.phone}</span>
+            {(["walkin", "phone"] as const).map((src) => (
+              <span key={src} className={`rounded-full px-2.5 py-1 ${day.walkIn.source === src ? "bg-accent text-accent-ink" : "border border-line/70 text-muted"}`}>
+                {src === "walkin" ? labels.walkIn : labels.phone}
+              </span>
+            ))}
           </span>
           <span className="mt-3 grid grid-cols-2 gap-2 text-[12.5px]">
             <Field label={labels.service} value={day.walkIn.service[locale]} />
-            <Field label={labels.time} value={`${day.walkIn.start} · ${day.cols[day.walkIn.col]}`} />
+            <Field label={labels.time} value={`${day.walkIn.start} · ${day.cols[locale][day.walkIn.col]}`} />
           </span>
           <span className="mt-3 flex h-9 items-center justify-center rounded-full bg-accent text-[14px] font-semibold text-accent-ink">{labels.save}</span>
         </div>
@@ -195,7 +206,7 @@ function Screen({ screen, day, locale, business, labels }: { screen: Day["steps"
             <span className="block text-[12px] text-muted">Email · Termin · {labels.now}</span>
             <span className="mt-1 block text-[14px] font-semibold">{labels.clientCancelled}</span>
             <span className="mt-0.5 block truncate text-[13px] text-muted">
-              {cancelled.start} · {cancelled.client} · {cancelled.service[locale]}
+              {cancelled.start} · {day.cancelled.who} · {cancelled.service[locale]}
             </span>
           </span>
         </div>
@@ -213,18 +224,17 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
-const DAY_START = 9 * 60;
-const DAY_MIN = 10 * 60;
 const mins = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;
 };
-const pos = (start: string, min: number) => ({ top: `${((mins(start) - DAY_START) / DAY_MIN) * 100}%`, height: `${(min / DAY_MIN) * 100}%` });
 
 const SOURCE_ICON = { online: Globe, phone: Phone, walkin: Footprints };
 
 function Calendar({ day, bookings, breaks, labels, locale, count }: { day: Day; bookings: (DayBooking & { mark?: "new" | "freed" })[]; breaks: boolean; labels: DayLabels; locale: Locale; count: number }) {
-  const hours = Array.from({ length: 10 }, (_, i) => `${String(9 + i).padStart(2, "0")}:00`);
+  const [from, to] = day.hours;
+  const hours = Array.from({ length: to - from }, (_, i) => `${String(from + i).padStart(2, "0")}:00`);
+  const pos = (start: string, min: number) => ({ top: `${((mins(start) - from * 60) / (hours.length * 60)) * 100}%`, height: `${(min / (hours.length * 60)) * 100}%` });
   const sourceLabel = { online: labels.online, phone: labels.phone, walkin: labels.walkIn };
   return (
     <div className="rounded-2xl border-[8px] border-[#1a1d22] bg-bg shadow-lift">
@@ -243,14 +253,14 @@ function Calendar({ day, bookings, breaks, labels, locale, count }: { day: Day; 
       </div>
       <div className="grid grid-cols-[38px_1fr_1fr] gap-x-1.5 px-2 pt-2 text-[11.5px] font-semibold text-muted sm:grid-cols-[44px_1fr_1fr] sm:px-3">
         <span />
-        <span className="truncate px-1">{day.cols[0]}</span>
-        <span className="truncate px-1">{day.cols[1]}</span>
+        <span className="truncate px-1">{day.cols[locale][0]}</span>
+        <span className="truncate px-1">{day.cols[locale][1]}</span>
       </div>
       <div className="relative mx-2 mb-2 mt-1 grid h-[420px] grid-cols-[38px_1fr_1fr] gap-x-1.5 sm:mx-3 sm:mb-3 sm:h-[460px] lg:h-[540px] sm:grid-cols-[44px_1fr_1fr]">
         {/* hour lines */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {hours.map((h, i) => (
-            <span key={h} className="absolute inset-x-0 flex items-start border-t border-line/35" style={{ top: `${i * 10}%` }}>
+            <span key={h} className="absolute inset-x-0 flex items-start border-t border-line/35" style={{ top: `${(i / hours.length) * 100}%` }}>
               <span className="-mt-px w-[38px] pt-0.5 text-[10.5px] tabular-nums text-muted sm:w-[44px]">{h}</span>
             </span>
           ))}
@@ -267,37 +277,40 @@ function Calendar({ day, bookings, breaks, labels, locale, count }: { day: Day; 
                     className="absolute inset-x-0 grid place-items-center rounded-lg border border-dashed border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--accent)_16%,transparent)_0_6px,transparent_6px_12px)] text-[11.5px] font-semibold text-accent"
                     style={pos(b.start, mins(b.end) - mins(b.start))}
                   >
-                    {labels.pause}
+                    {day.breakLabel[locale]}
                   </span>
                 ))}
             {bookings
               .filter((b) => b.col === col)
               .map((b) => {
-                const Icon = SOURCE_ICON[b.source];
+                const Icon = b.places ? Users : SOURCE_ICON[b.source];
                 if (b.mark === "freed")
                   return (
                     <span key={b.start} className="absolute inset-x-0 flex items-center justify-center rounded-lg border border-dashed border-line text-[11.5px] font-semibold text-muted" style={pos(b.start, b.min)}>
-                      {labels.free} · {b.start}
+                      {labels.free}
+                      <span className="hidden sm:inline">&nbsp;· {b.start}</span>
                     </span>
                   );
                 return (
                   <span
                     key={b.start}
-                    className={`absolute inset-x-0 overflow-hidden rounded-lg px-1.5 ${b.min < 30 ? "py-px" : "py-1"} text-[11px] leading-tight sm:px-2 sm:text-[11.5px] ${
+                    className={`absolute inset-x-0 overflow-hidden rounded-lg px-1.5 ${b.min < 30 ? "py-px" : "py-px sm:py-1"} text-[11px] leading-tight sm:px-2 sm:text-[11.5px] ${
                       b.mark === "new"
                         ? "bg-accent text-accent-ink shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
                         : "bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface))]"
                     }`}
                     style={pos(b.start, b.min)}
-                    title={sourceLabel[b.source]}
+                    title={b.places ? undefined : sourceLabel[b.source]}
                   >
                     <span className="flex items-center gap-1 font-semibold">
-                      <span className="tabular-nums">{b.start}</span>
-                      <span className="truncate">{b.client || labels.walkIn}</span>
-                      {b.min < 45 && <span className="hidden truncate font-normal opacity-70 lg:inline">· {b.service[locale]}</span>}
-                      <Icon className="ml-auto hidden size-3 shrink-0 opacity-70 sm:block" aria-label={sourceLabel[b.source]} />
+                      {/* phones have no room for it; the hour column says when */}
+                      <span className="hidden tabular-nums sm:inline">{b.start}</span>
+                      <span className="truncate">{b.places ? b.service[locale] : b.client || labels.walkIn}</span>
+                      {b.places && <span className="shrink-0 tabular-nums"><span className="hidden sm:inline">· </span>{b.places}</span>}
+                      {!b.places && b.min < 45 && <span className="hidden truncate font-normal opacity-70 xl:inline">· {b.service[locale]}</span>}
+                      <Icon className="ml-auto hidden size-3 shrink-0 opacity-70 sm:block" aria-label={b.places ? undefined : sourceLabel[b.source]} />
                     </span>
-                    {b.min >= 45 && <span className={`block truncate ${b.mark === "new" ? "opacity-85" : "text-muted"}`}>{b.service[locale]}</span>}
+                    {!b.places && b.min >= 45 && <span className={`block truncate ${b.mark === "new" ? "opacity-85" : "text-muted"}`}>{b.service[locale]}</span>}
                   </span>
                 );
               })}

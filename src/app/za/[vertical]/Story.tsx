@@ -79,7 +79,6 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
             reminderCancel: t.notify.reminderCancel,
             bookings: t.dash.bookingsToday,
             free: L(PAGE_TEXT.free),
-            pause: L(PAGE_TEXT.pause),
             now: L(PAGE_TEXT.now),
           }}
         />
@@ -136,7 +135,7 @@ function Chat({ page, locale }: { page: IndustryPage; locale: Locale }) {
         <span className="grid place-items-center size-10 rounded-full bg-[#7360f2] text-white font-semibold">{client[0]}</span>
         <span className="leading-tight">
           <span className="block font-semibold">{client}</span>
-          <span className="block text-[12.5px] text-muted">Viber</span>
+          <span className="block text-[12.5px] text-muted">{page.chatApp ?? "Viber"}</span>
         </span>
       </div>
       <ul className="mt-4 flex flex-1 flex-col gap-2">
@@ -175,7 +174,7 @@ function Calm({ page, locale }: { page: IndustryPage; locale: Locale }) {
           <span className="block text-[12px] text-muted">Email · Termin · {PAGE_TEXT.now[locale]}</span>
           <span className="mt-1 block font-semibold">{PAGE_TEXT.newBooking[locale]}</span>
           <span className="mt-0.5 block text-[14px] text-muted">
-            {n.time} · {n.client} · {n.service[locale]} · {n.staff}
+            {n.time} · {n.client} · {n.service[locale]} · {page.day.cols[locale][n.col]}
           </span>
         </span>
       </div>

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { PhoneMock } from "@/components/PhoneMock";
@@ -13,7 +13,6 @@ import { PageBrand } from "@/components/PageBrand";
 import { db } from "@/lib/server/db";
 import { termsFor } from "@/lib/terms";
 import { VERTICALS, verticalBySlug } from "@/lib/verticals";
-import { StartLink } from "../../StartLink";
 import { INDUSTRY_PAGES } from "@/lib/industryPages";
 import { Story } from "./Story";
 
@@ -23,6 +22,7 @@ export function generateStaticParams() {
 
 // One page per industry, for links sent in Instagram DMs. Everything on it is
 // about that industry: its words, its services, its example booking page.
+// The layout is Story.tsx; each industry's own words are in src/lib/industryPages.ts.
 export default function VerticalPage({ params }: PageProps<"/za/[vertical]">) {
   return (
     <PageTransition>
@@ -74,7 +74,6 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
       )}
     </div>
   );
-  const story = INDUSTRY_PAGES[v.slug];
 
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
@@ -86,54 +85,7 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
         <LanguageSwitch current={locale} />
       </header>
 
-      {story ? (
-        <Story v={v} page={story} locale={locale} t={t} steps={steps} tryPhone={tryPhone} />
-      ) : (
-        <>
-      {/* 1. Is this for me? */}
-      <section className="relative mx-auto w-full max-w-3xl px-5 pt-6 sm:pt-12 pb-10 text-center">
-        <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 size-[560px] max-w-[100vw] rounded-full opacity-20 blur-3xl" style={{ background: "radial-gradient(circle, var(--accent), transparent 65%)" }} />
-        <p className="relative eyebrow text-accent animate-rise">{v.tile.title[locale]}</p>
-        <h1 className="relative display mt-3 text-[34px] sm:text-[54px] leading-[1.05] text-balance animate-rise [animation-delay:60ms]">{v.headline[locale]}</h1>
-        <p className="relative mx-auto mt-4 max-w-xl text-[17px] sm:text-lg text-muted text-balance animate-rise [animation-delay:120ms]">{v.sub[locale]}</p>
-        <div className="relative mt-7 flex flex-col items-center gap-3 animate-rise [animation-delay:180ms]">
-          <a href="#primjer" className="btn-primary h-13 px-8 text-base">
-            {h.seeHow} <ArrowDown className="size-4" />
-          </a>
-          <p className="text-sm text-muted">{t.trial.reassurance}</p>
-        </div>
-      </section>
-
-      {/* 2. What will my clients see? A real booking page, in example mode */}
-      <section id="primjer" className="scroll-mt-4 px-5 pb-14 flex flex-col items-center">
-        {tryPhone}
-        <p className="mt-4 text-sm text-muted text-center animate-rise [animation-delay:340ms]">{demo ? h.tryIt.replace("{as}", terms.asClient[locale]) : h.demoCaption}</p>
-      </section>
-
-      {/* 3. How do I start? */}
-      <section className="mx-auto w-full max-w-4xl px-5 pb-14">
-        <h2 className="display text-center text-[26px] sm:text-[34px] reveal">{h.stepsTitle}</h2>
-        <ol className="mt-6 grid gap-3 sm:grid-cols-3">
-          {steps.map((s, i) => (
-            <li key={s.title} className="card p-5 reveal" style={{ animationRangeStart: `entry ${i * 12}%` }}>
-              <span className="grid place-items-center size-9 rounded-full bg-accent text-accent-ink font-bold">{i + 1}</span>
-              <h3 className="mt-4 font-semibold leading-snug">{s.title}</h3>
-              <p className="mt-1 text-sm text-muted leading-relaxed">{s.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* 4. Try it */}
-      <section className="mx-auto w-full max-w-xl px-5 pb-14 text-center reveal">
-        <StartLink type={v.setupType} className="btn-primary w-full h-14 text-base">
-          {h.tryFree} <ArrowRight className="size-4" />
-        </StartLink>
-        <p className="mt-3 text-sm text-muted">{h.noCommit}</p>
-      </section>
-
-        </>
-      )}
+      <Story v={v} page={INDUSTRY_PAGES[v.slug]} locale={locale} t={t} steps={steps} tryPhone={tryPhone} />
 
       <ContactBlock t={t} />
     </div>
