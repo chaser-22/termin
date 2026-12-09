@@ -807,7 +807,7 @@ input[type="radio"] {
   .swipe-card[aria-current] .demo-owner-label {
     animation: demo-owner-label var(--loop) var(--ease-out-soft) infinite;
   }
-  .swipe-card[aria-current] .demo-owner-label > span {
+  .swipe-card[aria-current] .demo-owner-label > span:first-child {
     animation: demo-owner-label-n var(--loop) var(--ease-out-soft) infinite;
   }
   /* When a card arrives in the centre, its first scene fades in instead of popping.
@@ -836,21 +836,21 @@ input[type="radio"] {
   99.7%, 100% { opacity: 1; }
 }
 @keyframes demo-hand {
-  0%, 2.3% { opacity: 0; translate: 46px 64px; scale: 1; }
-  5.1% { opacity: 1; translate: 0 0; scale: 1; }
-  5.8% { opacity: 1; translate: 0 0; scale: 0.8; }
-  6.5% { opacity: 1; translate: 0 0; scale: 1; }
-  9.3%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+  0%, 6.3% { opacity: 0; translate: 46px 64px; scale: 1; }
+  9.1% { opacity: 1; translate: 0 0; scale: 1; }
+  9.8% { opacity: 1; translate: 0 0; scale: 0.8; }
+  10.5% { opacity: 1; translate: 0 0; scale: 1; }
+  13.3%, 100% { opacity: 0; translate: 0 0; scale: 1; }
 }
 @keyframes demo-ig {
-  0%, 5.1% { scale: 1; }
-  5.8% { scale: 0.84; }
-  8.6%, 100% { scale: 1; }
+  0%, 9.1% { scale: 1; }
+  9.8% { scale: 0.84; }
+  12.6%, 100% { scale: 1; }
 }
 /* Instagram opens out of its icon */
 @keyframes demo-arrive {
-  0%, 6.5% { opacity: 0; scale: 0.25; }
-  9.3% { opacity: 1; scale: 1; }
+  0%, 10.5% { opacity: 0; scale: 0.25; }
+  13.3% { opacity: 1; scale: 1; }
   26.6% { opacity: 1; scale: 1; }
   29.4%, 100% { opacity: 0; scale: 1; }
 }
@@ -979,62 +979,62 @@ input[type="radio"] {
 
 /* ---- 3. it travels to the owner */
 @keyframes split-dot-y {
-  0%, 70.5% { top: 0; opacity: 0; }
-  72% { top: 0; opacity: 1; }
-  76.5% { top: 100%; opacity: 1; }
-  77.9%, 100% { top: 100%; opacity: 0; }
+  0%, 74.7% { top: 0; opacity: 0; }
+  76.2% { top: 0; opacity: 1; }
+  80.5% { top: 100%; opacity: 1; }
+  81.9%, 100% { top: 100%; opacity: 0; }
 }
 @keyframes split-dot-x {
-  0%, 70.5% { left: 0; opacity: 0; }
-  72% { left: 0; opacity: 1; }
-  76.5% { left: 100%; opacity: 1; }
-  77.9%, 100% { left: 100%; opacity: 0; }
+  0%, 74.7% { left: 0; opacity: 0; }
+  76.2% { left: 0; opacity: 1; }
+  80.5% { left: 100%; opacity: 1; }
+  81.9%, 100% { left: 100%; opacity: 0; }
 }
 
 /* ---- 4. the owner sees it */
 @keyframes demo-toast {
-  0%, 77.1% { opacity: 0; translate: 0 -12px; }
-  79.9%, 94.4% { opacity: 1; translate: 0 0; }
+  0%, 80.5% { opacity: 0; translate: 0 -12px; }
+  83.3%, 94.4% { opacity: 1; translate: 0 0; }
   97.2%, 100% { opacity: 0; translate: 0 -12px; }
 }
 @keyframes demo-slot-fill {
-  0%, 80.4% { scale: 0 1; }
-  83.2%, 94.4% { scale: 1 1; }
+  0%, 83.8% { scale: 0 1; }
+  86.6%, 94.4% { scale: 1 1; }
   97.2%, 100% { scale: 0 1; }
 }
 @keyframes demo-slot-text {
-  0%, 82.3% { opacity: 0; }
-  85.1%, 94.4% { opacity: 1; }
+  0%, 85.7% { opacity: 0; }
+  88.5%, 94.4% { opacity: 1; }
   97.2%, 100% { opacity: 0; }
 }
 /* the owner's label lights up as the booking lands */
 @keyframes demo-owner-label {
-  0%, 77.1% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
-  79.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
-  82.7%, 90.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
+  0%, 80.5% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  83.3% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
+  86.1%, 90.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
   93.7%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
 }
 @keyframes demo-owner-label-n {
-  0%, 77.1% { background-color: var(--accent); color: var(--accent-ink); }
-  79.9%, 90.9% { background-color: var(--accent-ink); color: var(--accent); }
+  0%, 80.5% { background-color: var(--accent); color: var(--accent-ink); }
+  83.3%, 90.9% { background-color: var(--accent-ink); color: var(--accent); }
   93.7%, 100% { background-color: var(--accent); color: var(--accent-ink); }
 }
 @keyframes demo-owner-glow {
-  0%, 77.1% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
-  79.9% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
-  82.7%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  0%, 80.5% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  83.3% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+  86.1%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
 }
 /* the laptop's Mail icon jumps and shows its badge as the email arrives */
 @keyframes demo-dockmail {
-  0%, 79% { translate: 0 0; }
-  81.4% { translate: 0 -14px; }
-  83.8% { translate: 0 0; }
-  85.2% { translate: 0 -7px; }
-  86.6%, 100% { translate: 0 0; }
+  0%, 82.4% { translate: 0 0; }
+  84.8% { translate: 0 -14px; }
+  87.2% { translate: 0 0; }
+  88.6% { translate: 0 -7px; }
+  90%, 100% { translate: 0 0; }
 }
 @keyframes demo-badge {
-  0%, 79.9% { opacity: 0; scale: 0.4; }
-  82.7%, 94.4% { opacity: 1; scale: 1; }
+  0%, 83.3% { opacity: 0; scale: 0.4; }
+  86.1%, 94.4% { opacity: 1; scale: 1; }
   97.2%, 100% { opacity: 0; scale: 1; }
 }
 

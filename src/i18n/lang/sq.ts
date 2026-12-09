@@ -808,5 +808,8 @@ const sq: Record<string, string> = {
   "9fef85bd": "Na dërgoni emrin e biznesit dhe shërbimet. Ne shtojmë gjithçka dhe ju dërgojmë një lidhje rezervimi të gatshme.",
   "9d5ad15f": "Nuk keni kohë? Ne i rregullojmë të gjitha, dhe ju merrni vetëm lidhjen.",
   "e6992902": "Klientët që lënë një email marrin një kujtesë. Më pak takime të humbura.",
+  "b30a8b85": "Ju · pronari",
+  "839a2597": "Rezervon nga telefoni",
+  "b7bb9b01": "Rezervimi është menjëherë në kalendarin tuaj",
 };
 export default sq;
