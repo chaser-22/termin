@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import type { Locale } from "@/i18n/dict";
+import { LOCALE_INFO } from "@/i18n/locales";
 
-const TAGS: Record<Locale, string> = { me: "sr-Latn-ME", en: "en" };
 
 /**
  * Keeps <html lang> (and optionally the tab title) in the visitor's language.
@@ -11,7 +11,7 @@ const TAGS: Record<Locale, string> = { me: "sr-Latn-ME", en: "en" };
  */
 export function HtmlLang({ locale, title }: { locale: Locale; title?: string }) {
   useEffect(() => {
-    document.documentElement.lang = TAGS[locale];
+    document.documentElement.lang = LOCALE_INFO[locale].tag;
     if (title) document.title = title;
   }, [locale, title]);
   return null;

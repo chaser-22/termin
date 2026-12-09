@@ -1,10 +1,12 @@
 // Curated brand colors a business can pick. Each has a light and a dark-mode
 // variant tuned for contrast against the app's ivory / near-black surfaces.
 
-type Shade = { accent: string; hover: string; soft: string; ink: string };
-export type Brand = { name: { me: string; en: string }; light: Shade; dark: Shade };
+import { localize, type Text } from "@/i18n/translate";
 
-export const BRANDS = {
+type Shade = { accent: string; hover: string; soft: string; ink: string };
+export type Brand = { name: Text; light: Shade; dark: Shade };
+
+export const BRANDS = localize<Record<"adriatic" | "noir" | "bordeaux" | "olive" | "cobalt" | "rose" | "gold", Brand>>({
   adriatic: {
     name: { me: "Jadran", en: "Adriatic" },
     light: { accent: "#0e5a63", hover: "#0a474e", soft: "#e2eeee", ink: "#ffffff" },
@@ -40,7 +42,7 @@ export const BRANDS = {
     light: { accent: "#87631a", hover: "#6d5014", soft: "#f5ecd8", ink: "#ffffff" },
     dark: { accent: "#e2bd6a", hover: "#eacb87", soft: "#33280f", ink: "#211703" },
   },
-} satisfies Record<string, Brand>;
+});
 
 export type BrandKey = keyof typeof BRANDS;
 export const BRAND_KEYS = Object.keys(BRANDS) as BrandKey[];

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowRight, Mail, MailCheck } from "lucide-react";
+import { MailCheck, Send } from "lucide-react";
 import { requestLoginLink, type LoginState } from "@/app/actions";
 import { CodeForm } from "@/components/CodeForm";
 import type { Dict } from "@/i18n/dict";
@@ -37,26 +37,18 @@ export function LoginForm({ t }: { t: Pick<Dict, "auth" | "common"> }) {
   }
 
   return (
-    <form action={action} className="space-y-4">
-      <div>
-        <label htmlFor="email" className="label font-mono text-[11.5px] uppercase tracking-[0.14em]">{t.auth.email}</label>
-        <div className="relative">
-          <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 size-[18px] -translate-y-1/2 text-muted" />
-          <input id="email" name="email" type="email" required autoFocus autoComplete="email" inputMode="email" className="input h-13 pl-11 text-base" placeholder="ime@salon.me" />
-        </div>
+    <form action={action} className="space-y-3">
+      <label htmlFor="email" className="sr-only">{t.auth.email}</label>
+      <div className="envelope-field flex h-14 items-center gap-2 rounded-full border border-line bg-surface-2 pl-5 pr-1.5 focus-within:border-accent">
+        <span aria-hidden className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-muted">{t.auth.to}</span>
+        <input id="email" name="email" type="email" required autoFocus autoComplete="email" inputMode="email" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted/70" placeholder="ime@salon.me" />
+        <button aria-label={t.auth.sendLink} disabled={pending} className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition-transform hover:scale-105 disabled:opacity-70 cursor-pointer">
+          {pending ? <span className="spinner" aria-hidden /> : <Send className="size-[18px]" />}
+        </button>
       </div>
       {state.status === "error" && <p className="text-sm text-danger animate-pop-in">{t.common.error}</p>}
       {state.status === "limited" && <p role="alert" className="text-sm text-danger animate-pop-in">{t.auth.tooMany}</p>}
-      <button className="btn-primary h-13 w-full justify-between rounded-2xl! text-base" disabled={pending}>
-        <span className="flex items-center gap-2">
-          {pending && <span className="spinner" aria-hidden />}
-          {pending ? t.common.loading : t.auth.sendLink}
-        </span>
-        <span className="flex items-center gap-3">
-          <span aria-hidden className="ticket-barcode" />
-          <ArrowRight className="size-4" />
-        </span>
-      </button>
+      <p className="text-center text-[13px] text-muted">{t.auth.arrivesSoon}</p>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 // One landing page per kind of business (/za/<slug>). Everything a dentist sees
 // is about dentists; everything a court owner sees is about courts.
 import type { Locale } from "@/i18n/dict";
+import { localize } from "@/i18n/translate";
 import type { BusinessType } from "@/lib/slug";
 import type { BrandKey } from "@/lib/brand";
 
@@ -32,7 +33,7 @@ export type Vertical = {
   arrive: { caption: Text };
 };
 
-export const VERTICALS: Vertical[] = [
+export const VERTICALS: Vertical[] = localize<Vertical[]>([
   {
     slug: "stomatolozi",
     arrive: { caption: { me: "Pacijent klikne link u vašem Instagram profilu", en: "A patient taps the link in your Instagram profile" } },
@@ -136,8 +137,8 @@ export const VERTICALS: Vertical[] = [
     },
     headline: { me: "Gosti zakazuju sami. Vi ostajete u miru.", en: "Guests book themselves. You stay calm." },
     sub: {
-      me: "Gosti biraju tretman i termin, na crnogorskom ili engleskom. Sobe i terapeuti nikad nisu duplo zauzeti.",
-      en: "Guests choose a treatment and a time, in Montenegrin or English. Rooms and therapists are never double-booked.",
+      me: "Gosti biraju tretman i termin na svom jeziku. Sobe i terapeuti nikad nisu duplo zauzeti.",
+      en: "Guests choose a treatment and a time in their own language. Rooms and therapists are never double-booked.",
     },
     mock: {
       initial: "W",
@@ -238,7 +239,7 @@ export const VERTICALS: Vertical[] = [
       pill: { day: { me: "Danas · Iznajmljivanje 1 sat", en: "Today · Rental 1 hour" }, time: "10:00" },
     },
   },
-];
+]);
 
 export function verticalBySlug(slug: string): Vertical | undefined {
   return VERTICALS.find((v) => v.slug === slug);

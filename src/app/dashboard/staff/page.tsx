@@ -13,6 +13,7 @@ import { CalendarOff, X } from "lucide-react";
 import { HoursForm, type DayHours } from "./HoursForm";
 import { Box, User } from "lucide-react";
 import { SubmitButton } from "@/components/SubmitButton";
+import { dayDot } from "@/i18n/locales";
 
 export default function StaffPage() {
   return (
@@ -28,7 +29,7 @@ export default function StaffPage() {
 function offRange(start: Date, end: Date, tz: string, t: Dict, locale: Locale) {
   const day = (key: string) => {
     const { d, m } = parseDateKey(key);
-    return locale === "me" ? `${d}. ${t.months[m - 1]}` : `${d} ${t.months[m - 1]}`;
+    return `${d}${dayDot(locale)} ${t.months[m - 1]}`;
   };
   const first = dateKeyOf(start, tz);
   if (minutesOfDay(start, tz) === 0 && minutesOfDay(end, tz) === 0) {

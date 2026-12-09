@@ -3,6 +3,7 @@
 // questions. The homepage shows one booking; this goes deeper. Only real, built
 // features go here.
 import type { Locale } from "@/i18n/dict";
+import { localize } from "@/i18n/translate";
 
 type Text = Record<Locale, string>;
 
@@ -49,7 +50,7 @@ export type IndustryPage = {
 };
 
 /** Section titles and small labels, the same on every industry page */
-export const PAGE_TEXT = {
+export const PAGE_TEXT = localize<Record<"todayTitle" | "todaySub" | "withTermin" | "newBooking" | "now" | "free" | "seeDay" | "tryTitle" | "trySub" | "faqTitle", Text>>({
   todayTitle: { me: "Ovako izgleda zakazivanje danas", en: "What booking looks like today" },
   todaySub: { me: "Dok radite, telefon ne prestaje.", en: "While you work, your phone doesn't stop." },
   withTermin: { me: "Isti termin, sa Terminom", en: "The same booking, with Termin" },
@@ -63,9 +64,9 @@ export const PAGE_TEXT = {
     en: "This is a real booking page in example mode. Pick a service and a time; nothing is saved.",
   },
   faqTitle: { me: "Česta pitanja", en: "Common questions" },
-} satisfies Record<string, Text>;
+});
 
-export const INDUSTRY_PAGES: Record<string, IndustryPage> = {
+export const INDUSTRY_PAGES: Record<string, IndustryPage> = localize<Record<string, IndustryPage>>({
   berbernice: {
     chat: [
       { from: "client", time: "14:02", text: { me: "Brate, imaš li nešto danas poslije 5?", en: "Hey, got anything today after 5?" } },
@@ -316,7 +317,7 @@ export const INDUSTRY_PAGES: Record<string, IndustryPage> = {
     chatCost: { me: "Pet poruka i skoro četiri sata, između jedne masaže i druge.", en: "Five messages and nearly four hours, between one massage and the next." },
     notice: { client: "Emma", service: { me: "Relaks masaža 60 min", en: "Relaxing massage 60 min" }, time: "18:00", col: 0 },
     calm: [
-      { me: "Gost sam vidi slobodne termine, na crnogorskom ili engleskom.", en: "Guests see the free times, in Montenegrin or English." },
+      { me: "Gost sam vidi slobodne termine, na svom jeziku.", en: "Guests see the free times, in their own language." },
       { me: "Vi dobijete email, a termin je već u kalendaru.", en: "You get an email, and the booking is already in your calendar." },
       { me: "Ne dopisujete se između tretmana.", en: "No messaging back and forth between treatments." },
     ],
@@ -354,7 +355,7 @@ export const INDUSTRY_PAGES: Record<string, IndustryPage> = {
       ],
     },
     faq: [
-      { q: { me: "Imamo goste iz inostranstva. Na kom je jeziku stranica?", en: "We have foreign guests. What language is the page in?" }, a: { me: "Na crnogorskom i engleskom. Gost bira jezik jednim dodirom.", en: "Montenegrin and English. Guests switch with one tap." } },
+      { q: { me: "Imamo goste iz inostranstva. Na kom je jeziku stranica?", en: "We have foreign guests. What language is the page in?" }, a: { me: "Na devet jezika, među njima engleski, njemački, italijanski i ruski. Gost bira jezik jednim dodirom.", en: "In nine languages, including English, German, Italian and Russian. Guests switch with one tap." } },
       { q: { me: "Treba mi vrijeme za pripremu sobe između gostiju.", en: "I need time to prepare the room between guests." }, a: { me: "Trajanje usluge podesite tako da uključi i pripremu, pa sljedeći termin počinje poslije toga.", en: "Set the service duration to include preparation, so the next booking starts after it." } },
       { q: { me: "Plaćaju li gosti online?", en: "Do guests pay online?" }, a: { me: "Ne. Termin samo zakazuje; naplaćujete na licu mjesta, kao i do sada.", en: "No. Termin only books; you charge on the spot, as you do now." } },
       { q: { me: "Radimo samo sezonski. Šta zimi?", en: "We're seasonal. What about winter?" }, a: { me: "Označite period kao neradan i u to vrijeme niko ne može zakazati.", en: "Mark the period as closed and nobody can book during it." } },
@@ -523,4 +524,4 @@ export const INDUSTRY_PAGES: Record<string, IndustryPage> = {
       { q: { me: "Radimo samo ljeti.", en: "We only work in summer." }, a: { me: "Van sezone označite period kao neradan i niko ne može rezervisati.", en: "Off season, mark the period as closed and nobody can book." } },
     ],
   },
-};
+});

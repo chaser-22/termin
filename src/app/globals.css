@@ -1546,3 +1546,13 @@ html[data-vt="theme"]::view-transition-new(root) {
   opacity: 0.55;
   background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px);
 }
+
+/* Login envelope: opaque, ringed and glowing so it reads as its own object over the busy week behind it. */
+.envelope {
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--bg) 70%, transparent),
+    0 0 90px 0 var(--glow-a), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent),
+    0 40px 80px -24px rgb(var(--shadow-color) / 0.55);
+}
+.envelope-seal { box-shadow: 0 0 0 5px var(--surface), 0 10px 24px -8px var(--accent); }
