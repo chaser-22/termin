@@ -319,7 +319,7 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
           <span className={title}>{labels.chooseService}</span>
           <span className="mt-2.5 flex flex-col gap-2">
             {preview.items.map((it, n) => (
-              <span key={it.name} className={`${n === 0 ? "bk-pick" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2.5`}>
+              <span key={it.name} className="relative block"><span className={`${n === 0 ? "bk-pick" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2.5`}>
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-[13.5px] font-semibold">{it.name}</span>
                   <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted tabular-nums">
@@ -329,6 +329,8 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
                 </span>
                 <span className="shrink-0 text-right text-[12.5px] font-semibold tabular-nums">{price(it.price)}</span>
                 {n === 0 && <span className="bk-tap bk-tap-1" />}
+              </span>
+              {n === 0 && <Finger n={1} at="left-[72%]" />}
               </span>
             ))}
           </span>
@@ -340,12 +342,14 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
           <span className="mt-1 block truncate text-[11.5px] text-muted">{service?.name}</span>
           <span className="mt-2.5 flex flex-col gap-2">
             {[preview.byResource ? labels.anyResource : labels.anyStaff, ...preview.cols].map((name, k) => (
-              <span key={name} className={`${k === 1 ? "bk-who" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2`}>
+              <span key={name} className="relative block"><span className={`${k === 1 ? "bk-who" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2`}>
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-bold text-accent">
                   {k === 0 ? <Users className="size-4" /> : name.charAt(0)}
                 </span>
                 <span className="truncate text-[13.5px] font-semibold">{name}</span>
                 {k === 1 && <span className="bk-tap bk-tap-2" />}
+              </span>
+              {k === 1 && <Finger n={2} at="left-[72%]" />}
               </span>
             ))}
           </span>
@@ -365,9 +369,11 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
           </span>
           <span className="mt-3 grid grid-cols-3 gap-1.5">
             {times.map(({ t, taken }) => (
-              <span key={t} className={`relative overflow-hidden rounded-xl py-2 text-center text-[13px] font-semibold tabular-nums ${taken ? "text-muted/50 line-through decoration-1" : t === time ? "bk-time border border-line/70" : "border border-line/70"}`}>
+              <span key={t} className="relative block"><span className={`relative block overflow-hidden rounded-xl py-2 text-center text-[13px] font-semibold tabular-nums ${taken ? "text-muted/50 line-through decoration-1" : t === time ? "bk-time border border-line/70" : "border border-line/70"}`}>
                 {t}
                 {t === time && <span className="bk-tap bk-tap-3" />}
+              </span>
+              {t === time && <Finger n={3} at="left-1/2" />}
               </span>
             ))}
           </span>
@@ -396,9 +402,12 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
               <span className="block truncate text-[10.5px] opacity-85">{day} · {price(service?.price)} · {who}</span>
               <span className="display block text-[19px] text-[var(--pill-time)] tabular-nums">{time}</span>
             </span>
+            <span className="relative flex shrink-0">
             <span className="bk-confirm relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-accent px-3.5 text-[13px] font-semibold text-accent-ink">
               {labels.confirm} <Check className="size-3.5" strokeWidth={3} />
               <span className="bk-tap bk-tap-4" />
+            </span>
+            <Finger n={4} at="left-1/2" />
             </span>
           </span>
         </span>
@@ -422,6 +431,17 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
         </span>
       </span>
     </span>
+  );
+}
+
+/** The fingertip that presses the tapped row, time or button of the booking page; each one
+ *  plays on its own keyframes (bk-finger-1..4), timed to that step's tap highlight. */
+function Finger({ n, at }: { n: number; at: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`bk-finger bk-finger-${n} pointer-events-none absolute ${at} top-1/2 z-10 -ml-[18px] -mt-[18px] block size-9 rounded-full bg-ink/25 ring-2 ring-ink/40`}
+    />
   );
 }
 

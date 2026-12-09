@@ -52,7 +52,7 @@ export function LanguageSwitch({ current, large, theme = true, id = "" }: { curr
           <ul
             role="listbox"
             aria-labelledby={`lang-button${id}`}
-            className="absolute right-0 top-full z-50 mt-2 w-44 origin-top-right overflow-hidden rounded-2xl border border-line bg-surface p-1 shadow-lift animate-pop-in"
+            className="absolute left-0 top-full z-50 mt-2 grid w-[22rem] max-w-[calc(100vw-1.5rem)] origin-top-left grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-2 shadow-lift animate-pop-in max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto max-sm:max-w-none max-sm:grid-cols-2"
           >
             {LOCALES.map((l) => (
               <li key={l} role="option" aria-selected={l === current}>
@@ -63,10 +63,10 @@ export function LanguageSwitch({ current, large, theme = true, id = "" }: { curr
                     setOpen(false);
                     if (l !== current) start(() => setLanguage(l));
                   }}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer ${l === current ? "bg-accent-soft font-semibold text-accent" : "text-ink hover:bg-surface-2"}`}
+                  className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border px-2 text-center text-[14px] transition-colors cursor-pointer ${l === current ? "border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-accent-soft font-semibold text-accent" : "border-line/70 text-ink hover:border-ink/30 hover:bg-surface-2"}`}
                 >
                   {LOCALE_INFO[l].name}
-                  {l === current && <Check aria-hidden className="size-4" />}
+                  {l === current && <Check aria-hidden className="size-3.5 shrink-0" />}
                 </button>
               </li>
             ))}
