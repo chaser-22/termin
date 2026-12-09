@@ -725,6 +725,7 @@ input[type="radio"] {
 .demo-hand,
 .demo-phone,
 .demo-qrframe,
+.bk-finger,
 .split-dot {
   opacity: 0;
   pointer-events: none;
@@ -759,7 +760,7 @@ input[type="radio"] {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .swipe-card[aria-current] :is(.demo-arrive, .demo-badge, .demo-dockmail, .demo-home, .demo-hand, .demo-ig, .demo-phone, .demo-qrframe, .bk-progress, .bk-s1, .bk-s2, .bk-s3, .bk-s4, .bk-s5, .bk-pick, .bk-who, .bk-time, .bk-f1, .bk-f2, .bk-f3, .bk-confirm, .bk-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
+  .swipe-card[aria-current] :is(.demo-arrive, .demo-badge, .demo-dockmail, .demo-home, .demo-hand, .demo-ig, .demo-phone, .demo-qrframe, .bk-finger, .bk-progress, .bk-s1, .bk-s2, .bk-s3, .bk-s4, .bk-s5, .bk-pick, .bk-who, .bk-time, .bk-f1, .bk-f2, .bk-f3, .bk-confirm, .bk-check, .split-dot, .demo-toast, .demo-slot-fill, .demo-slot-text, .demo-owner-panel) {
     animation-duration: var(--loop);
     animation-iteration-count: infinite;
     animation-timing-function: var(--ease-out-soft);
@@ -796,6 +797,10 @@ input[type="radio"] {
   .swipe-card[aria-current] .bk-f2 { animation-name: bk-f2; }
   .swipe-card[aria-current] .bk-confirm { animation-name: bk-confirm; }
   .swipe-card[aria-current] .bk-check { animation-name: bk-check; }
+  .swipe-card[aria-current] .bk-finger-1 { animation-name: bk-finger-1; }
+  .swipe-card[aria-current] .bk-finger-2 { animation-name: bk-finger-2; }
+  .swipe-card[aria-current] .bk-finger-3 { animation-name: bk-finger-3; }
+  .swipe-card[aria-current] .bk-finger-4 { animation-name: bk-finger-4; }
   .swipe-card[aria-current] .bk-tap-1 { animation-name: bk-tap-1; }
   .swipe-card[aria-current] .bk-tap-2 { animation-name: bk-tap-2; }
   .swipe-card[aria-current] .bk-tap-3 { animation-name: bk-tap-3; }
@@ -831,9 +836,9 @@ input[type="radio"] {
 
 /* ---- 1. the client opens Instagram from the home screen, then taps the bio link */
 @keyframes demo-home {
-  0%, 26.4% { opacity: 1; }
-  29.2%, 96.9% { opacity: 0; }
-  99.7%, 100% { opacity: 1; }
+  0%, 19.7% { opacity: 1; }
+  22.5%, 94.4% { opacity: 0; }
+  97.2%, 100% { opacity: 1; }
 }
 @keyframes demo-hand {
   0%, 6.3% { opacity: 0; translate: 46px 64px; scale: 1; }
@@ -851,190 +856,220 @@ input[type="radio"] {
 @keyframes demo-arrive {
   0%, 10.5% { opacity: 0; scale: 0.25; }
   13.3% { opacity: 1; scale: 1; }
-  26.6% { opacity: 1; scale: 1; }
-  29.4%, 100% { opacity: 0; scale: 1; }
+  19.9% { opacity: 1; scale: 1; }
+  22.7%, 100% { opacity: 0; scale: 1; }
 }
 /* the fingertip lands on the bio link and presses it */
 @keyframes demo-phone {
-  0%, 14.7% { opacity: 0; translate: 22px 40px; scale: 1; }
-  17.5%, 20.1% { opacity: 1; translate: 0 0; scale: 1; }
-  20.8% { opacity: 1; translate: 0 0; scale: 0.8; }
-  21.5%, 26.6% { opacity: 1; translate: 0 0; scale: 1; }
-  29.4%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+  0%, 13.3% { opacity: 0; translate: 22px 40px; scale: 1; }
+  16.1% { opacity: 1; translate: 0 0; scale: 1; }
+  16.8% { opacity: 1; translate: 0 0; scale: 0.8; }
+  17.5%, 19.9% { opacity: 1; translate: 0 0; scale: 1; }
+  22.7%, 100% { opacity: 0; translate: 0 0; scale: 1; }
 }
 /* the link lights up as it is tapped */
 @keyframes demo-qrframe {
-  0%, 20.5% { opacity: 0; scale: 1.08; }
-  23.3%, 27.2% { opacity: 1; scale: 1; }
-  30%, 100% { opacity: 0; scale: 1; }
+  0%, 16.6% { opacity: 0; scale: 1.08; }
+  19.4%, 20.2% { opacity: 1; scale: 1; }
+  23%, 100% { opacity: 0; scale: 1; }
 }
 
 /* ---- 2. the booking page, exactly as the real one asks: service, who or which room,
    day and time, then name and phone (required) and email (optional, so the reminder
    can go by email), and the confirmation page. */
 @keyframes bk-progress {
-  0%, 37.4% { scale: 0.25 1; }
-  40.2%, 46% { scale: 0.5 1; }
-  48.8%, 53.3% { scale: 0.75 1; }
-  56.1%, 94.4% { scale: 1 1; }
-  97.2%, 100% { scale: 0.25 1; }
+  0%, 30.5% { scale: 0.25 1; }
+  33.3%, 39.1% { scale: 0.5 1; }
+  41.9%, 46.4% { scale: 0.75 1; }
+  49.2%, 97.2% { scale: 1 1; }
+  97.3%, 100% { scale: 0.25 1; }
 }
 @keyframes bk-s1 {
-  0%, 37.4% { opacity: 1; translate: 0 0; }
-  40.2%, 96% { opacity: 0; translate: -28px 0; }
-  98.8%, 100% { opacity: 1; translate: 0 0; }
+  0%, 30.5% { opacity: 1; translate: 0 0; }
+  33.3%, 97.4% { opacity: 0; translate: -28px 0; }
+  97.5%, 100% { opacity: 1; translate: 0 0; }
 }
 @keyframes bk-pick {
-  0%, 33.9% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
-  35.3%, 39.3% { border-color: var(--accent); background-color: var(--accent-soft); }
-  40.7%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+  0%, 27% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+  28.4%, 32.4% { border-color: var(--accent); background-color: var(--accent-soft); }
+  33.8%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
 }
 @keyframes bk-tap-1 {
-  0%, 33.4% { opacity: 0; scale: 0.9; }
-  34.1% { opacity: 0.3; scale: 1; }
-  36.9%, 100% { opacity: 0; scale: 1.04; }
+  0%, 26.5% { opacity: 0; scale: 0.9; }
+  27.2% { opacity: 0.3; scale: 1; }
+  30%, 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes bk-s2 {
-  0%, 38.3% { opacity: 0; translate: 28px 0; }
-  41.1%, 46% { opacity: 1; translate: 0 0; }
-  48.8%, 100% { opacity: 0; translate: -28px 0; }
+  0%, 31.4% { opacity: 0; translate: 28px 0; }
+  34.2%, 39.1% { opacity: 1; translate: 0 0; }
+  41.9%, 100% { opacity: 0; translate: -28px 0; }
 }
 @keyframes bk-who {
-  0%, 43% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
-  44.4%, 47.5% { border-color: var(--accent); background-color: var(--accent-soft); }
-  48.9%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+  0%, 36.1% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+  37.5%, 40.6% { border-color: var(--accent); background-color: var(--accent-soft); }
+  42%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
 }
 @keyframes bk-tap-2 {
-  0%, 42.5% { opacity: 0; scale: 0.9; }
-  43.2% { opacity: 0.3; scale: 1; }
-  46% , 100% { opacity: 0; scale: 1.04; }
+  0%, 35.6% { opacity: 0; scale: 0.9; }
+  36.3% { opacity: 0.3; scale: 1; }
+  39.1%, 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes bk-s3 {
-  0%, 46.9% { opacity: 0; translate: 28px 0; }
-  49.7%, 53.3% { opacity: 1; translate: 0 0; }
-  56.1%, 100% { opacity: 0; translate: -28px 0; }
+  0%, 40% { opacity: 0; translate: 28px 0; }
+  42.8%, 46.4% { opacity: 1; translate: 0 0; }
+  49.2%, 100% { opacity: 0; translate: -28px 0; }
 }
 @keyframes bk-time {
-  0%, 50.9% { background-color: transparent; color: inherit; border-color: color-mix(in srgb, var(--line) 70%, transparent); }
-  52.3%, 100% { background-color: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  0%, 44% { background-color: transparent; color: inherit; border-color: color-mix(in srgb, var(--line) 70%, transparent); }
+  45.4%, 100% { background-color: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 }
 @keyframes bk-tap-3 {
-  0%, 50.5% { opacity: 0; scale: 0.9; }
-  51.2% { opacity: 0.45; scale: 1; }
-  53.3%, 100% { opacity: 0; scale: 1.04; }
+  0%, 43.6% { opacity: 0; scale: 0.9; }
+  44.3% { opacity: 0.45; scale: 1; }
+  46.4%, 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes bk-s4 {
-  0%, 54.2% { opacity: 0; translate: 28px 0; }
-  57%, 73.8% { opacity: 1; translate: 0 0; }
-  76.6%, 100% { opacity: 0; translate: -28px 0; }
+  0%, 47.3% { opacity: 0; translate: 28px 0; }
+  50.1%, 66.9% { opacity: 1; translate: 0 0; }
+  69.7%, 100% { opacity: 0; translate: -28px 0; }
 }
 /* each field lights up while it is typed into; the note stays empty (it is optional) */
 @keyframes bk-f1 {
-  0%, 57.1% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
-  57.3%, 61.2% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
-  61.4%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  0%, 50.2% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  50.4%, 54.3% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  54.5%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
 }
 @keyframes bk-f1-text {
-  0%, 57.4% { clip-path: inset(0 100% 0 0); }
-  60.7%, 100% { clip-path: inset(0 0 0 0); }
+  0%, 50.5% { clip-path: inset(0 100% 0 0); }
+  53.8%, 100% { clip-path: inset(0 0 0 0); }
 }
 @keyframes bk-f2 {
-  0%, 61.2% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
-  61.4%, 65.4% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
-  65.6%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  0%, 54.3% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  54.5%, 58.5% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  58.7%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
 }
 @keyframes bk-f2-text {
-  0%, 61.6% { clip-path: inset(0 100% 0 0); }
-  64.9%, 100% { clip-path: inset(0 0 0 0); }
+  0%, 54.7% { clip-path: inset(0 100% 0 0); }
+  58%, 100% { clip-path: inset(0 0 0 0); }
 }
 @keyframes bk-f3 {
-  0%, 65.4% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
-  65.6%, 69.6% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
-  69.8%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  0%, 58.5% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  58.7%, 62.7% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  62.9%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
 }
 @keyframes bk-f3-text {
-  0%, 65.9% { clip-path: inset(0 100% 0 0); }
-  69.2%, 100% { clip-path: inset(0 0 0 0); }
+  0%, 59% { clip-path: inset(0 100% 0 0); }
+  62.3%, 100% { clip-path: inset(0 0 0 0); }
 }
 @keyframes bk-confirm {
-  0%, 71.5% { scale: 1; }
-  72.2% { scale: 0.95; }
-  72.9%, 100% { scale: 1; }
+  0%, 64.6% { scale: 1; }
+  65.3% { scale: 0.95; }
+  66%, 100% { scale: 1; }
 }
 @keyframes bk-tap-4 {
-  0%, 71.5% { opacity: 0; scale: 0.9; }
-  72.2% { opacity: 0.25; scale: 1; }
-  74.3%, 100% { opacity: 0; scale: 1.04; }
+  0%, 64.6% { opacity: 0; scale: 0.9; }
+  65.3% { opacity: 0.25; scale: 1; }
+  67.4%, 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes bk-s5 {
-  0%, 74.7% { opacity: 0; translate: 0 14px; }
-  77.5%, 94.4% { opacity: 1; translate: 0 0; }
-  97.2%, 100% { opacity: 0; translate: 0 0; }
+  0%, 67.8% { opacity: 0; translate: 0 14px; }
+  70.6%, 97.2% { opacity: 1; translate: 0 0; }
+  97.3%, 100% { opacity: 0; translate: 0 0; }
 }
 @keyframes bk-check {
-  0%, 76.2% { scale: 0.4; }
-  79% { scale: 1.12; }
-  81.8%, 100% { scale: 1; }
+  0%, 69.3% { scale: 0.4; }
+  72.1% { scale: 1.12; }
+  74.9%, 100% { scale: 1; }
+}
+
+/* the fingertip on each booking step, arriving as the step shows and pressing as it lights up */
+@keyframes bk-finger-1 {
+  0%, 23.7% { opacity: 0; translate: 46px 40px; scale: 1; }
+  26.5% { opacity: 1; translate: 0 0; scale: 1; }
+  27.2% { opacity: 1; translate: 0 0; scale: 0.8; }
+  27.9%, 33.3% { opacity: 1; translate: 0 0; scale: 1; }
+  33.4%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+}
+@keyframes bk-finger-2 {
+  0%, 32.8% { opacity: 0; translate: 46px 40px; scale: 1; }
+  35.6% { opacity: 1; translate: 0 0; scale: 1; }
+  36.3% { opacity: 1; translate: 0 0; scale: 0.8; }
+  37%, 41.9% { opacity: 1; translate: 0 0; scale: 1; }
+  42%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+}
+@keyframes bk-finger-3 {
+  0%, 40.8% { opacity: 0; translate: 40px 46px; scale: 1; }
+  43.6% { opacity: 1; translate: 0 0; scale: 1; }
+  44.3% { opacity: 1; translate: 0 0; scale: 0.8; }
+  45%, 49.2% { opacity: 1; translate: 0 0; scale: 1; }
+  49.3%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+}
+@keyframes bk-finger-4 {
+  0%, 61.8% { opacity: 0; translate: 30px 40px; scale: 1; }
+  64.6% { opacity: 1; translate: 0 0; scale: 1; }
+  65.3% { opacity: 1; translate: 0 0; scale: 0.8; }
+  66%, 69.7% { opacity: 1; translate: 0 0; scale: 1; }
+  69.8%, 100% { opacity: 0; translate: 0 0; scale: 1; }
 }
 
 /* ---- 3. it travels to the owner */
 @keyframes split-dot-y {
-  0%, 74.7% { top: 0; opacity: 0; }
-  76.2% { top: 0; opacity: 1; }
-  80.5% { top: 100%; opacity: 1; }
-  81.9%, 100% { top: 100%; opacity: 0; }
+  0%, 67.8% { top: 0; opacity: 0; }
+  69.3% { top: 0; opacity: 1; }
+  73.6% { top: 100%; opacity: 1; }
+  75%, 100% { top: 100%; opacity: 0; }
 }
 @keyframes split-dot-x {
-  0%, 74.7% { left: 0; opacity: 0; }
-  76.2% { left: 0; opacity: 1; }
-  80.5% { left: 100%; opacity: 1; }
-  81.9%, 100% { left: 100%; opacity: 0; }
+  0%, 67.8% { left: 0; opacity: 0; }
+  69.3% { left: 0; opacity: 1; }
+  73.6% { left: 100%; opacity: 1; }
+  75%, 100% { left: 100%; opacity: 0; }
 }
 
 /* ---- 4. the owner sees it */
 @keyframes demo-toast {
-  0%, 80.5% { opacity: 0; translate: 0 -12px; }
-  83.3%, 94.4% { opacity: 1; translate: 0 0; }
+  0%, 73.6% { opacity: 0; translate: 0 -12px; }
+  76.4%, 94.4% { opacity: 1; translate: 0 0; }
   97.2%, 100% { opacity: 0; translate: 0 -12px; }
 }
 @keyframes demo-slot-fill {
-  0%, 83.8% { scale: 0 1; }
-  86.6%, 94.4% { scale: 1 1; }
+  0%, 76.9% { scale: 0 1; }
+  79.7%, 94.4% { scale: 1 1; }
   97.2%, 100% { scale: 0 1; }
 }
 @keyframes demo-slot-text {
-  0%, 85.7% { opacity: 0; }
-  88.5%, 94.4% { opacity: 1; }
+  0%, 78.8% { opacity: 0; }
+  81.6%, 94.4% { opacity: 1; }
   97.2%, 100% { opacity: 0; }
 }
 /* the owner's label lights up as the booking lands */
 @keyframes demo-owner-label {
-  0%, 80.5% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
-  83.3% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
-  86.1%, 90.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
-  93.7%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  0%, 73.6% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  76.4% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
+  79.2%, 84% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
+  86.8%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
 }
 @keyframes demo-owner-label-n {
-  0%, 80.5% { background-color: var(--accent); color: var(--accent-ink); }
-  83.3%, 90.9% { background-color: var(--accent-ink); color: var(--accent); }
-  93.7%, 100% { background-color: var(--accent); color: var(--accent-ink); }
+  0%, 73.6% { background-color: var(--accent); color: var(--accent-ink); }
+  76.4%, 84% { background-color: var(--accent-ink); color: var(--accent); }
+  86.8%, 100% { background-color: var(--accent); color: var(--accent-ink); }
 }
 @keyframes demo-owner-glow {
-  0%, 80.5% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
-  83.3% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
-  86.1%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  0%, 73.6% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  76.4% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+  79.2%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
 }
 /* the laptop's Mail icon jumps and shows its badge as the email arrives */
 @keyframes demo-dockmail {
-  0%, 82.4% { translate: 0 0; }
-  84.8% { translate: 0 -14px; }
-  87.2% { translate: 0 0; }
-  88.6% { translate: 0 -7px; }
-  90%, 100% { translate: 0 0; }
+  0%, 75.5% { translate: 0 0; }
+  77.9% { translate: 0 -14px; }
+  80.3% { translate: 0 0; }
+  81.7% { translate: 0 -7px; }
+  83.1%, 100% { translate: 0 0; }
 }
 @keyframes demo-badge {
-  0%, 83.3% { opacity: 0; scale: 0.4; }
-  86.1%, 94.4% { opacity: 1; scale: 1; }
+  0%, 76.4% { opacity: 0; scale: 0.4; }
+  79.2%, 94.4% { opacity: 1; scale: 1; }
   97.2%, 100% { opacity: 0; scale: 1; }
 }
 
