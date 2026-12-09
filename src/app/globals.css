@@ -1022,7 +1022,7 @@ input[type="radio"] {
 @keyframes demo-owner-glow {
   0%, 77.1% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
   79.9% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
-  90.9%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+  82.7%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
 }
 /* the laptop's Mail icon jumps and shows its badge as the email arrives */
 @keyframes demo-dockmail {

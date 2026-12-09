@@ -22,9 +22,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL ?? "https://termin-ten.vercel.app"),
   title: { default: "Termin — online zakazivanje", template: "%s · Termin" },
   description: "Online zakazivanje za salone, berbernice i ordinacije u Crnoj Gori.",
   applicationName: "Termin",
+  openGraph: {
+    type: "website",
+    siteName: "Termin",
+    locale: "sr_ME",
+    title: "Termin — online zakazivanje",
+    description: "Manje poziva. Više termina. Klijenti sami zakazuju dok vi radite.",
+  },
+  twitter: { card: "summary_large_image", title: "Termin — online zakazivanje", description: "Manje poziva. Više termina." },
   appleWebApp: { capable: true, title: "Termin", statusBarStyle: "default" },
 };
 
