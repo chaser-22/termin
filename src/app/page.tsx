@@ -1,4 +1,5 @@
 import { Fragment, Suspense, type CSSProperties } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
@@ -14,6 +15,8 @@ import { PillHeader } from "./PillHeader";
 import { IndustryCarousel, type CarouselCard } from "./IndustryCarousel";
 import { demoLabels, demoPreview, ownPreview } from "./demoData";
 import { brandCss } from "@/lib/brand";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (

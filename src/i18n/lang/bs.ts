@@ -799,5 +799,6 @@ const bs: Record<string, string> = {
   "14eba173": "Podesimo mi za vas",
   "9fef85bd": "Pošaljite nam naziv i usluge. Mi dodamo sve i pošaljemo vam gotov link za zakazivanje.",
   "9d5ad15f": "Nemate vremena? Podesimo sve za vas, a vi samo dobijete link.",
+  "e6992902": "Klijent koji ostavi email dobije podsjetnik. Manje propuštenih termina.",
 };
 export default bs;

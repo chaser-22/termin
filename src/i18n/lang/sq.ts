@@ -807,5 +807,6 @@ const sq: Record<string, string> = {
   "14eba173": "Ne e konfigurojmë për ju",
   "9fef85bd": "Na dërgoni emrin e biznesit dhe shërbimet. Ne shtojmë gjithçka dhe ju dërgojmë një lidhje rezervimi të gatshme.",
   "9d5ad15f": "Nuk keni kohë? Ne i rregullojmë të gjitha, dhe ju merrni vetëm lidhjen.",
+  "e6992902": "Klientët që lënë një email marrin një kujtesë. Më pak takime të humbura.",
 };
 export default sq;

@@ -15,7 +15,7 @@ export const FEATURES: Record<Locale, Copy> = extend<Copy>({
   me: {
     title: "Šta još dobijate",
     items: [
-      { kind: "reminder", title: "Podsjetnik dan ranije", body: "Klijent dobije podsjetnik emailom. Manje propuštenih termina." },
+      { kind: "reminder", title: "Podsjetnik dan ranije", body: "Klijent koji ostavi email dobije podsjetnik. Manje propuštenih termina." },
       { kind: "cancel", title: "Otkazivanje bez poziva", body: "Klijent otkaže preko svog linka, a termin se odmah oslobodi." },
       { kind: "phone", title: "Termini preko telefona", body: "Ono što dogovorite telefonom upišete u isti kalendar." },
       { kind: "staff", title: "Raspored za svakog zaposlenog", body: "Svako ima svoje radno vrijeme i pauze." },
@@ -27,7 +27,7 @@ export const FEATURES: Record<Locale, Copy> = extend<Copy>({
   en: {
     title: "What else you get",
     items: [
-      { kind: "reminder", title: "A reminder the day before", body: "Clients get a reminder by email. Fewer missed appointments." },
+      { kind: "reminder", title: "A reminder the day before", body: "Clients who leave an email get a reminder. Fewer missed appointments." },
       { kind: "cancel", title: "Cancelling without a call", body: "Clients cancel from their link and the slot frees up right away." },
       { kind: "phone", title: "Phone bookings too", body: "Add what you arrange by phone to the same calendar." },
       { kind: "staff", title: "A schedule for everyone", body: "Each person has their own hours and breaks." },
