@@ -814,5 +814,8 @@ const de: Record<string, string> = {
   "9fef85bd": "Senden Sie uns Ihren Namen und Ihre Leistungen. Wir tragen alles ein und schicken Ihnen einen fertigen Buchungslink.",
   "9d5ad15f": "Keine Zeit? Wir richten alles für Sie ein, und Sie bekommen nur den Link.",
   "e6992902": "Kunden, die eine E-Mail angeben, bekommen eine Erinnerung. Weniger verpasste Termine.",
+  "b30a8b85": "Sie · der Inhaber",
+  "839a2597": "Bucht vom Handy",
+  "b7bb9b01": "Der Termin ist sofort in Ihrem Kalender",
 };
 export default de;

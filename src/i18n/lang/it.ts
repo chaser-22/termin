@@ -809,5 +809,8 @@ const it: Record<string, string> = {
   "9fef85bd": "Mandaci il nome della tua attività e i servizi. Aggiungiamo tutto noi e ti inviamo un link di prenotazione pronto.",
   "9d5ad15f": "Non hai tempo? Configuriamo tutto noi, e tu ricevi solo il link.",
   "e6992902": "I clienti che lasciano un'email ricevono un promemoria. Meno appuntamenti saltati.",
+  "b30a8b85": "Tu · il titolare",
+  "839a2597": "Prenota dal telefono",
+  "b7bb9b01": "La prenotazione è subito nel tuo calendario",
 };
 export default it;

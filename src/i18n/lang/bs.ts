@@ -800,5 +800,8 @@ const bs: Record<string, string> = {
   "9fef85bd": "Pošaljite nam naziv i usluge. Mi dodamo sve i pošaljemo vam gotov link za zakazivanje.",
   "9d5ad15f": "Nemate vremena? Podesimo sve za vas, a vi samo dobijete link.",
   "e6992902": "Klijent koji ostavi email dobije podsjetnik. Manje propuštenih termina.",
+  "b30a8b85": "Vi · vlasnik",
+  "839a2597": "Zakazuje s telefona",
+  "b7bb9b01": "Termin je odmah u vašem kalendaru",
 };
 export default bs;
