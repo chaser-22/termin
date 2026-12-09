@@ -9,7 +9,11 @@ type Copy = {
   /** privacy: the answer ends with a link to the privacy page */
   faq: { q: string; a: string; privacy?: boolean }[];
   privacyMore: string;
-  setUpForYou: string;
+  selfTitle: string;
+  selfBody: string;
+  forYouTitle: string;
+  forYouBody: string;
+  stepsNote: string;
 };
 
 export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
@@ -44,7 +48,11 @@ export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
       },
     ],
     privacyMore: "Više u politici privatnosti",
-    setUpForYou: "Ili nam pišite i podesimo sve za vas",
+    selfTitle: "Podesite sami",
+    selfBody: "Za par minuta: usluge i radno vrijeme su već predloženi za vašu djelatnost.",
+    forYouTitle: "Podesimo mi za vas",
+    forYouBody: "Pošaljite nam naziv i usluge. Mi dodamo sve i pošaljemo vam gotov link za zakazivanje.",
+    stepsNote: "Nemate vremena? Podesimo sve za vas, a vi samo dobijete link.",
   },
   en: {
     steps: ["Add your services and hours", "Share your link"],
@@ -77,6 +85,10 @@ export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
       },
     ],
     privacyMore: "More in the privacy policy",
-    setUpForYou: "Or message us and we'll set it all up for you",
+    selfTitle: "Set it up yourself",
+    selfBody: "A few minutes: services and hours are already suggested for your business.",
+    forYouTitle: "We set it up for you",
+    forYouBody: "Send us your business name and services. We add everything and send you a ready booking link.",
+    stepsNote: "No time? We set everything up for you, and you just get the link.",
   },
 });

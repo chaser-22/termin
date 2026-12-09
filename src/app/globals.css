@@ -825,213 +825,217 @@ input[type="radio"] {
   from { opacity: 0; }
 }
 
+/* One rhythm for the whole loop: every move, fade and slide takes 2.8% of the loop
+   (0.6 s) with the same easing; presses and field highlights are quick (0.7-1.4%),
+   typing runs at one pace. Times below are % of the loop. */
+
 /* ---- 1. the client opens Instagram from the home screen, then taps the bio link */
 @keyframes demo-home {
   0%, 26.4% { opacity: 1; }
-  28.7%, 96.9% { opacity: 0; }
-  100% { opacity: 1; }
+  29.2%, 96.9% { opacity: 0; }
+  99.7%, 100% { opacity: 1; }
 }
 @keyframes demo-hand {
   0%, 2.3% { opacity: 0; translate: 46px 64px; scale: 1; }
-  6% { opacity: 1; translate: 0 0; scale: 1; }
-  6.8% { opacity: 1; translate: 0 0; scale: 0.8; }
-  8.2% { opacity: 1; translate: 0 0; scale: 1; }
-  9.9%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+  5.1% { opacity: 1; translate: 0 0; scale: 1; }
+  5.8% { opacity: 1; translate: 0 0; scale: 0.8; }
+  6.5% { opacity: 1; translate: 0 0; scale: 1; }
+  9.3%, 100% { opacity: 0; translate: 0 0; scale: 1; }
 }
 @keyframes demo-ig {
-  0%, 6.2% { scale: 1; }
-  7% { scale: 0.84; }
-  9.3%, 100% { scale: 1; }
+  0%, 5.1% { scale: 1; }
+  5.8% { scale: 0.84; }
+  8.6%, 100% { scale: 1; }
 }
 /* Instagram opens out of its icon */
 @keyframes demo-arrive {
-  0%, 8.3% { opacity: 0; scale: 0.25; }
-  10.8% { opacity: 1; scale: 1; }
+  0%, 6.5% { opacity: 0; scale: 0.25; }
+  9.3% { opacity: 1; scale: 1; }
   26.6% { opacity: 1; scale: 1; }
-  28.5%, 100% { opacity: 0; scale: 1; }
+  29.4%, 100% { opacity: 0; scale: 1; }
 }
 /* the fingertip lands on the bio link and presses it */
 @keyframes demo-phone {
   0%, 14.7% { opacity: 0; translate: 22px 40px; scale: 1; }
-  20.1% { opacity: 1; translate: 0 0; scale: 1; }
-  21.9% { opacity: 1; translate: 0 0; scale: 0.8; }
-  23.9%, 26.6% { opacity: 1; translate: 0 0; scale: 1; }
-  28.5%, 100% { opacity: 0; translate: 0 0; scale: 1; }
+  17.5%, 20.1% { opacity: 1; translate: 0 0; scale: 1; }
+  20.8% { opacity: 1; translate: 0 0; scale: 0.8; }
+  21.5%, 26.6% { opacity: 1; translate: 0 0; scale: 1; }
+  29.4%, 100% { opacity: 0; translate: 0 0; scale: 1; }
 }
 /* the link lights up as it is tapped */
 @keyframes demo-qrframe {
-  0%, 21.3% { opacity: 0; scale: 1.08; }
+  0%, 20.5% { opacity: 0; scale: 1.08; }
   23.3%, 27.2% { opacity: 1; scale: 1; }
-  29.6%, 100% { opacity: 0; scale: 1; }
+  30%, 100% { opacity: 0; scale: 1; }
 }
 
 /* ---- 2. the booking page, exactly as the real one asks: service, who or which room,
    day and time, then name and phone (required) and email (optional, so the reminder
-   can go by email), and the confirmation page. Times below are in seconds of the loop. */
+   can go by email), and the confirmation page. */
 @keyframes bk-progress {
-  0%, 39.3% { scale: 0.25 1; }
-  40.2%, 47.2% { scale: 0.5 1; }
-  48.1%, 55.1% { scale: 0.75 1; }
-  56.1%, 96.7% { scale: 1 1; }
-  98.1%, 100% { scale: 0.25 1; }
+  0%, 37.4% { scale: 0.25 1; }
+  40.2%, 46% { scale: 0.5 1; }
+  48.8%, 53.3% { scale: 0.75 1; }
+  56.1%, 94.4% { scale: 1 1; }
+  97.2%, 100% { scale: 0.25 1; }
 }
 @keyframes bk-s1 {
   0%, 37.4% { opacity: 1; translate: 0 0; }
-  39.3%, 97.2% { opacity: 0; translate: -28px 0; }
-  98.6%, 100% { opacity: 1; translate: 0 0; }
+  40.2%, 96% { opacity: 0; translate: -28px 0; }
+  98.8%, 100% { opacity: 1; translate: 0 0; }
 }
 @keyframes bk-pick {
   0%, 33.9% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
-  34.8%, 39.3% { border-color: var(--accent); background-color: var(--accent-soft); }
-  40.2%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+  35.3%, 39.3% { border-color: var(--accent); background-color: var(--accent-soft); }
+  40.7%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
 }
 @keyframes bk-tap-1 {
   0%, 33.4% { opacity: 0; scale: 0.9; }
   34.1% { opacity: 0.3; scale: 1; }
-  37.1%, 100% { opacity: 0; scale: 1.04; }
+  36.9%, 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes bk-s2 {
   0%, 38.3% { opacity: 0; translate: 28px 0; }
-  40.2%, 45.3% { opacity: 1; translate: 0 0; }
-  47.2%, 100% { opacity: 0; translate: -28px 0; }
+  41.1%, 46% { opacity: 1; translate: 0 0; }
+  48.8%, 100% { opacity: 0; translate: -28px 0; }
 }
 @keyframes bk-who {
   0%, 43% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
-  43.9%, 47.2% { border-color: var(--accent); background-color: var(--accent-soft); }
-  48.1%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+  44.4%, 47.5% { border-color: var(--accent); background-color: var(--accent-soft); }
+  48.9%, 100% { border-color: color-mix(in srgb, var(--line) 60%, transparent); background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
 }
 @keyframes bk-tap-2 {
   0%, 42.5% { opacity: 0; scale: 0.9; }
   43.2% { opacity: 0.3; scale: 1; }
-  46.3%, 100% { opacity: 0; scale: 1.04; }
+  46% , 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes bk-s3 {
-  0%, 46.3% { opacity: 0; translate: 28px 0; }
-  48.1%, 53.3% { opacity: 1; translate: 0 0; }
-  55.1%, 100% { opacity: 0; translate: -28px 0; }
+  0%, 46.9% { opacity: 0; translate: 28px 0; }
+  49.7%, 53.3% { opacity: 1; translate: 0 0; }
+  56.1%, 100% { opacity: 0; translate: -28px 0; }
 }
 @keyframes bk-time {
   0%, 50.9% { background-color: transparent; color: inherit; border-color: color-mix(in srgb, var(--line) 70%, transparent); }
-  51.9%, 100% { background-color: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  52.3%, 100% { background-color: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 }
 @keyframes bk-tap-3 {
   0%, 50.5% { opacity: 0; scale: 0.9; }
   51.2% { opacity: 0.45; scale: 1; }
-  54.2%, 100% { opacity: 0; scale: 1.04; }
+  53.3%, 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes bk-s4 {
   0%, 54.2% { opacity: 0; translate: 28px 0; }
-  56.1%, 73.8% { opacity: 1; translate: 0 0; }
-  75.7%, 100% { opacity: 0; translate: -28px 0; }
+  57%, 73.8% { opacity: 1; translate: 0 0; }
+  76.6%, 100% { opacity: 0; translate: -28px 0; }
 }
 /* each field lights up while it is typed into; the note stays empty (it is optional) */
 @keyframes bk-f1 {
-  0%, 56.1% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
-  56.3%, 60.3% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
-  60.5%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  0%, 57.1% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  57.3%, 61.2% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  61.4%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
 }
 @keyframes bk-f1-text {
-  0%, 56.5% { clip-path: inset(0 100% 0 0); }
-  59.8%, 100% { clip-path: inset(0 0 0 0); }
+  0%, 57.4% { clip-path: inset(0 100% 0 0); }
+  60.7%, 100% { clip-path: inset(0 0 0 0); }
 }
 @keyframes bk-f2 {
-  0%, 60.3% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
-  60.5%, 64.5% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
-  64.7%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  0%, 61.2% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  61.4%, 65.4% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  65.6%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
 }
 @keyframes bk-f2-text {
-  0%, 60.7% { clip-path: inset(0 100% 0 0); }
-  64%, 100% { clip-path: inset(0 0 0 0); }
+  0%, 61.6% { clip-path: inset(0 100% 0 0); }
+  64.9%, 100% { clip-path: inset(0 0 0 0); }
 }
 @keyframes bk-f3 {
-  0%, 64.5% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
-  64.7%, 68.7% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
-  68.9%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  0%, 65.4% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+  65.6%, 69.6% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+  69.8%, 100% { border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
 }
 @keyframes bk-f3-text {
-  0%, 65% { clip-path: inset(0 100% 0 0); }
-  68.2%, 100% { clip-path: inset(0 0 0 0); }
+  0%, 65.9% { clip-path: inset(0 100% 0 0); }
+  69.2%, 100% { clip-path: inset(0 0 0 0); }
 }
 @keyframes bk-confirm {
   0%, 71.5% { scale: 1; }
-  72% { scale: 0.95; }
+  72.2% { scale: 0.95; }
   72.9%, 100% { scale: 1; }
 }
 @keyframes bk-tap-4 {
   0%, 71.5% { opacity: 0; scale: 0.9; }
   72.2% { opacity: 0.25; scale: 1; }
-  75.2%, 100% { opacity: 0; scale: 1.04; }
+  74.3%, 100% { opacity: 0; scale: 1.04; }
 }
 @keyframes bk-s5 {
-  0%, 74.3% { opacity: 0; translate: 0 14px; }
-  76.2%, 95.8% { opacity: 1; translate: 0 0; }
+  0%, 74.7% { opacity: 0; translate: 0 14px; }
+  77.5%, 94.4% { opacity: 1; translate: 0 0; }
   97.2%, 100% { opacity: 0; translate: 0 0; }
 }
 @keyframes bk-check {
-  0%, 75.7% { scale: 0.4; }
-  78% { scale: 1.12; }
-  79.4%, 100% { scale: 1; }
+  0%, 76.2% { scale: 0.4; }
+  79% { scale: 1.12; }
+  81.8%, 100% { scale: 1; }
 }
 
 /* ---- 3. it travels to the owner */
 @keyframes split-dot-y {
   0%, 70.5% { top: 0; opacity: 0; }
-  72.6% { top: 0; opacity: 1; }
-  77.1% { top: 100%; opacity: 1; }
-  79%, 100% { top: 100%; opacity: 0; }
+  72% { top: 0; opacity: 1; }
+  76.5% { top: 100%; opacity: 1; }
+  77.9%, 100% { top: 100%; opacity: 0; }
 }
 @keyframes split-dot-x {
   0%, 70.5% { left: 0; opacity: 0; }
-  72.6% { left: 0; opacity: 1; }
-  77.1% { left: 100%; opacity: 1; }
-  79%, 100% { left: 100%; opacity: 0; }
+  72% { left: 0; opacity: 1; }
+  76.5% { left: 100%; opacity: 1; }
+  77.9%, 100% { left: 100%; opacity: 0; }
 }
 
 /* ---- 4. the owner sees it */
 @keyframes demo-toast {
   0%, 77.1% { opacity: 0; translate: 0 -12px; }
-  79.8%, 94.8% { opacity: 1; translate: 0 0; }
-  98%, 100% { opacity: 0; translate: 0 -12px; }
+  79.9%, 94.4% { opacity: 1; translate: 0 0; }
+  97.2%, 100% { opacity: 0; translate: 0 -12px; }
 }
 @keyframes demo-slot-fill {
   0%, 80.4% { scale: 0 1; }
-  84.4%, 96% { scale: 1 1; }
-  99.4%, 100% { scale: 0 1; }
+  83.2%, 94.4% { scale: 1 1; }
+  97.2%, 100% { scale: 0 1; }
 }
 @keyframes demo-slot-text {
   0%, 82.3% { opacity: 0; }
-  85.5%, 96% { opacity: 1; }
-  98.7%, 100% { opacity: 0; }
+  85.1%, 94.4% { opacity: 1; }
+  97.2%, 100% { opacity: 0; }
 }
 /* the owner's label lights up as the booking lands */
 @keyframes demo-owner-label {
   0%, 77.1% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
-  79.8% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
-  83%, 90.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
-  94.8%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
+  79.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1.06; }
+  82.7%, 90.9% { background-color: var(--accent); color: var(--accent-ink); scale: 1; }
+  93.7%, 100% { background-color: var(--accent-soft); color: var(--accent); scale: 1; }
 }
 @keyframes demo-owner-label-n {
   0%, 77.1% { background-color: var(--accent); color: var(--accent-ink); }
-  79.8%, 90.9% { background-color: var(--accent-ink); color: var(--accent); }
-  94.8%, 100% { background-color: var(--accent); color: var(--accent-ink); }
+  79.9%, 90.9% { background-color: var(--accent-ink); color: var(--accent); }
+  93.7%, 100% { background-color: var(--accent); color: var(--accent-ink); }
 }
 @keyframes demo-owner-glow {
   0%, 77.1% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
-  79.8% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+  79.9% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
   90.9%, 100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
 }
 /* the laptop's Mail icon jumps and shows its badge as the email arrives */
 @keyframes demo-dockmail {
   0%, 79% { translate: 0 0; }
-  81% { translate: 0 -14px; }
-  83% { translate: 0 0; }
-  84.5% { translate: 0 -7px; }
-  86.1%, 100% { translate: 0 0; }
+  81.4% { translate: 0 -14px; }
+  83.8% { translate: 0 0; }
+  85.2% { translate: 0 -7px; }
+  86.6%, 100% { translate: 0 0; }
 }
 @keyframes demo-badge {
-  0%, 79.8% { opacity: 0; scale: 0.4; }
-  82.2%, 96.9% { opacity: 1; scale: 1; }
-  98.8%, 100% { opacity: 0; scale: 1; }
+  0%, 79.9% { opacity: 0; scale: 0.4; }
+  82.7%, 94.4% { opacity: 1; scale: 1; }
+  97.2%, 100% { opacity: 0; scale: 1; }
 }
 
 /* "What else you get" tiles: a 4s loop each, only while the tile is on screen.

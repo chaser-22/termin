@@ -794,5 +794,10 @@ const hr: Record<string, string> = {
   "18dd36a9": "Igrači",
   "10e3bb59": "sa gostima",
   "1ade9204": "Podesite svoju ponudu",
+  "36ee10d2": "Podesite sami",
+  "aee85c30": "Za par minuta: usluge i radno vrijeme su već predloženi za vašu djelatnost.",
+  "14eba173": "Podesimo mi za vas",
+  "9fef85bd": "Pošaljite nam naziv i usluge. Mi dodamo sve i pošaljemo vam gotov link za zakazivanje.",
+  "9d5ad15f": "Nemate vremena? Podesimo sve za vas, a vi samo dobijete link.",
 };
 export default hr;

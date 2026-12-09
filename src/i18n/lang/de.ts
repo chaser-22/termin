@@ -808,5 +808,10 @@ const de: Record<string, string> = {
   "796eec92": "Vorher",
   "41f59644": "Bis",
   "8d80552f": "Wer",
+  "36ee10d2": "Selbst einrichten",
+  "aee85c30": "Wenige Minuten: Leistungen und Öffnungszeiten sind für Ihr Unternehmen bereits vorgeschlagen.",
+  "14eba173": "Wir richten es für Sie ein",
+  "9fef85bd": "Senden Sie uns Ihren Namen und Ihre Leistungen. Wir tragen alles ein und schicken Ihnen einen fertigen Buchungslink.",
+  "9d5ad15f": "Keine Zeit? Wir richten alles für Sie ein, und Sie bekommen nur den Link.",
 };
 export default de;
