@@ -1,5 +1,8 @@
-export const LOCALES = ["me", "en"] as const;
-export type Locale = (typeof LOCALES)[number];
+import { LOCALES, TRANSLATED, isLocale, type Locale } from "./locales";
+import { translateTree } from "./translate";
+
+export { LOCALES, isLocale };
+export type { Locale };
 
 const me = {
   langName: "Crnogorski",
@@ -101,7 +104,7 @@ const me = {
     email: "Email (nije obavezno)",
     privacyNote: "Vaše podatke koristimo samo za ovaj termin.",
     privacy: "Privatnost",
-    emailHint: "Poslaćemo potvrdu i podsjetnik.",
+    emailHint: "Poslaćemo podsjetnik dan ranije.",
     note: "Napomena (nije obavezno)",
     confirm: "Potvrdi termin",
     confirming: "Potvrđujem…",
@@ -195,6 +198,8 @@ const me = {
     asideTitle: "Svi vaši termini na jednom mjestu.",
     asideBody: "Klijenti zakazuju sami, a vi samo pogledate kalendar.",
     email: "Email adresa",
+    to: "Za:",
+    arrivesSoon: "Pismo obično stigne za nekoliko sekundi.",
     sendLink: "Pošalji link",
     checkEmail: "Provjerite email",
     checkEmailBody: "Poslali smo link za prijavu na",
@@ -504,7 +509,7 @@ const en: Dict = {
     email: "Email (optional)",
     privacyNote: "Your details are only used for this booking.",
     privacy: "Privacy",
-    emailHint: "We'll send a confirmation and a reminder.",
+    emailHint: "We'll send a reminder the day before.",
     note: "Note (optional)",
     confirm: "Confirm booking",
     confirming: "Confirming…",
@@ -597,6 +602,8 @@ const en: Dict = {
     asideTitle: "All your bookings in one place.",
     asideBody: "Clients book on their own; you just check the calendar.",
     email: "Email address",
+    to: "To:",
+    arrivesSoon: "The letter usually arrives within seconds.",
     sendLink: "Send link",
     checkEmail: "Check your email",
     checkEmailBody: "We sent a sign-in link to",
@@ -803,8 +810,4 @@ const en: Dict = {
   },
 };
 
-export const DICTS: Record<Locale, Dict> = { me, en };
-
-export function isLocale(value: string | undefined): value is Locale {
-  return value === "me" || value === "en";
-}
+export const DICTS: Record<Locale, Dict> = { me, en, ...(Object.fromEntries(TRANSLATED.map((l) => [l, translateTree(en, l)])) as Record<(typeof TRANSLATED)[number], Dict>) };

@@ -1,23 +1,43 @@
 // The animated client/owner demo, fed the same way on the homepage carousel and on
 // each industry page (/za/<slug>), so both always show the same story.
 import type { Dict, Locale } from "@/i18n/dict";
+import { localize, type Text } from "@/i18n/translate";
 import type { Vertical } from "@/lib/verticals";
 import { slugify } from "@/lib/slug";
 import type { CarouselCard, Labels } from "./IndustryCarousel";
 
+export const SOCIAL = localize<Record<"bio2" | "follow" | "message", Text>>({
+  bio2: { me: "Zakažite termin online ↓", en: "Book your appointment online ↓" },
+  follow: { me: "Prati", en: "Follow" },
+  message: { me: "Poruka", en: "Message" },
+});
+
+export const OWN = localize<Record<"name" | "type" | "service" | "longer" | "consult" | "followUp" | "today" | "p1" | "p2", Text>>({
+  name: { me: "Vaš biznis", en: "Your business" },
+  type: { me: "Vaša djelatnost · Vaš grad", en: "Your trade · Your town" },
+  service: { me: "Vaša usluga", en: "Your service" },
+  longer: { me: "Duži termin", en: "Longer visit" },
+  consult: { me: "Konsultacija", en: "Consultation" },
+  followUp: { me: "Kontrola", en: "Follow-up" },
+  today: { me: "Danas", en: "Today" },
+  p1: { me: "Osoba 1", en: "Person 1" },
+  p2: { me: "Osoba 2", en: "Person 2" },
+});
+
 /** The two columns of the owner's calendar: staff, rooms, courts */
-const DEMO_COLS: Record<string, Record<Locale, [string, string]>> = {
-  nokti: { me: ["Lena", "Mia"], en: ["Lena", "Mia"] },
-  berbernice: { me: ["Marko", "Nemanja"], en: ["Marko", "Nemanja"] },
-  masaza: { me: ["Soba 1", "Soba 2"], en: ["Room 1", "Room 2"] },
-  stomatolozi: { me: ["Ordinacija 1", "Ordinacija 2"], en: ["Room 1", "Room 2"] },
-  fitness: { me: ["Sala 1", "Sala 2"], en: ["Studio 1", "Studio 2"] },
-  tereni: { me: ["Teren 1", "Teren 2"], en: ["Court 1", "Court 2"] },
-  iznajmljivanje: { me: ["Bicikli", "Kajaci"], en: ["Bikes", "Kayaks"] },
-};
+export const DEMO_COLS = localize<Record<string, { a: Text; b: Text }>>({
+  nokti: { a: { me: "Lena", en: "Lena" }, b: { me: "Mia", en: "Mia" } },
+  berbernice: { a: { me: "Marko", en: "Marko" }, b: { me: "Nemanja", en: "Nemanja" } },
+  masaza: { a: { me: "Soba 1", en: "Room 1" }, b: { me: "Soba 2", en: "Room 2" } },
+  stomatolozi: { a: { me: "Ordinacija 1", en: "Room 1" }, b: { me: "Ordinacija 2", en: "Room 2" } },
+  fitness: { a: { me: "Sala 1", en: "Studio 1" }, b: { me: "Sala 2", en: "Studio 2" } },
+  tereni: { a: { me: "Teren 1", en: "Court 1" }, b: { me: "Teren 2", en: "Court 2" } },
+  iznajmljivanje: { a: { me: "Bicikli", en: "Bikes" }, b: { me: "Kajaci", en: "Kayaks" } },
+});
 
 export function demoColumns(v: Vertical, locale: Locale): [string, string] {
-  return DEMO_COLS[v.slug]?.[locale] ?? ["", ""];
+  const c = DEMO_COLS[v.slug];
+  return c ? [c.a[locale], c.b[locale]] : ["", ""];
 }
 
 export function demoPreview(v: Vertical, locale: Locale): CarouselCard["preview"] {
@@ -28,9 +48,9 @@ export function demoPreview(v: Vertical, locale: Locale): CarouselCard["preview"
     items: v.mock.items.slice(0, 4).map((it) => ({ name: it.name[locale], meta: it.meta, price: it.price, left: it.left })),
     nextFree: { day: v.mock.pill.day[locale], time: v.mock.pill.time },
     arrive: {
-      bio2: locale === "me" ? "Zakažite termin online ↓" : "Book your appointment online ↓",
-      follow: locale === "me" ? "Prati" : "Follow",
-      message: locale === "me" ? "Poruka" : "Message",
+      bio2: SOCIAL.bio2[locale],
+      follow: SOCIAL.follow[locale],
+      message: SOCIAL.message[locale],
       caption: v.arrive.caption[locale],
       link: `termin.me/${slugify(v.mock.name)}`,
     },
@@ -42,27 +62,26 @@ export function demoPreview(v: Vertical, locale: Locale): CarouselCard["preview"
 
 /** The "your business" card: the same story with a business and services anyone can read as theirs */
 export function ownPreview(locale: Locale): CarouselCard["preview"] {
-  const me = locale === "me";
-  const name = me ? "Vaš biznis" : "Your business";
+  const name = OWN.name[locale];
   return {
     initial: "V",
     name,
-    typeLabel: me ? "Vaša djelatnost · Vaš grad" : "Your trade · Your town",
+    typeLabel: OWN.type[locale],
     items: [
-      { name: me ? "Vaša usluga" : "Your service", meta: "30 min", price: "15 €" },
-      { name: me ? "Duži termin" : "Longer visit", meta: "60 min", price: "25 €" },
-      { name: me ? "Konsultacija" : "Consultation", meta: "15 min" },
-      { name: me ? "Kontrola" : "Follow-up", meta: "20 min" },
+      { name: OWN.service[locale], meta: "30 min", price: "15 €" },
+      { name: OWN.longer[locale], meta: "60 min", price: "25 €" },
+      { name: OWN.consult[locale], meta: "15 min" },
+      { name: OWN.followUp[locale], meta: "20 min" },
     ],
-    nextFree: { day: me ? "Danas" : "Today", time: "10:00" },
+    nextFree: { day: OWN.today[locale], time: "10:00" },
     arrive: {
-      bio2: me ? "Zakažite termin online ↓" : "Book your appointment online ↓",
-      follow: me ? "Prati" : "Follow",
-      message: me ? "Poruka" : "Message",
+      bio2: SOCIAL.bio2[locale],
+      follow: SOCIAL.follow[locale],
+      message: SOCIAL.message[locale],
       caption: "",
       link: `termin.me/${slugify(name)}`,
     },
-    cols: me ? ["Osoba 1", "Osoba 2"] : ["Person 1", "Person 2"],
+    cols: [OWN.p1[locale], OWN.p2[locale]],
     byResource: false,
   };
 }

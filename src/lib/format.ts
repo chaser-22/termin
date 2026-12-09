@@ -1,5 +1,6 @@
 import type { Dict } from "@/i18n/dict";
 import { isoWeekday, parseDateKey, type DateKey } from "./time";
+import { dayDot } from "@/i18n/locales";
 
 export function formatPrice(cents: number | null, onRequest: string): string {
   if (cents === null) return onRequest;
@@ -18,5 +19,5 @@ export function formatDuration(minutes: number, unit: string): string {
 export function formatDateLong(key: DateKey, t: Pick<Dict, "weekdays" | "months">, locale: string): string {
   const { m, d } = parseDateKey(key);
   const weekday = t.weekdays[isoWeekday(key) - 1];
-  return locale === "me" ? `${weekday}, ${d}. ${t.months[m - 1]}` : `${weekday}, ${d} ${t.months[m - 1]}`;
+  return `${weekday}, ${d}${dayDot(locale)} ${t.months[m - 1]}`;
 }

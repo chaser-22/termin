@@ -6,6 +6,7 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { getDict } from "@/i18n/server";
 import { CONTACT } from "@/lib/contact";
 import { OPERATOR, PRIVACY, UPDATED } from "./content";
+import { LOCALE_INFO } from "@/i18n/locales";
 
 export const metadata = { title: "Privatnost · Privacy" };
 
@@ -22,7 +23,7 @@ export default function PrivacyPage() {
 async function Privacy() {
   const { locale, t } = await getDict();
   const p = PRIVACY[locale];
-  const updated = new Intl.DateTimeFormat(locale === "me" ? "sr-Latn-ME" : "en-GB", { dateStyle: "long" }).format(new Date(`${UPDATED}T12:00:00Z`));
+  const updated = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : LOCALE_INFO[locale].tag, { dateStyle: "long" }).format(new Date(`${UPDATED}T12:00:00Z`));
   return (
     <div className="flex-1 flex flex-col">
       <header className="mx-auto w-full max-w-2xl px-5 py-4 flex items-center justify-between gap-3 animate-rise">

@@ -1,47 +1,77 @@
 "use client";
 
-import { useTransition, ViewTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { setLanguage } from "@/app/actions";
 import type { Locale } from "@/i18n/dict";
+import { LOCALES, LOCALE_INFO } from "@/i18n/locales";
 import { HtmlLang } from "./HtmlLang";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-const LABELS: Record<Locale, string> = { me: "MNE", en: "EN" };
-
 /** large: a roomier version on desktop (the homepage header); phones stay compact.
- *  theme={false} leaves out the light/dark switch, which otherwise sits left of the languages.
- *  id: needed when a page renders two (the dashboard's sidebar and phone bar), so their sliding highlights stay apart */
+ *  theme={false} leaves out the light/dark switch, which otherwise sits left of the language menu.
+ *  id: kept so pages that render two (the dashboard's sidebar and phone bar) can tell them apart */
 export function LanguageSwitch({ current, large, theme = true, id = "" }: { current: Locale; large?: boolean; theme?: boolean; id?: string }) {
   const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // Close on a click elsewhere or Escape
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
   return (
     <div className={`flex items-center gap-2 ${large ? "lg:gap-2.5" : ""}`}>
       <HtmlLang locale={current} />
       {theme && <ThemeSwitch large={large} />}
-      <div
-        className={`inline-flex rounded-lg border border-line bg-surface p-0.5 text-xs font-medium ${large ? "lg:h-10 lg:rounded-xl lg:p-1 lg:text-[13.5px]" : ""}`}
-        aria-busy={pending}
-      >
-        {(Object.keys(LABELS) as Locale[]).map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => start(() => setLanguage(l))}
-            className={`relative isolate rounded-md px-2.5 py-1 transition-[color,scale] duration-300 active:scale-95 cursor-pointer ${large ? "lg:rounded-lg lg:px-3.5 lg:py-0" : ""} ${
-              l === current ? "text-bg" : "text-muted hover:text-ink"
-            }`}
-            aria-pressed={l === current}
+      <div ref={box} className="relative" aria-busy={pending}>
+        <button
+          type="button"
+          id={`lang-button${id}`}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-[scale,border-color] duration-300 hover:border-ink/30 active:scale-95 cursor-pointer ${large ? "lg:h-10 lg:rounded-xl lg:px-3.5 lg:py-0 lg:text-[13.5px]" : ""}`}
+        >
+          <Globe aria-hidden className="size-3.5 text-muted" />
+          {LOCALE_INFO[current].short}
+          <ChevronDown aria-hidden className={`size-3 text-muted transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        </button>
+        {open && (
+          <ul
+            role="listbox"
+            aria-labelledby={`lang-button${id}`}
+            className="absolute right-0 top-full z-50 mt-2 w-44 origin-top-right overflow-hidden rounded-2xl border border-line bg-surface p-1 shadow-lift animate-pop-in"
           >
-            {l === current && (
-              <ViewTransition name={`lang-active${id}`}>
-                <span
-                  aria-hidden
-                  className={`absolute inset-0 -z-10 rounded-md bg-ink ${large ? "lg:rounded-lg" : ""}`}
-                />
-              </ViewTransition>
-            )}
-            {LABELS[l]}
-          </button>
-        ))}
+            {LOCALES.map((l) => (
+              <li key={l} role="option" aria-selected={l === current}>
+                <button
+                  type="button"
+                  lang={LOCALE_INFO[l].tag}
+                  onClick={() => {
+                    setOpen(false);
+                    if (l !== current) start(() => setLanguage(l));
+                  }}
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer ${l === current ? "bg-accent-soft font-semibold text-accent" : "text-ink hover:bg-surface-2"}`}
+                >
+                  {LOCALE_INFO[l].name}
+                  {l === current && <Check aria-hidden className="size-4" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

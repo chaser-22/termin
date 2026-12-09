@@ -1,5 +1,7 @@
 import type { BusinessType } from "@/db/schema";
 import type { Locale } from "@/i18n/dict";
+import { localize, translate, type Text } from "@/i18n/translate";
+import { TRANSLATED } from "@/i18n/locales";
 
 type TemplateService = {
   me: string;
@@ -76,16 +78,26 @@ export const SERVICE_TEMPLATES: Record<BusinessType, TemplateService[]> = {
 /** Business types booked by resource (court, boat, bike) rather than by person. */
 export const RESOURCE_TYPES: BusinessType[] = ["court", "rental"];
 
+export const RESOURCE_NAMES = localize<Record<"court" | "rental", Text[]>>({
+  court: [{ me: "Teren 1", en: "Court 1" }, { me: "Teren 2", en: "Court 2" }],
+  rental: [{ me: "Br. 1", en: "No. 1" }, { me: "Br. 2", en: "No. 2" }],
+});
+
 /** Starter resources for resource-based types, e.g. "Teren 1", "Teren 2". */
 export function templateResources(type: BusinessType, locale: Locale): string[] {
-  if (type === "court") return locale === "me" ? ["Teren 1", "Teren 2"] : ["Court 1", "Court 2"];
-  if (type === "rental") return locale === "me" ? ["Br. 1", "Br. 2"] : ["No. 1", "No. 2"];
-  return [];
+  const names = RESOURCE_NAMES[type as "court" | "rental"];
+  return names ? names.map((n) => n[locale]) : [];
+}
+
+/** Service names are written in two languages; the others are translated from English */
+function serviceName(s: TemplateService, locale: Locale): string {
+  if (locale === "me" || locale === "en") return s[locale];
+  return TRANSLATED.includes(locale) ? translate(s.en, locale) : s.en;
 }
 
 export function templateServices(type: BusinessType, locale: Locale) {
   return SERVICE_TEMPLATES[type].map((s, i) => ({
-    name: s[locale],
+    name: serviceName(s, locale),
     durationMinutes: s.minutes,
     priceCents: s.price === null ? null : s.price * 100,
     capacity: s.capacity ?? 1,

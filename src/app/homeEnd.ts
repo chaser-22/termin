@@ -1,6 +1,7 @@
 // The end of the homepage: how to start, common questions, one last nudge.
 // Every answer describes what the app really does today.
 import type { Locale } from "@/i18n/dict";
+import { extend } from "@/i18n/translate";
 
 type Copy = {
   steps: [string, string];
@@ -11,7 +12,7 @@ type Copy = {
   setUpForYou: string;
 };
 
-export const HOME_MORE: Record<Locale, Copy> = {
+export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
   me: {
     steps: ["Upišite usluge i radno vrijeme", "Podijelite svoj link"],
     faqTitle: "Česta pitanja",
@@ -30,7 +31,7 @@ export const HOME_MORE: Record<Locale, Copy> = {
       },
       {
         q: "Šta ako klijent zaboravi ili ne može doći?",
-        a: "Dan ranije dobije podsjetnik emailom ili SMS-om. Ako ne može doći, otkaže preko svog linka i termin se odmah oslobodi za nekog drugog.",
+        a: "Dan ranije dobije podsjetnik emailom. Ako ne može doći, otkaže preko svog linka i termin se odmah oslobodi za nekog drugog.",
       },
       {
         q: "Ko sve podešava?",
@@ -63,7 +64,7 @@ export const HOME_MORE: Record<Locale, Copy> = {
       },
       {
         q: "What if a client forgets or can't come?",
-        a: "They get a reminder by email or SMS the day before. If they can't come, they cancel from their link and the slot frees up for someone else right away.",
+        a: "They get a reminder by email the day before. If they can't come, they cancel from their link and the slot frees up for someone else right away.",
       },
       {
         q: "Who sets everything up?",
@@ -78,4 +79,4 @@ export const HOME_MORE: Record<Locale, Copy> = {
     privacyMore: "More in the privacy policy",
     setUpForYou: "Or message us and we'll set it all up for you",
   },
-};
+});
