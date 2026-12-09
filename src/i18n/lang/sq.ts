@@ -802,5 +802,10 @@ const sq: Record<string, string> = {
   "539be85a": "Për:",
   "41f59644": "Deri",
   "8d80552f": "Kush",
+  "36ee10d2": "Konfigurojeni vetë",
+  "aee85c30": "Pak minuta: shërbimet dhe orari i punës janë propozuar tashmë për biznesin tuaj.",
+  "14eba173": "Ne e konfigurojmë për ju",
+  "9fef85bd": "Na dërgoni emrin e biznesit dhe shërbimet. Ne shtojmë gjithçka dhe ju dërgojmë një lidhje rezervimi të gatshme.",
+  "9d5ad15f": "Nuk keni kohë? Ne i rregullojmë të gjitha, dhe ju merrni vetëm lidhjen.",
 };
 export default sq;

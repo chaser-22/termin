@@ -803,5 +803,10 @@ const it: Record<string, string> = {
   "41f59644": "Al",
   "8d80552f": "Chi",
   "4918e171": "Un paziente tocca il link nel tuo profilo Instagram",
+  "36ee10d2": "Configura da solo",
+  "aee85c30": "Pochi minuti: servizi e orari sono già proposti per la tua attività.",
+  "14eba173": "Lo configuriamo noi per te",
+  "9fef85bd": "Mandaci il nome della tua attività e i servizi. Aggiungiamo tutto noi e ti inviamo un link di prenotazione pronto.",
+  "9d5ad15f": "Non hai tempo? Configuriamo tutto noi, e tu ricevi solo il link.",
 };
 export default it;
