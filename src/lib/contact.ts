@@ -2,7 +2,7 @@
 export const CONTACT = {
   /** Your Instagram username, without @. Leave empty until the account exists: the links stay hidden */
   instagram: "",
-  viber: "+382 69 574 369",
+  viber: "+382 69 748 594",
   whatsapp: "+46 76 434 7009",
   /** Change before going live */
   email: "info@termin.me",
