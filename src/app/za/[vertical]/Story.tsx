@@ -9,7 +9,8 @@ import type { Vertical } from "@/lib/verticals";
 import { PAGE_TEXT, type IndustryPage } from "@/lib/industryPages";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import { FaqItem } from "../../FaqItem";
-import { StartLink } from "../../StartLink";
+import { HOME_MORE } from "../../homeEnd";
+import { MakePageLink } from "../../HomeMore";
 import { DayWalkthrough } from "./DayWalkthrough";
 
 type Props = { v: Vertical; page: IndustryPage; locale: Locale; t: Dict; steps: { title: string; body: string }[]; tryPhone: ReactNode };
@@ -34,9 +35,9 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
         <h1 className="relative display mt-4 text-[34px] sm:text-[58px] leading-[1.04] tracking-[-0.035em] text-balance animate-rise [animation-delay:60ms]">{L(v.headline)}</h1>
         <p className="relative mx-auto mt-4 max-w-2xl text-[17px] sm:text-[20px] leading-snug text-muted text-balance animate-rise [animation-delay:120ms]">{L(v.sub)}</p>
         <div className="relative mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 animate-rise [animation-delay:180ms]">
-          <StartLink type={v.setupType} className="btn-primary h-13 px-8 text-base">
-            {h.tryFree} <ArrowRight className="size-4" />
-          </StartLink>
+          <MakePageLink locale={locale} className="btn-primary h-13 px-8 text-base">
+            <ArrowRight className="size-4" />
+          </MakePageLink>
           <a href="#dan" className="btn-secondary h-13 px-7 text-base">
             {L(PAGE_TEXT.seeDay)} <ArrowDown className="size-4" />
           </a>
@@ -108,7 +109,7 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
       {/* 6. Start: the three steps in one line, the homepage explains them in full */}
       <section className="card reveal relative mx-auto mt-20 mb-14 w-[calc(100%-2.5rem)] max-w-5xl overflow-hidden px-6 py-12 text-center sm:py-16">
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-25" style={{ background: "radial-gradient(60% 80% at 50% 0%, var(--accent), transparent 70%)" }} />
-        <h2 className="relative display text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] text-balance">{h.tryFree}</h2>
+        <h2 className="relative display text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] text-balance">{HOME_MORE[locale].endTitle}</h2>
         <ol className="relative mx-auto mt-5 flex max-w-3xl flex-col items-center justify-center gap-x-5 gap-y-2 text-[14.5px] text-muted sm:flex-row sm:flex-wrap">
           {steps.map((s, i) => (
             <li key={s.title} className="flex items-center gap-2">
@@ -117,9 +118,9 @@ export function Story({ v, page, locale, t, steps, tryPhone }: Props) {
             </li>
           ))}
         </ol>
-        <StartLink type={v.setupType} className="btn-primary relative mt-7 h-13 px-8 text-base">
-          {t.trial.startTitle} <ArrowRight className="size-4" />
-        </StartLink>
+        <MakePageLink locale={locale} className="btn-primary relative mt-7 h-13 px-8 text-base">
+          <ArrowRight className="size-4" />
+        </MakePageLink>
         <p className="relative mt-3 text-sm text-muted">{h.noCommit}</p>
       </section>
     </>

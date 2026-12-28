@@ -14,6 +14,7 @@ import { smsEnabled } from "@/lib/server/sms";
 import { emailEnabled } from "@/lib/server/email";
 import { appOrigin } from "@/lib/server/url";
 import { db } from "@/lib/server/db";
+import { isAdminEmail, requireEditableBusiness } from "@/lib/server/admin";
 import { createBusinessWithDefaults, isValidSlug, trialEnd, uniqueSlug } from "@/lib/server/setup";
 import { isBrandKey } from "@/lib/brand";
 import { normalizePhone } from "@/lib/phone";
@@ -33,6 +34,8 @@ export async function setupBusiness(_prev: FormState, fd: FormData): Promise<For
   const d = await db();
   const existing = await d.query.businesses.findFirst({ where: eq(businesses.ownerId, user.id) });
   if (existing) redirect("/dashboard");
+  // Only the founder creates a business by hand; owners get theirs through an invite
+  if (!isAdminEmail(user.email)) redirect("/dashboard/setup");
 
   const parsed = z
     .object({ name: z.string().min(2).max(80), type: z.enum(BUSINESS_TYPES), city: z.string().max(60) })
@@ -119,7 +122,7 @@ export async function moveDashboardBooking(_prev: FormState, fd: FormData): Prom
 
 /** Adds time off for one person/resource, or (staffId empty) the whole business. */
 export async function addTimeOff(_prev: FormState, fd: FormData): Promise<FormState> {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const tz = business.timezone;
   const from = str(fd, "from");
   const to = str(fd, "to") || from;
@@ -157,7 +160,7 @@ export async function addTimeOff(_prev: FormState, fd: FormData): Promise<FormSt
 }
 
 export async function deleteTimeOff(id: string) {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   if (!z.uuid().safeParse(id).success) return;
   await (await db()).delete(timeOff).where(and(eq(timeOff.id, id), eq(timeOff.businessId, business.id)));
   refresh();
@@ -198,7 +201,7 @@ export async function setBookingStatus(bookingId: string, status: string): Promi
 // ---------------------------------------------------------------- services
 
 export async function saveService(fd: FormData) {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const name = str(fd, "name");
   const duration = Number(str(fd, "duration"));
   const priceRaw = str(fd, "price").replace(",", ".");
@@ -224,7 +227,7 @@ export async function saveService(fd: FormData) {
 }
 
 export async function addClassTime(serviceId: string, fd: FormData) {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const weekday = Number(str(fd, "weekday"));
   const minute = parseTime(str(fd, "time"));
   const staffId = str(fd, "staffId");
@@ -240,7 +243,7 @@ export async function addClassTime(serviceId: string, fd: FormData) {
 }
 
 export async function removeClassTime(id: string) {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const d = await db();
   const row = await d
     .select({ id: classTimes.id })
@@ -252,7 +255,7 @@ export async function removeClassTime(id: string) {
 }
 
 export async function toggleService(id: string, active: boolean) {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const d = await db();
   await d.update(services).set({ active }).where(and(eq(services.id, id), eq(services.businessId, business.id)));
   refresh();
@@ -261,7 +264,7 @@ export async function toggleService(id: string, active: boolean) {
 // ---------------------------------------------------------------- staff
 
 export async function saveStaff(fd: FormData) {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const name = str(fd, "name");
   if (!name) return;
   const kind = str(fd, "kind") === "resource" ? "resource" : "person";
@@ -289,7 +292,7 @@ export async function saveStaff(fd: FormData) {
  * so the first change starts from everyone, and getting back to everyone clears the links.
  */
 export async function setServiceStaff(serviceId: string, staffId: string, enabled: boolean) {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const d = await db();
   const service = await d.query.services.findFirst({ where: and(eq(services.id, serviceId), eq(services.businessId, business.id)) });
   if (!service) return;
@@ -309,7 +312,7 @@ export async function setServiceStaff(serviceId: string, staffId: string, enable
 }
 
 export async function toggleStaff(id: string, active: boolean) {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const d = await db();
   await d.update(staff).set({ active }).where(and(eq(staff.id, id), eq(staff.businessId, business.id)));
   refresh();
@@ -317,7 +320,7 @@ export async function toggleStaff(id: string, active: boolean) {
 
 /** Form fields per weekday w (1–7): open-w, from-w, to-w, and optional break bfrom-w / bto-w. */
 export async function saveHours(_prev: FormState, fd: FormData): Promise<FormState> {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const staffId = str(fd, "staffId");
   const d = await db();
   const member = await d.query.staff.findFirst({ where: and(eq(staff.id, staffId), eq(staff.businessId, business.id)) });
@@ -349,7 +352,7 @@ export async function saveHours(_prev: FormState, fd: FormData): Promise<FormSta
 // ---------------------------------------------------------------- settings
 
 export async function saveSettings(_prev: FormState, fd: FormData): Promise<FormState> {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const slug = str(fd, "slug").toLowerCase();
   // Reserved words (login, dashboard…) are well-formed, so say "taken", not "bad characters"
   if (RESERVED_SLUGS.has(slug)) return { error: "slugTaken" };
@@ -391,7 +394,9 @@ export async function saveSettings(_prev: FormState, fd: FormData): Promise<Form
 
 /** Ticks a checklist step the first time it really happens. */
 export async function markOnboarding(step: "services" | "shared") {
-  const { business } = await requireBusiness();
+  const { business, managing } = await requireEditableBusiness();
+  // Your visit must not tick the owner's checklist
+  if (managing) return;
   const d = await db();
   const now = new Date();
   if (step === "services" && !business.servicesSeenAt) await d.update(businesses).set({ servicesSeenAt: now }).where(eq(businesses.id, business.id));

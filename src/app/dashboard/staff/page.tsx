@@ -3,7 +3,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { staff, timeOff, workingHours } from "@/db/schema";
 import { getDict } from "@/i18n/server";
-import { requireBusiness } from "@/lib/server/auth";
+import { requireEditableBusiness } from "@/lib/server/admin";
 import { db } from "@/lib/server/db";
 import { addDays, dateKeyOf, formatMinutes, formatTime, minutesOfDay, parseDateKey, todayKey } from "@/lib/time";
 import type { Dict, Locale } from "@/i18n/dict";
@@ -13,6 +13,7 @@ import { CalendarOff, X } from "lucide-react";
 import { HoursForm, type DayHours } from "./HoursForm";
 import { Box, User } from "lucide-react";
 import { SubmitButton } from "@/components/SubmitButton";
+import { dayDot } from "@/i18n/locales";
 
 export default function StaffPage() {
   return (
@@ -28,7 +29,7 @@ export default function StaffPage() {
 function offRange(start: Date, end: Date, tz: string, t: Dict, locale: Locale) {
   const day = (key: string) => {
     const { d, m } = parseDateKey(key);
-    return locale === "me" ? `${d}. ${t.months[m - 1]}` : `${d} ${t.months[m - 1]}`;
+    return `${d}${dayDot(locale)} ${t.months[m - 1]}`;
   };
   const first = dateKeyOf(start, tz);
   if (minutesOfDay(start, tz) === 0 && minutesOfDay(end, tz) === 0) {
@@ -43,7 +44,7 @@ function offRange(start: Date, end: Date, tz: string, t: Dict, locale: Locale) {
 }
 
 async function StaffList() {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const { locale, t } = await getDict();
   const d = await db();
   const members = await d.select().from(staff).where(eq(staff.businessId, business.id)).orderBy(asc(staff.sortOrder), asc(staff.createdAt));

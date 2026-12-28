@@ -5,6 +5,8 @@ import { Bell, Phone } from "lucide-react";
 import type { FeatureKind } from "./features";
 import { QrPattern } from "./IndustryCarousel";
 
+const BIG: FeatureKind[] = ["reminder", "staff"];
+
 type Mini = { reminder: string; tomorrow: string; cancel: string; free: string; byPhone: string; online: string; book: string };
 
 // "What else you get": six small tiles, each with a 4-second animation that
@@ -44,19 +46,31 @@ export function FeatureTiles({
       <h2 id="features-title" className="display text-center text-[24px] sm:text-[30px] xl:text-[40px] font-semibold tracking-[-0.02em] reveal">
         {title}
       </h2>
-      <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:mt-8 xl:gap-5">
-        {items.map((f, i) => (
-          <li key={f.kind} className="feat card overflow-hidden p-3 sm:p-4 xl:p-6 reveal hover:-translate-y-0.5 hover:shadow-lift" style={{ animationRangeStart: `entry ${(i % 3) * 10}%` }}>
-            <div aria-hidden className="relative grid h-[104px] grid-cols-1 place-items-center overflow-hidden rounded-2xl border border-line/50 bg-bg/70 xl:h-[176px]">
-              {/* the little scene is drawn once and enlarged on wide screens */}
-              <div className="grid h-[104px] w-full max-w-[300px] grid-cols-1 place-items-center xl:[zoom:1.55]">
-                <Scene kind={f.kind} mini={mini} bookBoth={bookBoth} />
+      {/* bento: two hero tiles with room for the animation, four compact ones beneath */}
+      <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-12 xl:mt-8 xl:gap-5">
+        {[...items].sort((x, y) => Number(BIG.includes(y.kind)) - Number(BIG.includes(x.kind))).map((f, i) => {
+          const big = BIG.includes(f.kind);
+          return (
+            <li
+              key={f.kind}
+              className={`feat card group/tile overflow-hidden p-3 sm:p-4 xl:p-6 reveal hover:-translate-y-1 hover:shadow-lift ${big ? "col-span-2 lg:col-span-6" : "lg:col-span-3"}`}
+              style={{ animationRangeStart: `entry ${(i % 3) * 10}%` }}
+            >
+              <div
+                aria-hidden
+                className={`relative grid grid-cols-1 place-items-center overflow-hidden rounded-2xl border border-line/50 bg-bg/70 ${big ? "h-[150px] lg:h-[210px] xl:h-[270px]" : "h-[104px] lg:h-[120px] xl:h-[160px]"}`}
+              >
+                {/* a soft accent glow so the panel isn't an empty dark box */}
+                <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_srgb,var(--accent)_22%,transparent),transparent_70%)] opacity-70 transition-opacity duration-500 group-hover/tile:opacity-100" />
+                <div className={`relative grid h-[104px] w-full max-w-[300px] grid-cols-1 place-items-center ${big ? "[zoom:1.2] lg:[zoom:1.6] xl:[zoom:2]" : "xl:[zoom:1.35]"}`}>
+                  <Scene kind={f.kind} mini={mini} bookBoth={bookBoth} />
+                </div>
               </div>
-            </div>
-            <h3 className="mt-3 xl:mt-5 text-[14.5px] sm:text-[16px] xl:text-[21px] font-semibold leading-snug tracking-[-0.01em]">{f.title}</h3>
-            <p className="mt-1 text-[12.5px] sm:text-[13.5px] xl:text-[16px] leading-snug text-muted">{f.body}</p>
-          </li>
-        ))}
+              <h3 className={`mt-3 xl:mt-5 font-semibold leading-snug tracking-[-0.01em] ${big ? "text-[16px] sm:text-[18px] xl:text-[24px]" : "text-[14.5px] sm:text-[16px] xl:text-[20px]"}`}>{f.title}</h3>
+              <p className="mt-1 text-[12.5px] sm:text-[13.5px] xl:text-[16px] leading-snug text-muted">{f.body}</p>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

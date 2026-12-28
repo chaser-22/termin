@@ -10,7 +10,7 @@ import { db } from "@/lib/server/db";
 import { appOrigin } from "@/lib/server/url";
 import { PLANS, formatDay, formatEur } from "@/lib/plans";
 import { dateKeyOf } from "@/lib/time";
-import { markPaid, resendProforma, setTrialEnd, voidInvoice } from "../actions";
+import { markPaid, resendProforma, setTrialEnd, startManaging, voidInvoice } from "../actions";
 import { ProformaForm } from "./ProformaForm";
 
 export default async function AdminBusiness({ params }: PageProps<"/admin/[id]">) {
@@ -66,6 +66,9 @@ export default async function AdminBusiness({ params }: PageProps<"/admin/[id]">
               </a>
             )}
           </p>
+          <form action={startManaging.bind(null, b.id)}>
+            <SubmitButton className="btn-primary btn-sm">Edit services, hours and settings</SubmitButton>
+          </form>
         </div>
         <form action={setTrialEnd.bind(null, b.id)} className="space-y-2">
           <label className="block">

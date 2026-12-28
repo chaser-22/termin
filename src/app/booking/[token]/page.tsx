@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/format";
 import { dateKeyOf, formatTime, isPast, isoWeekday, parseDateKey } from "@/lib/time";
 import { Odometer } from "@/components/Odometer";
 import { CancelButton } from "./CancelButton";
+import { dayDot } from "@/i18n/locales";
 
 export default function BookingPage({ params }: PageProps<"/booking/[token]">) {
   return (
@@ -37,7 +38,7 @@ async function BookingDetails({ params }: { params: Promise<{ token: string }> }
   const dayKey = dateKeyOf(booking.startsAt, tz);
   const { m, d } = parseDateKey(dayKey);
   const weekday = t.weekdays[isoWeekday(dayKey) - 1];
-  const dateLine = locale === "me" ? `${weekday}, ${d}. ${t.monthsLong[m - 1]}` : `${weekday}, ${d} ${t.monthsLong[m - 1]}`;
+  const dateLine = `${weekday}, ${d}${dayDot(locale)} ${t.monthsLong[m - 1]}`;
   const mapUrl = business.address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([business.name, business.address, business.city].filter(Boolean).join(", "))}`
     : null;

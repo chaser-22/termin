@@ -1,25 +1,26 @@
 // Plans, prices and the seller details printed on invoices. Safe to import from
 // client components. Prices from the business case in reports/ (all in EUR cents).
 import type { BillingPeriod, PlanKey } from "@/db/schema";
+import { localize, type Text } from "@/i18n/translate";
 
 export type Plan = {
-  name: { me: string; en: string };
+  name: Text;
   /** Price per billing period; a plan only offers the periods listed */
   prices: Partial<Record<BillingPeriod, number>>;
 };
 
-export const PLANS: Record<PlanKey, Plan> = {
+export const PLANS = localize<Record<PlanKey, Plan>>({
   solo: { name: { me: "Solo", en: "Solo" }, prices: { year: 12_000, quarter: 3_600 } },
   studio: { name: { me: "Studio (2–6 osoba)", en: "Studio (2–6 staff)" }, prices: { year: 29_000, quarter: 8_700 } },
   klinika: { name: { me: "Klinika", en: "Clinic" }, prices: { year: 69_000, quarter: 20_700 } },
   sezona: { name: { me: "Sezona (april–oktobar)", en: "Season (April–October)" }, prices: { season: 39_000 } },
-};
+});
 
-export const PERIOD_NAMES: Record<BillingPeriod, { me: string; en: string }> = {
+export const PERIOD_NAMES = localize<Record<BillingPeriod, Text>>({
   year: { me: "godišnje", en: "yearly" },
   quarter: { me: "kvartalno", en: "quarterly" },
   season: { me: "sezona", en: "season" },
-};
+});
 
 /** One-off setup, usually waived on yearly payment */
 export const SETUP_FEE_CENTS = 9_900;

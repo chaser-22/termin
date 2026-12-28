@@ -11,7 +11,8 @@ import { PageBrand } from "@/components/PageBrand";
 import { db } from "@/lib/server/db";
 import { appOrigin } from "@/lib/server/url";
 import { DashNav, type NavItem } from "./DashNav";
-import { isAdminEmail } from "@/lib/server/admin";
+import { isAdminEmail, managedBusiness } from "@/lib/server/admin";
+import { stopManaging } from "@/app/admin/actions";
 
 export const metadata = { title: "Dashboard", robots: { index: false } };
 
@@ -23,7 +24,11 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
       <Suspense fallback={<div className="h-14 border-b border-line lg:h-auto lg:border-b-0 lg:border-r" />}>
         <Shell />
       </Suspense>
-      <main className="mx-auto w-full max-w-[1400px] min-w-0 px-4 pt-5 pb-28 sm:px-6 lg:px-8 lg:pt-7 lg:pb-10">{children}</main>
+      <main className="mx-auto w-full max-w-[1400px] min-w-0 px-4 pt-5 pb-28 sm:px-6 lg:px-8 lg:pt-7 lg:pb-10"><Suspense fallback={null}>
+          <ManagingBar />
+        </Suspense>
+        {children}
+      </main>
     </div>
   );
 }
@@ -32,14 +37,15 @@ async function Shell() {
   const user = await requireUser();
   const { locale, t } = await getDict();
   const d = await db();
-  const business = await d.query.businesses.findFirst({ where: eq(businesses.ownerId, user.id) });
+  const managed = await managedBusiness();
+  const business = managed ?? (await d.query.businesses.findFirst({ where: eq(businesses.ownerId, user.id) }));
   // A one-person business only needs its hours there, so the tab is named that way
   const team = business ? await d.select({ id: staff.id }).from(staff).where(eq(staff.businessId, business.id)) : [];
   const origin = await appOrigin();
   const pageUrl = business ? `${origin}/${business.slug}` : null;
   const items: NavItem[] = business
     ? [
-        { href: "/dashboard", label: t.dash.calendar, icon: "calendar" },
+        ...(managed ? [] : [{ href: "/dashboard", label: t.dash.calendar, icon: "calendar" as const }]),
         { href: "/dashboard/services", label: t.dash.services, icon: "services" },
         {
           href: "/dashboard/staff",
@@ -118,5 +124,21 @@ async function Shell() {
       </header>
       {business && <DashNav items={items} variant="bottom" />}
     </>
+  );
+}
+
+/** Founder only (admin pages are English): whose page is open, and the way back */
+async function ManagingBar() {
+  const business = await managedBusiness();
+  if (!business) return null;
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn">
+      <span>
+        Editing <strong>{business.name}</strong> (/{business.slug}). Their bookings stay private.
+      </span>
+      <form action={stopManaging}>
+        <button className="btn-secondary btn-sm">Done</button>
+      </form>
+    </div>
   );
 }

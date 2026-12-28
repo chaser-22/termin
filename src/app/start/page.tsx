@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { ArrowLeft, Check } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
@@ -29,6 +30,8 @@ async function Start({ searchParams }: { searchParams: Promise<Record<string, st
   const { locale, t } = await getDict();
   const invite = typeof code === "string" ? await (await db()).query.invites.findFirst({ where: eq(invites.code, code) }) : undefined;
   const usable = invite && !invite.usedAt ? invite : undefined;
+  // Businesses don't sign themselves up: we build the page and send an invite
+  if (!usable) redirect("/");
   const defaultType = typeof type === "string" && (BUSINESS_TYPES as readonly string[]).includes(type) ? (type as BusinessType) : undefined;
   const vertical = VERTICALS.find((v) => v.setupType === defaultType);
   const back = vertical?.slug;

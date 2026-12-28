@@ -231,8 +231,7 @@ export async function startTrial(_prev: LoginState, fd: FormData): Promise<Login
     if (!invite || invite.usedAt) return { status: "error" };
     activation = { name: invite.businessName, type: invite.type, invite: code };
   } else {
-    if (!parsed.data.name || !parsed.data.type) return { status: "error" };
-    activation = { name: parsed.data.name, type: parsed.data.type };
+    return { status: "error" };
   }
   return sendLoginLink(email, activation);
 }

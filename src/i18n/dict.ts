@@ -1,5 +1,8 @@
-export const LOCALES = ["me", "en"] as const;
-export type Locale = (typeof LOCALES)[number];
+import { LOCALES, TRANSLATED, isLocale, type Locale } from "./locales";
+import { translateTree } from "./translate";
+
+export { LOCALES, isLocale };
+export type { Locale };
 
 const me = {
   langName: "Crnogorski",
@@ -44,7 +47,7 @@ const me = {
     pageTitle: "Termin — online zakazivanje",
     eyebrow: "Online zakazivanje u Crnoj Gori",
     heroTitle: "Manje poziva. Više termina.",
-    heroBody: "Klijenti sami zakazuju dok vi radite. Bez dopisivanja i bez duplih termina.",
+    heroBody: "Napravimo vam stranicu za zakazivanje. Vi samo pošaljete cjenovnik.",
     trust: ["14 dana besplatno", "Bez kartice", "Bez provizije"],
     other: "Vaša djelatnost",
     example: "Primjer",
@@ -53,8 +56,10 @@ const me = {
     yourCalendar: "Vaš kalendar",
     ownerSees: "Vi ga odmah vidite u kalendaru",
     busy: "Zauzeto",
-    clientSide: "Klijent na telefonu",
-    ownerSide: "Vi to odmah vidite na računaru",
+    clientRole: "Klijent",
+    clientSide: "Zakazuje s telefona",
+    ownerRole: "Vi · vlasnik",
+    ownerSide: "Termin je odmah u vašem kalendaru",
     confirm: "Potvrdi",
     demoDays: ["Pon", "Uto", "Sri", "Čet", "Pet"],
     prev: "Prethodna",
@@ -101,7 +106,7 @@ const me = {
     email: "Email (nije obavezno)",
     privacyNote: "Vaše podatke koristimo samo za ovaj termin.",
     privacy: "Privatnost",
-    emailHint: "Poslaćemo potvrdu i podsjetnik.",
+    emailHint: "Poslaćemo podsjetnik dan ranije.",
     note: "Napomena (nije obavezno)",
     confirm: "Potvrdi termin",
     confirming: "Potvrđujem…",
@@ -195,6 +200,8 @@ const me = {
     asideTitle: "Svi vaši termini na jednom mjestu.",
     asideBody: "Klijenti zakazuju sami, a vi samo pogledate kalendar.",
     email: "Email adresa",
+    to: "Za:",
+    arrivesSoon: "Pismo obično stigne za nekoliko sekundi.",
     sendLink: "Pošalji link",
     checkEmail: "Provjerite email",
     checkEmailBody: "Poslali smo link za prijavu na",
@@ -447,7 +454,7 @@ const en: Dict = {
     pageTitle: "Termin — online booking",
     eyebrow: "Online booking in Montenegro",
     heroTitle: "Fewer calls. More bookings.",
-    heroBody: "Clients book on their own while you work. No back-and-forth messages, no double bookings.",
+    heroBody: "We build your booking page. You just send your price list.",
     trust: ["14 days free", "No card", "No commission"],
     other: "Your business",
     example: "Example",
@@ -456,8 +463,10 @@ const en: Dict = {
     yourCalendar: "Your calendar",
     ownerSees: "You see it in your calendar right away",
     busy: "Busy",
-    clientSide: "Client on their phone",
-    ownerSide: "You see it instantly on your laptop",
+    clientRole: "Client",
+    clientSide: "Books from their phone",
+    ownerRole: "You · the owner",
+    ownerSide: "The booking is in your calendar at once",
     confirm: "Confirm",
     demoDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
     prev: "Previous",
@@ -504,7 +513,7 @@ const en: Dict = {
     email: "Email (optional)",
     privacyNote: "Your details are only used for this booking.",
     privacy: "Privacy",
-    emailHint: "We'll send a confirmation and a reminder.",
+    emailHint: "We'll send a reminder the day before.",
     note: "Note (optional)",
     confirm: "Confirm booking",
     confirming: "Confirming…",
@@ -597,6 +606,8 @@ const en: Dict = {
     asideTitle: "All your bookings in one place.",
     asideBody: "Clients book on their own; you just check the calendar.",
     email: "Email address",
+    to: "To:",
+    arrivesSoon: "The letter usually arrives within seconds.",
     sendLink: "Send link",
     checkEmail: "Check your email",
     checkEmailBody: "We sent a sign-in link to",
@@ -803,8 +814,4 @@ const en: Dict = {
   },
 };
 
-export const DICTS: Record<Locale, Dict> = { me, en };
-
-export function isLocale(value: string | undefined): value is Locale {
-  return value === "me" || value === "en";
-}
+export const DICTS: Record<Locale, Dict> = { me, en, ...(Object.fromEntries(TRANSLATED.map((l) => [l, translateTree(en, l)])) as Record<(typeof TRANSLATED)[number], Dict>) };

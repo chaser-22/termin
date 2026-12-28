@@ -1,4 +1,5 @@
 import { Fragment, Suspense, type CSSProperties } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
@@ -9,11 +10,16 @@ import { CONTACT, CONTACT_LINKS } from "@/lib/contact";
 import { VERTICALS } from "@/lib/verticals";
 import { FeatureTiles } from "./FeatureTiles";
 import { FEATURES } from "./features";
-import { HomeMore } from "./HomeMore";
+import { HOME_MORE } from "./homeEnd";
+import { MAKE_PAGE_HREF } from "./ContactChooser";
+import { MakePageChooser } from "./MakePageChooser";
+import { HomeMore, HomeSteps, MakePageLink } from "./HomeMore";
 import { PillHeader } from "./PillHeader";
 import { IndustryCarousel, type CarouselCard } from "./IndustryCarousel";
 import { demoLabels, demoPreview, ownPreview } from "./demoData";
 import { brandCss } from "@/lib/brand";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
@@ -40,7 +46,7 @@ async function Landing() {
       line: v.tile.line[locale],
       preview: demoPreview(v, locale),
     })),
-    { slug: "other", href: "/start", icon: "more" as const, title: h.other, line: h.otherLine, preview: ownPreview(locale) },
+    { slug: "other", href: MAKE_PAGE_HREF, icon: "more" as const, title: h.other, line: h.otherLine, preview: ownPreview(locale) },
   ];
   // "Manje poziva. Više termina." reads as beats, the last one in the accent colour
   const beats = h.heroTitle.split(/(?<=\.)\s+/);
@@ -48,6 +54,7 @@ async function Landing() {
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
       <HtmlLang locale={locale} title={h.pageTitle} />
+      <MakePageChooser locale={locale} t={t} />
       <PillHeader
         brand={<span className="display text-[23px] lg:text-[26px] tracking-[-0.04em]">{t.appName}</span>}
         controls={
@@ -58,11 +65,7 @@ async function Landing() {
             </Link>
           </>
         }
-        cta={
-          <Link href="/start" className="btn-primary btn-sm hidden sm:inline-flex whitespace-nowrap lg:h-10 lg:px-5 lg:text-[15px]">
-            {t.trial.startTitle}
-          </Link>
-        }
+        cta={<MakePageLink locale={locale} className="btn-primary btn-sm hidden sm:inline-flex whitespace-nowrap lg:h-10 lg:px-5 lg:text-[15px]" />}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 flex flex-col pt-3 sm:pt-6 pb-16">
@@ -97,13 +100,13 @@ async function Landing() {
           </div>
 
           {/* After the demo, one clear next step and the three answers an owner wants first:
-              trial, no card, no commission. (The header keeps its own button above.) */}
+              trial, no card, no commission. (30 days when we build the page.) (The header keeps its own button above.) */}
           <div className="enter mt-2 flex flex-col items-center gap-3" style={delay(380)}>
-            <Link href="/start" className="btn-primary h-12 px-7 text-[16px]">
-              {t.trial.startTitle} <ArrowRight className="size-4" />
-            </Link>
+            <MakePageLink locale={locale} className="btn-primary h-12 px-7 text-[16px]">
+              <ArrowRight className="size-4" />
+            </MakePageLink>
             <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
-              {h.trust.map((x) => (
+              {HOME_MORE[locale].trust.map((x) => (
                 <li key={x} className="flex items-center gap-1.5">
                   <Check className="size-3.5 text-accent" strokeWidth={2.5} /> {x}
                 </li>
@@ -115,7 +118,7 @@ async function Landing() {
           <nav aria-label={h.orPick} className="enter mt-6 text-center lg:hidden" style={delay(420)}>
             <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-muted">{h.orPick}</p>
             <ul className="mt-3 flex flex-wrap justify-center gap-2">
-              {[...VERTICALS.map((v) => ({ href: `/za/${v.slug}`, title: v.tile.title[locale] })), { href: "/start", title: h.other }].map((x) => (
+              {[...VERTICALS.map((v) => ({ href: `/za/${v.slug}`, title: v.tile.title[locale] })), { href: MAKE_PAGE_HREF, title: h.other }].map((x) => (
                 <li key={x.href}>
                   <Link href={x.href} className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-[13.5px] font-medium text-ink/85 transition hover:border-accent hover:text-ink hover:bg-glass active:scale-[0.97]">
                     {x.title}
@@ -125,13 +128,14 @@ async function Landing() {
             </ul>
           </nav>
         </section>
+        <HomeSteps locale={locale} t={t} />
         <FeatureTiles
           title={FEATURES[locale].title}
           items={FEATURES[locale].items}
           mini={FEATURES[locale].mini}
           bookBoth={[FEATURES.me.mini.book, FEATURES.en.mini.book]}
         />
-        <HomeMore locale={locale} t={t} />
+        <HomeMore locale={locale} />
       </main>
 
       <footer className="reveal mx-auto w-full max-w-5xl px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line/40 text-sm text-muted">
@@ -143,8 +147,13 @@ async function Landing() {
         </span>
         <span className="flex items-center gap-1">
           <span>{t.home.contactTitle}</span>
-          <a href={CONTACT_LINKS.instagram} target="_blank" rel="noreferrer" className="btn-ghost btn-sm px-2.5 text-ink">
-            @{CONTACT.instagram}
+          {CONTACT_LINKS.instagram && (
+            <a href={CONTACT_LINKS.instagram} target="_blank" rel="noreferrer" className="btn-ghost btn-sm px-2.5 text-ink">
+              @{CONTACT.instagram}
+            </a>
+          )}
+          <a href={CONTACT_LINKS.viber} className="btn-ghost btn-sm px-2.5 text-ink">
+            Viber
           </a>
           <a href={CONTACT_LINKS.whatsapp} target="_blank" rel="noreferrer" className="btn-ghost btn-sm px-2.5 text-ink">
             <MessageCircle className="size-3.5" /> WhatsApp

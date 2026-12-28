@@ -6,7 +6,9 @@ import { and, asc, eq, gt, inArray, lt } from "drizzle-orm";
 import { bookings, customers, services, staff, timeOff, workingHours, type BookingStatus } from "@/db/schema";
 import { getDict } from "@/i18n/server";
 import type { Dict } from "@/i18n/dict";
+import { redirect } from "next/navigation";
 import { requireBusiness } from "@/lib/server/auth";
+import { managedBusiness } from "@/lib/server/admin";
 import { db } from "@/lib/server/db";
 import { formatDateLong } from "@/lib/format";
 import { addDays, formatMinutes, formatTime, isDateKey, isoWeekday, localToInstant, minutesOfDay, todayKey } from "@/lib/time";
@@ -39,6 +41,8 @@ const STATUS_STYLE: Record<BookingStatus, string> = {
 
 async function Calendar({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
+  // A customer's calendar is theirs: while editing their page, go to the setup tabs
+  if (await managedBusiness()) redirect("/dashboard/services");
   const { business } = await requireBusiness();
   const { locale, t } = await getDict();
   const tz = business.timezone;

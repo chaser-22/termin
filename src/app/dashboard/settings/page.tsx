@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { PageTransition } from "@/components/PageTransition";
 import QRCode from "qrcode";
 import { getDict } from "@/i18n/server";
-import { requireBusiness } from "@/lib/server/auth";
+import type { requireBusiness } from "@/lib/server/auth";
+import { requireEditableBusiness } from "@/lib/server/admin";
 import { appOrigin } from "@/lib/server/url";
 import { CopyLink } from "../CopyLink";
 import { and, desc, eq, isNull } from "drizzle-orm";
@@ -23,7 +24,7 @@ export default function SettingsPage() {
 }
 
 async function Settings() {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const { locale, t } = await getDict();
   const origin = await appOrigin();
   const link = `${origin}/${business.slug}`;

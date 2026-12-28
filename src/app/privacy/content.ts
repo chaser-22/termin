@@ -3,6 +3,7 @@
 // Before going live: put the operator's legal name and address in OPERATOR and
 // have the text checked against Montenegro's Law on Personal Data Protection.
 import type { Locale } from "@/i18n/dict";
+import { extend } from "@/i18n/translate";
 
 export const UPDATED = "2026-12-08";
 
@@ -11,7 +12,7 @@ export const OPERATOR = { name: "Termin", address: "" };
 
 type Section = { title: string; paragraphs?: string[]; items?: string[] };
 
-export const PRIVACY: Record<Locale, { title: string; intro: string; updated: string; sections: Section[] }> = {
+export const PRIVACY: Record<Locale, { title: string; intro: string; updated: string; sections: Section[] }> = extend({
   me: {
     title: "Privatnost",
     intro: "Termin je servis za online zakazivanje termina. Ovdje kratko i jasno piše koje podatke čuvamo, zašto i kako ih možete obrisati.",
@@ -114,4 +115,4 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
       },
     ],
   },
-};
+});

@@ -27,7 +27,7 @@ export type CarouselCard = {
   };
 };
 
-export type Labels = { now: string; pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientSide: string; ownerSide: string; confirm: string; today: string; chooseService: string; chooseStaff: string; chooseResource: string; anyStaff: string; anyResource: string; chooseTime: string; yourDetails: string; name: string; phone: string; email: string; emailHint: string; note: string; priceOnRequest: string; days: string[]; confirmedTitle: string; seeYou: string; bookedService: string; bookedWhen: string; bookedStaff: string; bookedReserved: string; addToCalendar: string; cancelBooking: string };
+export type Labels = { now: string; pickService: string; pickClass: string; example: string; nextFree: string; open: string; prev: string; next: string; swipeHint: string; placesLeft: string; booked: string; newBooking: string; yourCalendar: string; ownerSees: string; busy: string; clientRole: string; clientSide: string; ownerRole: string; ownerSide: string; confirm: string; today: string; chooseService: string; chooseStaff: string; chooseResource: string; anyStaff: string; anyResource: string; chooseTime: string; yourDetails: string; name: string; phone: string; email: string; emailHint: string; note: string; priceOnRequest: string; days: string[]; confirmedTitle: string; seeYou: string; bookedService: string; bookedWhen: string; bookedStaff: string; bookedReserved: string; addToCalendar: string; cancelBooking: string };
 
 // Industries as a native swipe carousel (CSS scroll snap). The centred card is
 // full size; neighbours shrink and fade with their distance from the centre
@@ -249,7 +249,7 @@ export function SplitDemo({ preview, labels }: { preview: CarouselCard["preview"
     <span className="split relative mt-4 sm:mt-5 grid flex-1 lg:grid-cols-[minmax(0,300px)_minmax(28px,96px)_minmax(0,860px)] lg:justify-center lg:items-stretch">
       {/* ---- the client */}
       <span className="flex min-w-0 flex-col">
-        <SideLabel n={1} icon={<Smartphone className="size-4" />}>{labels.clientSide}</SideLabel>
+        <SideLabel role={labels.clientRole} icon={<Smartphone className="size-[18px]" />}>{labels.clientSide}</SideLabel>
         <span className="swipe-preview relative mx-auto flex w-full max-w-[360px] flex-1 flex-col overflow-hidden rounded-[48px] border-[10px] border-[#1a1d22] bg-bg px-3 pb-7 pt-10 min-[360px]:px-4 shadow-lift ring-[3px] ring-ink/35 lg:min-h-[560px]">
           {/* the phone: status bar and home bar */}
           <span aria-hidden className="absolute inset-x-6 top-2.5 z-20 flex items-center justify-between text-[11px] font-semibold tabular-nums"><span>9:41</span><span className="flex items-center gap-1"><Wifi className="size-3" /><BatteryFull className="size-4" /></span></span>
@@ -268,6 +268,8 @@ export function SplitDemo({ preview, labels }: { preview: CarouselCard["preview"
       <span aria-hidden className="split-link relative mx-auto block h-9 w-px lg:my-auto lg:h-px lg:w-full">
         <span className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,var(--line)_0_4px,transparent_4px_8px)] lg:bg-[repeating-linear-gradient(to_right,var(--line)_0_4px,transparent_4px_8px)]" />
         <span className="split-dot absolute left-1/2 top-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_5px_color-mix(in_srgb,var(--accent)_22%,transparent),0_0_18px_var(--accent)] lg:left-0 lg:top-1/2" />
+        <ChevronDown className="absolute -bottom-2 left-1/2 size-4 -translate-x-1/2 text-muted lg:hidden" />
+        <ChevronRight className="absolute -right-2 top-1/2 hidden size-4 -translate-y-1/2 text-muted lg:block" />
       </span>
 
       {/* ---- the owner */}
@@ -317,7 +319,7 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
           <span className={title}>{labels.chooseService}</span>
           <span className="mt-2.5 flex flex-col gap-2">
             {preview.items.map((it, n) => (
-              <span key={it.name} className={`${n === 0 ? "bk-pick" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2.5`}>
+              <span key={it.name} className="relative block"><span className={`${n === 0 ? "bk-pick" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2.5`}>
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-[13.5px] font-semibold">{it.name}</span>
                   <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted tabular-nums">
@@ -327,6 +329,8 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
                 </span>
                 <span className="shrink-0 text-right text-[12.5px] font-semibold tabular-nums">{price(it.price)}</span>
                 {n === 0 && <span className="bk-tap bk-tap-1" />}
+              </span>
+              {n === 0 && <Finger n={1} at="left-[72%]" />}
               </span>
             ))}
           </span>
@@ -338,12 +342,14 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
           <span className="mt-1 block truncate text-[11.5px] text-muted">{service?.name}</span>
           <span className="mt-2.5 flex flex-col gap-2">
             {[preview.byResource ? labels.anyResource : labels.anyStaff, ...preview.cols].map((name, k) => (
-              <span key={name} className={`${k === 1 ? "bk-who" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2`}>
+              <span key={name} className="relative block"><span className={`${k === 1 ? "bk-who" : ""} relative flex items-center gap-3 overflow-hidden rounded-2xl border border-line/60 bg-surface/80 px-3 py-2`}>
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-bold text-accent">
                   {k === 0 ? <Users className="size-4" /> : name.charAt(0)}
                 </span>
                 <span className="truncate text-[13.5px] font-semibold">{name}</span>
                 {k === 1 && <span className="bk-tap bk-tap-2" />}
+              </span>
+              {k === 1 && <Finger n={2} at="left-[72%]" />}
               </span>
             ))}
           </span>
@@ -363,9 +369,11 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
           </span>
           <span className="mt-3 grid grid-cols-3 gap-1.5">
             {times.map(({ t, taken }) => (
-              <span key={t} className={`relative overflow-hidden rounded-xl py-2 text-center text-[13px] font-semibold tabular-nums ${taken ? "text-muted/50 line-through decoration-1" : t === time ? "bk-time border border-line/70" : "border border-line/70"}`}>
+              <span key={t} className="relative block"><span className={`relative block overflow-hidden rounded-xl py-2 text-center text-[13px] font-semibold tabular-nums ${taken ? "text-muted/50 line-through decoration-1" : t === time ? "bk-time border border-line/70" : "border border-line/70"}`}>
                 {t}
                 {t === time && <span className="bk-tap bk-tap-3" />}
+              </span>
+              {t === time && <Finger n={3} at="left-1/2" />}
               </span>
             ))}
           </span>
@@ -394,9 +402,12 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
               <span className="block truncate text-[10.5px] opacity-85">{day} · {price(service?.price)} · {who}</span>
               <span className="display block text-[19px] text-[var(--pill-time)] tabular-nums">{time}</span>
             </span>
+            <span className="relative flex shrink-0">
             <span className="bk-confirm relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-accent px-3.5 text-[13px] font-semibold text-accent-ink">
               {labels.confirm} <Check className="size-3.5" strokeWidth={3} />
               <span className="bk-tap bk-tap-4" />
+            </span>
+            <Finger n={4} at="left-1/2" />
             </span>
           </span>
         </span>
@@ -420,6 +431,17 @@ function BookingSteps({ preview, labels }: { preview: CarouselCard["preview"]; l
         </span>
       </span>
     </span>
+  );
+}
+
+/** The fingertip that presses the tapped row, time or button of the booking page; each one
+ *  plays on its own keyframes (bk-finger-1..4), timed to that step's tap highlight. */
+function Finger({ n, at }: { n: number; at: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`bk-finger bk-finger-${n} pointer-events-none absolute ${at} top-1/2 z-10 -ml-[18px] -mt-[18px] block size-9 rounded-full bg-ink/25 ring-2 ring-ink/40`}
+    />
   );
 }
 
@@ -651,7 +673,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
   const busy: [number, number][] = [[0, 0], [0, 3], [1, 1], [1, 3], [0, 5], [1, 4]]; // [column, row]
   return (
     <span className="flex min-w-0 flex-col">
-      <SideLabel n={2} owner icon={<Laptop className="size-4" />}>
+      <SideLabel role={labels.ownerRole} owner icon={<Laptop className="size-[18px]" />}>
         {labels.ownerSide}
       </SideLabel>
       {/* the laptop: lid with the dashboard on its screen, and the base under it */}
@@ -758,17 +780,19 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
   );
 }
 
-/** "1 Klijent zakazuje" / "2 Vi to odmah vidite": the two sides, clearly named. The
- *  owner's label lights up when the booking arrives. */
-function SideLabel({ n, owner, icon, children }: { n: number; owner?: boolean; icon?: ReactNode; children: ReactNode }) {
+/** Who is who: the client's label is plain, the owner's (you) is teal and lights up when the
+ *  booking arrives. A small role line on top, then what happens on that side. */
+function SideLabel({ role, owner, icon, children }: { role: string; owner?: boolean; icon: ReactNode; children: ReactNode }) {
   return (
-    <span className="mb-2.5 flex justify-center">
+    <span className="mb-3 flex justify-center">
       <span
-        className={`${owner ? "demo-owner-label" : ""} inline-flex items-center gap-2 rounded-full bg-accent-soft py-1.5 pl-1.5 pr-3.5 text-[14px] sm:text-[15px] font-semibold text-accent ring-1 ring-[color-mix(in_srgb,var(--accent)_30%,transparent)]`}
+        className={`${owner ? "demo-owner-label bg-accent-soft text-accent ring-[color-mix(in_srgb,var(--accent)_35%,transparent)]" : "bg-surface/70 text-ink ring-ink/20"} inline-flex max-w-full items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 ring-1`}
       >
-        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-bold text-accent-ink">{n}</span>
-        {icon}
-        {children}
+        <span className={`grid size-8 shrink-0 place-items-center rounded-full ${owner ? "bg-accent text-accent-ink" : "bg-ink/10 text-ink"}`}>{icon}</span>
+        <span className="flex min-w-0 flex-col text-left leading-tight">
+          <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] opacity-70">{role}</span>
+          <span className="text-[13.5px] sm:text-[14.5px] font-semibold">{children}</span>
+        </span>
       </span>
     </span>
   );
