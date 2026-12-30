@@ -811,7 +811,7 @@ const it: Record<string, string> = {
   "b30a8b85": "Tu · il titolare",
   "839a2597": "Prenota dal telefono",
   "b7bb9b01": "La prenotazione è subito nel tuo calendario",
-  "a330ed1d": "Creiamo noi la tua pagina di prenotazione. Tu mandi solo il listino.",
+  "494584f5": "Una pagina di prenotazione per la tua attività. Tu mandi solo il listino.",
   "ab894932": "Createmi la pagina",
   "a1781c9a": "Ciao! Vorrei una pagina di prenotazione per la mia attività.",
   "09943dc1": "30 giorni gratis",

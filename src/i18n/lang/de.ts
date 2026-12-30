@@ -816,7 +816,7 @@ const de: Record<string, string> = {
   "b30a8b85": "Sie · der Inhaber",
   "839a2597": "Bucht vom Handy",
   "b7bb9b01": "Der Termin ist sofort in Ihrem Kalender",
-  "a330ed1d": "Wir erstellen Ihre Buchungsseite. Sie schicken nur Ihre Preisliste.",
+  "494584f5": "Eine Buchungsseite für Ihr Geschäft. Sie schicken nur Ihre Preisliste.",
   "ab894932": "Seite erstellen lassen",
   "a1781c9a": "Hallo! Ich hätte gern eine Buchungsseite für mein Geschäft.",
   "09943dc1": "30 Tage kostenlos",
