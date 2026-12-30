@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { PageTransition } from "@/components/PageTransition";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,6 +13,12 @@ import { dateKeyOf, formatTime, isPast, isoWeekday, parseDateKey } from "@/lib/t
 import { Odometer } from "@/components/Odometer";
 import { CancelButton } from "./CancelButton";
 import { dayDot } from "@/i18n/locales";
+
+export async function generateMetadata({ params }: PageProps<"/booking/[token]">): Promise<Metadata> {
+  const [{ token }, { t }] = await Promise.all([params, getDict()]);
+  const data = await getBookingByToken(token);
+  return data ? { title: { absolute: `${data.business.name} · ${t.booking.yourBooking}` } } : {};
+}
 
 export default function BookingPage({ params }: PageProps<"/booking/[token]">) {
   return (

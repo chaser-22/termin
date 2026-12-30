@@ -841,5 +841,8 @@ const de: Record<string, string> = {
   "378336ba": "Wir. Sie schicken Preisliste und Öffnungszeiten, und wir schicken Ihnen eine fertige Seite.",
   "cfd8cadf": "Wo möchten Sie uns schreiben?",
   "7f28f687": "Fügen Sie in Viber einfach die Nachricht ein, die wir für Sie kopiert haben.",
+  "8c086450": "Termin",
+  "dfd421a2": "Vorheriger Tag",
+  "70a884e2": "Nächster Tag",
 };
 export default de;

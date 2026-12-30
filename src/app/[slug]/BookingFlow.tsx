@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Clock, RotateCcw, Sparkles, Users } from "lucide-react";
 import { bookAppointment, rescheduleAppointment } from "@/app/actions";
@@ -97,6 +97,21 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
   const [selection, setSelection] = useState<{ key: string; slot: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const dayStrip = useRef<HTMLDivElement>(null);
+  // Next keeps a page you leave alive, so Back after booking would show the filled
+  // form again. Once booked, start over as the page is hidden.
+  const booked = useRef(false);
+  useLayoutEffect(
+    () => () => {
+      if (!booked.current) return;
+      booked.current = false;
+      setSelection(null);
+      setServiceId(reschedule?.serviceId ?? (services.length === 1 ? services[0].id : null));
+      setPickedDate(reschedule?.date ?? null);
+      setCache({});
+      setLeft({});
+    },
+    [reschedule, services],
+  );
 
   const service = services.find((s) => s.id === serviceId) ?? null;
   // Only the people/resources that do the chosen service
@@ -442,6 +457,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
           time={timeFmt.format(new Date(slot))}
           summary={[selectedDay ? dayPhrase(selectedDay.key) : "", chosenStaff?.name ?? ""].filter(Boolean).join(" · ")}
           labels={{ confirm: reschedule.confirm, confirming: reschedule.confirming, error: t.common.error }}
+          onBooked={() => (booked.current = true)}
           onSlotTaken={() => {
             setError(t.book.slotTaken);
             setSelection(null);
@@ -467,6 +483,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
             .filter(Boolean)
             .join(" · ")}
           t={t}
+          onBooked={() => (booked.current = true)}
           onSlotTaken={() => {
             setError(t.book.slotTaken);
             setSelection(null);
@@ -522,6 +539,7 @@ function DetailsStep({
   time,
   summary,
   t,
+  onBooked,
   onSlotTaken,
 }: {
   n: number;
@@ -532,6 +550,7 @@ function DetailsStep({
   time: string;
   summary: string;
   t: T;
+  onBooked: () => void;
   onSlotTaken: () => void;
 }) {
   const router = useRouter();
@@ -552,6 +571,7 @@ function DetailsStep({
       if (res.ok) {
         writeStorage(DETAILS_KEY, details);
         writeStorage(lastKey(slug), { serviceId, staffId } satisfies LastBooking);
+        onBooked();
         router.push(`/booking/${res.token}`);
       } else if (res.error === "slot_taken") {
         onSlotTaken();
@@ -635,6 +655,7 @@ function RescheduleStep({
   time,
   summary,
   labels,
+  onBooked,
   onSlotTaken,
 }: {
   token: string;
@@ -643,6 +664,7 @@ function RescheduleStep({
   time: string;
   summary: string;
   labels: { confirm: string; confirming: string; error: string };
+  onBooked: () => void;
   onSlotTaken: () => void;
 }) {
   const router = useRouter();
@@ -653,8 +675,10 @@ function RescheduleStep({
     setError(null);
     startMove(async () => {
       const res = await rescheduleAppointment({ token, startsAt: slot, staffId });
-      if (res.ok) router.push(`/booking/${token}`);
-      else if (res.error === "slot_taken") onSlotTaken();
+      if (res.ok) {
+        onBooked();
+        router.push(`/booking/${token}`);
+      } else if (res.error === "slot_taken") onSlotTaken();
       else setError(labels.error);
     });
   }

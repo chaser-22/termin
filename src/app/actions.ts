@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { BUSINESS_TYPES, businesses, invites } from "@/db/schema";
+import { BUSINESS_TYPES, businesses, invites, users } from "@/db/schema";
 import { DICTS, isLocale } from "@/i18n/dict";
 import { getDict } from "@/i18n/server";
 import { consumeLoginCode, consumeLoginToken, createLoginToken, LOGIN_TOKEN_MINUTES, signOut, type Activation } from "@/lib/server/auth";
@@ -14,6 +14,7 @@ import { createBusinessWithDefaults, trialEnd, uniqueSlug } from "@/lib/server/s
 import { SETUP_TRIAL_DAYS } from "@/lib/plans";
 import { cancelByToken, createBooking, getBookingByToken, moveBooking } from "@/lib/server/booking";
 import { db } from "@/lib/server/db";
+import { isAdminEmail } from "@/lib/server/admin";
 import { emailEnabled, sendEmail } from "@/lib/server/email";
 import { notifyOwner, notifyOwnerOfClientChange } from "@/lib/server/notify";
 import { appOrigin } from "@/lib/server/url";
@@ -175,7 +176,15 @@ async function finishLogin(session: { userId: string; activation: Activation | n
   if (session.activation) await activateBusiness(session.userId, session.activation);
   // Pages fetched while signed out (e.g. a /dashboard that redirects to /login) are stale now
   revalidatePath("/", "layout");
-  redirect("/dashboard");
+  redirect((await isFounderOnly(session.userId)) ? "/admin" : "/dashboard");
+}
+
+/** You, signing in without a business of your own: there is nothing to set up. */
+async function isFounderOnly(userId: string) {
+  const d = await db();
+  const user = await d.query.users.findFirst({ where: eq(users.id, userId), columns: { email: true } });
+  if (!user || !isAdminEmail(user.email)) return false;
+  return !(await d.query.businesses.findFirst({ where: eq(businesses.ownerId, userId), columns: { id: true } }));
 }
 
 /** First sign-in from /start: create the business (from the invite, if any) and start the trial. */

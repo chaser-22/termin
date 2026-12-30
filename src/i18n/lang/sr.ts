@@ -827,5 +827,8 @@ const sr: Record<string, string> = {
   "378336ba": "Mi. Pošaljete cenovnik i radno vreme, a mi vam pošaljemo gotovu stranicu.",
   "cfd8cadf": "Gde želite da nam pišete?",
   "7f28f687": "Na Viberu samo nalepite poruku koju smo vam kopirali.",
+  "8c086450": "termin",
+  "dfd421a2": "Prethodni dan",
+  "70a884e2": "Sledeći dan",
 };
 export default sr;

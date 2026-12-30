@@ -11,7 +11,8 @@ import { requireBusiness } from "@/lib/server/auth";
 import { managedBusiness } from "@/lib/server/admin";
 import { db } from "@/lib/server/db";
 import { formatDateLong } from "@/lib/format";
-import { addDays, formatMinutes, formatTime, isDateKey, isoWeekday, localToInstant, minutesOfDay, todayKey } from "@/lib/time";
+import { LOCALE_INFO } from "@/i18n/locales";
+import { addDays, dateKeyOf, formatMinutes, formatTime, isDateKey, isoWeekday, localToInstant, minutesOfDay, todayKey } from "@/lib/time";
 import { appOrigin } from "@/lib/server/url";
 import { BookingActions } from "./BookingActions";
 import { NewBookingForm } from "./NewBookingForm";
@@ -112,9 +113,9 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
       {/* Day header */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="flex h-10 items-center rounded-xl border border-line/80 bg-surface p-1 shadow-soft">
-          <Link href={hrefFor({ date: addDays(date, -1) })} transitionTypes={["day-prev"]} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink" aria-label="Previous day"><ChevronLeft className="size-4" /></Link>
+          <Link href={hrefFor({ date: addDays(date, -1) })} transitionTypes={["day-prev"]} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink" aria-label={t.dash.prevDay}><ChevronLeft className="size-4" /></Link>
           <Link href={hrefFor({ date: today })} transitionTypes={[today < date ? "day-prev" : "day-next"]} className={`h-8 rounded-lg px-3 text-[13.5px] font-semibold leading-8 transition ${date === today ? "bg-ink text-bg" : "text-ink hover:bg-surface-2"}`}>{t.common.today}</Link>
-          <Link href={hrefFor({ date: addDays(date, 1) })} transitionTypes={["day-next"]} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink" aria-label="Next day"><ChevronRight className="size-4" /></Link>
+          <Link href={hrefFor({ date: addDays(date, 1) })} transitionTypes={["day-next"]} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink" aria-label={t.dash.nextDay}><ChevronRight className="size-4" /></Link>
         </div>
         <ViewTransition
             key={date}
@@ -127,7 +128,8 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
         <div className="ml-auto flex h-10 items-center gap-2 rounded-xl border border-line/80 bg-surface px-3.5 text-sm text-muted shadow-soft">
           <CalendarCheck className="size-4 text-accent" />
           <span>
-            <Odometer value={String(active.length)} className="font-bold text-ink" /> {t.dash.bookingsToday}
+            <Odometer value={String(active.length)} className="font-bold text-ink" />{" "}
+            {new Intl.PluralRules(LOCALE_INFO[locale].tag).select(active.length) === "one" ? t.dash.bookingToday : t.dash.bookingsToday}
           </span>
         </div>
       </div>
@@ -379,6 +381,7 @@ function SelectedBooking({
         key={booking.id}
         id={booking.id}
         status={booking.status}
+        upcoming={dateKeyOf(booking.startsAt, tz) > todayKey(tz)}
         labels={{ completed: t.dash.markCompleted, noShow: t.dash.markNoShow, cancel: t.common.cancel, restore: t.dash.restore, restoreConflict: t.dash.restoreConflict, error: t.common.error }}
       />
     </div>

@@ -835,5 +835,8 @@ const sq: Record<string, string> = {
   "378336ba": "Ne. Ju dërgoni listën e çmimeve dhe orarin, dhe ne ju dërgojmë faqen gati.",
   "cfd8cadf": "Ku dëshironi të na shkruani?",
   "7f28f687": "Në Viber thjesht ngjitni mesazhin që kopjuam për ju.",
+  "8c086450": "rezervim",
+  "dfd421a2": "Dita e mëparshme",
+  "70a884e2": "Dita tjetër",
 };
 export default sq;
