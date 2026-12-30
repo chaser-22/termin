@@ -802,7 +802,7 @@ const bs: Record<string, string> = {
   "b30a8b85": "Vi · vlasnik",
   "839a2597": "Zakazuje s telefona",
   "b7bb9b01": "Termin je odmah u vašem kalendaru",
-  "494584f5": "Stranica za zakazivanje za vaš biznis. Vi samo pošaljete cjenovnik.",
+  "8bc5b667": "Vaša stranica za zakazivanje. Vi samo pošaljete cjenovnik.",
   "ab894932": "Napravite mi stranicu",
   "a1781c9a": "Zdravo! Želim stranicu za zakazivanje za svoj posao.",
   "09943dc1": "30 dana besplatno",
