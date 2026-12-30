@@ -2,12 +2,14 @@
 
 // Founder-only actions. Every one checks the caller is an admin first: server
 // actions can be called directly, not just from these pages.
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { BILLING_PERIODS, BUSINESS_TYPES, PLAN_KEYS, businesses, invites, invoices, users } from "@/db/schema";
-import { requireAdmin } from "@/lib/server/admin";
+import { requireAdmin, MANAGE_COOKIE, managedBusiness } from "@/lib/server/admin";
 import { emailProforma, issueProforma, markProformaPaid, voidProforma } from "@/lib/server/billing";
 import { db } from "@/lib/server/db";
 import { createBusinessWithDefaults, uniqueSlug } from "@/lib/server/setup";
@@ -132,4 +134,19 @@ export async function resendProforma(proformaId: string) {
   await requireAdmin();
   const invoice = await (await db()).query.invoices.findFirst({ where: eq(invoices.id, proformaId) });
   if (invoice) await emailProforma(invoice, await appOrigin());
+}
+
+/** Opens a customer's services, staff and settings for you to edit */
+export async function startManaging(businessId: string) {
+  await requireAdmin();
+  if (!z.uuid().safeParse(businessId).success) return;
+  (await cookies()).set(MANAGE_COOKIE, businessId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 4 * 3600 });
+  redirect("/dashboard/services");
+}
+
+export async function stopManaging() {
+  await requireAdmin();
+  const business = await managedBusiness();
+  (await cookies()).delete(MANAGE_COOKIE);
+  redirect(business ? `/admin/${business.id}` : "/admin");
 }

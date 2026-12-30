@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Camera, Check, Copy, MessageCircle, X } from "lucide-react";
+import { Check, Copy, MessageCircle, X, Phone } from "lucide-react";
 import { CONTACT_LINKS } from "@/lib/contact";
 import { markOnboarding, requestContinue } from "./actions";
 
@@ -95,7 +95,7 @@ export function MarkServicesSeen() {
   return null;
 }
 
-/** "Continue with Termin": records the request, then offers WhatsApp/Instagram to reach you. */
+/** "Continue with Termin": records the request, then offers WhatsApp/Viber to reach you. */
 export function ContinueButton({ requested, message, t }: { requested: boolean; message: string; t: { continue: string; continueSent: string } }) {
   const [sent, setSent] = useState(requested);
   if (sent) {
@@ -106,8 +106,8 @@ export function ContinueButton({ requested, message, t }: { requested: boolean; 
           <a href={`${CONTACT_LINKS.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" className="btn-primary flex-1">
             <MessageCircle className="size-4" /> WhatsApp
           </a>
-          <a href={CONTACT_LINKS.instagram} target="_blank" rel="noreferrer" className="btn-secondary flex-1">
-            <Camera className="size-4" /> Instagram
+          <a href={CONTACT_LINKS.viber} className="btn-secondary flex-1">
+            <Phone className="size-4" /> Viber
           </a>
         </div>
       </div>

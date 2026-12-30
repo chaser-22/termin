@@ -4,21 +4,39 @@ import type { Locale } from "@/i18n/dict";
 import { extend } from "@/i18n/translate";
 
 type Copy = {
-  steps: [string, string];
+  /** the one main button, and the message it opens WhatsApp with */
+  cta: string;
+  message: string;
+  chooseTitle: string;
+  chooseHint: string;
+  trust: string[];
+  steps: { title: string; body: string }[];
   faqTitle: string;
   /** privacy: the answer ends with a link to the privacy page */
   faq: { q: string; a: string; privacy?: boolean }[];
   privacyMore: string;
-  selfTitle: string;
-  selfBody: string;
-  forYouTitle: string;
-  forYouBody: string;
-  stepsNote: string;
+  priceTitle: string;
+  pricePlan: string;
+  pricePeriod: string;
+  priceItems: string[];
+  /** {solo} is the one-person yearly price */
+  priceSolo: string;
+  endTitle: string;
+  endBody: string;
 };
 
 export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
   me: {
-    steps: ["Upišite usluge i radno vrijeme", "Podijelite svoj link"],
+    cta: "Napravite mi stranicu",
+    chooseTitle: "Gdje želite da nam pišete?",
+    chooseHint: "Na Viberu samo zalijepite poruku koju smo vam kopirali.",
+    message: "Zdravo! Želim stranicu za zakazivanje za svoj posao.",
+    trust: ["30 dana besplatno", "Bez kartice", "Bez provizije"],
+    steps: [
+      { title: "Pošaljete nam cjenovnik", body: "Uz radno vrijeme. Dovoljna je i slika ekrana." },
+      { title: "Napravimo vam stranicu", body: "Sa vašim uslugama, cijenama i radnim vremenom." },
+      { title: "Podijelite svoj link", body: "Stavite ga u Instagram biografiju. Klijenti sami zakazuju." },
+    ],
     faqTitle: "Česta pitanja",
     faq: [
       {
@@ -27,7 +45,7 @@ export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
       },
       {
         q: "Koliko košta?",
-        a: "Prvih 14 dana je besplatno i ne treba vam kartica. Ne uzimamo proviziju od termina. Za cijenu nakon probnog perioda pišite nam na Instagramu ili WhatsAppu.",
+        a: "Prvih 30 dana je besplatno kada vam mi napravimo stranicu i ne treba vam kartica. Poslije toga je {studio} godišnje za studio od 2 do 6 osoba, ili {solo} godišnje ako radite sami, uplatom na račun. Ne uzimamo proviziju od termina.",
       },
       {
         q: "Mogu li i dalje zakazivati telefonom?",
@@ -39,7 +57,7 @@ export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
       },
       {
         q: "Ko sve podešava?",
-        a: "Vi, za par minuta: usluge i radno vrijeme su već predloženi za vašu djelatnost. Ako vam je lakše, pišite nam i podesimo sve za vas.",
+        a: "Mi. Pošaljete cjenovnik i radno vrijeme, a mi vam pošaljemo gotovu stranicu.",
       },
       {
         q: "Šta se dešava sa podacima klijenata?",
@@ -48,14 +66,25 @@ export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
       },
     ],
     privacyMore: "Više u politici privatnosti",
-    selfTitle: "Podesite sami",
-    selfBody: "Za par minuta: usluge i radno vrijeme su već predloženi za vašu djelatnost.",
-    forYouTitle: "Podesimo mi za vas",
-    forYouBody: "Pošaljite nam naziv i usluge. Mi dodamo sve i pošaljemo vam gotov link za zakazivanje.",
-    stepsNote: "Nemate vremena? Podesimo sve za vas, a vi samo dobijete link.",
+    priceTitle: "Cijena",
+    pricePlan: "Studio, 2–6 osoba",
+    pricePeriod: "godišnje",
+    priceItems: ["Stranicu vam podesimo besplatno uz godišnje plaćanje", "Vaš link, bez drugih salona pored vas", "Bez provizije od termina", "Plaćate na račun, po predračunu"],
+    priceSolo: "Radite sami? Solo je {solo} godišnje.",
+    endTitle: "Napravimo vam stranicu za zakazivanje",
+    endBody: "Pošaljite nam cjenovnik, a ostalo je naše.",
   },
   en: {
-    steps: ["Add your services and hours", "Share your link"],
+    cta: "Make my page",
+    chooseTitle: "Where do you want to message us?",
+    chooseHint: "On Viber, just paste the message we copied for you.",
+    message: "Hi! I'd like a booking page for my business.",
+    trust: ["30 days free", "No card", "No commission"],
+    steps: [
+      { title: "Send us your price list", body: "With your opening hours. A screenshot is enough." },
+      { title: "We build your page", body: "With your services, prices and opening hours." },
+      { title: "Share your link", body: "Put it in your Instagram bio. Clients book on their own." },
+    ],
     faqTitle: "Common questions",
     faq: [
       {
@@ -64,7 +93,7 @@ export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
       },
       {
         q: "How much does it cost?",
-        a: "The first 14 days are free and you don't need a card. We take no commission on bookings. For the price after the trial, message us on Instagram or WhatsApp.",
+        a: "The first 30 days are free when we build your page, and you don't need a card. After that it's {studio} a year for a studio of 2 to 6 people, or {solo} a year if you work alone, paid by bank transfer. We take no commission on bookings.",
       },
       {
         q: "Can I still take bookings by phone?",
@@ -76,7 +105,7 @@ export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
       },
       {
         q: "Who sets everything up?",
-        a: "You, in a few minutes: services and hours are already suggested for your kind of business. If you'd rather not, message us and we'll set it all up for you.",
+        a: "We do. You send your price list and opening hours, and we send you a ready page.",
       },
       {
         q: "What happens to my clients' details?",
@@ -85,10 +114,12 @@ export const HOME_MORE: Record<Locale, Copy> = extend<Copy>({
       },
     ],
     privacyMore: "More in the privacy policy",
-    selfTitle: "Set it up yourself",
-    selfBody: "A few minutes: services and hours are already suggested for your business.",
-    forYouTitle: "We set it up for you",
-    forYouBody: "Send us your business name and services. We add everything and send you a ready booking link.",
-    stepsNote: "No time? We set everything up for you, and you just get the link.",
+    priceTitle: "Price",
+    pricePlan: "Studio, 2–6 staff",
+    pricePeriod: "a year",
+    priceItems: ["We set up your page, free with yearly payment", "Your own link, with no other businesses next to it", "No commission on bookings", "Paid by bank transfer, against an invoice"],
+    priceSolo: "Working alone? Solo is {solo} a year.",
+    endTitle: "Let us build your booking page",
+    endBody: "Send us your price list and we'll take care of the rest.",
   },
 });

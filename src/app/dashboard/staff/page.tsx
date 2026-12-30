@@ -3,7 +3,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { staff, timeOff, workingHours } from "@/db/schema";
 import { getDict } from "@/i18n/server";
-import { requireBusiness } from "@/lib/server/auth";
+import { requireEditableBusiness } from "@/lib/server/admin";
 import { db } from "@/lib/server/db";
 import { addDays, dateKeyOf, formatMinutes, formatTime, minutesOfDay, parseDateKey, todayKey } from "@/lib/time";
 import type { Dict, Locale } from "@/i18n/dict";
@@ -44,7 +44,7 @@ function offRange(start: Date, end: Date, tz: string, t: Dict, locale: Locale) {
 }
 
 async function StaffList() {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const { locale, t } = await getDict();
   const d = await db();
   const members = await d.select().from(staff).where(eq(staff.businessId, business.id)).orderBy(asc(staff.sortOrder), asc(staff.createdAt));

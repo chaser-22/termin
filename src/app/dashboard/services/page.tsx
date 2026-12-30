@@ -3,7 +3,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { classTimes, serviceStaff, services, staff } from "@/db/schema";
 import { getDict } from "@/i18n/server";
-import { requireBusiness } from "@/lib/server/auth";
+import { requireEditableBusiness } from "@/lib/server/admin";
 import { db } from "@/lib/server/db";
 import { addClassTime, removeClassTime, saveService, setServiceStaff, toggleService } from "../actions";
 import { MarkServicesSeen } from "../WelcomeActions";
@@ -21,7 +21,7 @@ export default function ServicesPage() {
 }
 
 async function Services() {
-  const { business } = await requireBusiness();
+  const { business } = await requireEditableBusiness();
   const { t } = await getDict();
   const d = await db();
   const rows = await d.select().from(services).where(eq(services.businessId, business.id)).orderBy(asc(services.sortOrder), asc(services.createdAt));

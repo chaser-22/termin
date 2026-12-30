@@ -114,6 +114,8 @@ export async function signOut() {
     await d.delete(sessions).where(eq(sessions.tokenHash, sha256(token)));
   }
   store.delete(SESSION_COOKIE);
+  // the founder's "editing a customer" choice ends with the session
+  store.delete("manage");
 }
 
 export async function requireUser() {

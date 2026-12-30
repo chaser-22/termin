@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { MakePageLink } from "../HomeMore";
+import { MakePageChooser } from "../MakePageChooser";
 import { ArrowRight } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { AuthShell } from "@/components/AuthShell";
@@ -23,6 +24,7 @@ async function Login({ searchParams }: { searchParams: Promise<Record<string, st
   const { locale, t } = await getDict();
   return (
     <AuthShell locale={locale} t={t} title={t.auth.signIn} bare>
+      <MakePageChooser locale={locale} t={t} />
       <div className="animate-rise">
         {/* an envelope: flap and seal on top, the address line is the form */}
         <div className="envelope relative overflow-hidden rounded-[28px] bg-surface px-6 pb-7 pt-[132px] text-center sm:px-8">
@@ -42,9 +44,9 @@ async function Login({ searchParams }: { searchParams: Promise<Record<string, st
         </div>
         <p className="mt-7 text-center text-[14.5px] text-muted">
           {t.auth.noAccount}{" "}
-          <Link href="/start" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline underline-offset-4">
-            {t.trial.startTitle} <ArrowRight className="size-3.5" />
-          </Link>
+          <MakePageLink locale={locale} className="inline-flex items-center gap-1 font-semibold text-accent hover:underline underline-offset-4">
+            <ArrowRight className="size-3.5" />
+          </MakePageLink>
         </p>
       </div>
     </AuthShell>

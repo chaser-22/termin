@@ -1,6 +1,10 @@
 import "server-only";
+import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "./auth";
+import { businesses } from "@/db/schema";
+import { getCurrentUser, requireBusiness, requireUser } from "./auth";
+import { readCookie } from "./cookies";
+import { db } from "./db";
 
 /**
  * Founder-only pages (/admin): the demo-page generator and billing.
@@ -21,4 +25,28 @@ export async function requireAdmin() {
   const user = await getCurrentUser();
   if (!user || !isAdminEmail(user.email)) notFound();
   return user;
+}
+
+/** Which customer's page the founder is editing */
+export const MANAGE_COOKIE = "manage";
+
+/** The customer's business the founder opened from /admin, or null. The cookie counts only for an admin. */
+export async function managedBusiness() {
+  const id = await readCookie(MANAGE_COOKIE);
+  if (!id) return null;
+  const user = await getCurrentUser();
+  if (!user || !isAdminEmail(user.email)) return null;
+  return (await (await db()).query.businesses.findFirst({ where: eq(businesses.id, id) })) ?? null;
+}
+
+/**
+ * For setup pages and actions only (services, staff, hours, time off, settings):
+ * the customer the founder is editing, otherwise your own business. The calendar
+ * and everything about bookings keep using requireBusiness, so client names and
+ * phone numbers stay with the owner.
+ */
+export async function requireEditableBusiness() {
+  const managed = await managedBusiness();
+  if (managed) return { user: await requireUser(), business: managed, managing: true };
+  return { ...(await requireBusiness()), managing: false };
 }
