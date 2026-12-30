@@ -810,7 +810,7 @@ const sq: Record<string, string> = {
   "b30a8b85": "Ju · pronari",
   "839a2597": "Rezervon nga telefoni",
   "b7bb9b01": "Rezervimi është menjëherë në kalendarin tuaj",
-  "a330ed1d": "Ne ju krijojmë faqen e rezervimeve. Ju dërgoni vetëm listën e çmimeve.",
+  "494584f5": "Një faqe rezervimesh për biznesin tuaj. Ju dërgoni vetëm listën e çmimeve.",
   "ab894932": "Krijoni faqen time",
   "a1781c9a": "Përshëndetje! Dua një faqe rezervimesh për biznesin tim.",
   "09943dc1": "30 ditë falas",
