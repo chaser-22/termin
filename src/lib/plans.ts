@@ -1,5 +1,5 @@
 // Plans, prices and the seller details printed on invoices. Safe to import from
-// client components. Prices from the business case in reports/ (all in EUR cents).
+// client components. All in EUR cents; a year costs ten months, a quarter three.
 import type { BillingPeriod, PlanKey } from "@/db/schema";
 import { localize, type Text } from "@/i18n/translate";
 
@@ -10,9 +10,9 @@ export type Plan = {
 };
 
 export const PLANS = localize<Record<PlanKey, Plan>>({
-  solo: { name: { me: "Solo", en: "Solo" }, prices: { year: 12_000, quarter: 3_600 } },
-  studio: { name: { me: "Studio (2–6 osoba)", en: "Studio (2–6 staff)" }, prices: { year: 29_000, quarter: 8_700 } },
-  klinika: { name: { me: "Klinika", en: "Clinic" }, prices: { year: 69_000, quarter: 20_700 } },
+  solo: { name: { me: "Solo", en: "Solo" }, prices: { year: 15_000, quarter: 4_500 } },
+  studio: { name: { me: "Studio (2–6 osoba)", en: "Studio (2–6 staff)" }, prices: { year: 25_000, quarter: 7_500 } },
+  klinika: { name: { me: "Klinika", en: "Clinic" }, prices: { year: 49_000, quarter: 14_700 } },
   sezona: { name: { me: "Sezona (april–oktobar)", en: "Season (April–October)" }, prices: { season: 39_000 } },
 });
 
