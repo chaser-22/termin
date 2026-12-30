@@ -51,8 +51,8 @@ describe("pro-formas and invoices", () => {
     const year = new Date().getUTCFullYear();
     expect(a?.number).toBe(`PR-${year}-001`);
     expect(b?.number).toBe(`PR-${year}-002`);
-    expect(a?.totalCents).toBe(25_000);
-    expect(b?.totalCents).toBe(7_500 + 9_900);
+    expect(a?.totalCents).toBe(29_000);
+    expect(b?.totalCents).toBe(8_700 + 9_900);
     expect(a?.buyerName).toBe("Studio");
     expect(a?.buyerAddress).toBe("Podgorica");
   });

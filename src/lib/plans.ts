@@ -11,7 +11,7 @@ export type Plan = {
 
 export const PLANS = localize<Record<PlanKey, Plan>>({
   solo: { name: { me: "Solo", en: "Solo" }, prices: { year: 15_000, quarter: 4_500 } },
-  studio: { name: { me: "Studio (2–6 osoba)", en: "Studio (2–6 staff)" }, prices: { year: 25_000, quarter: 7_500 } },
+  studio: { name: { me: "Studio (2–6 osoba)", en: "Studio (2–6 staff)" }, prices: { year: 29_000, quarter: 8_700 } },
   klinika: { name: { me: "Klinika", en: "Clinic" }, prices: { year: 49_000, quarter: 14_700 } },
   sezona: { name: { me: "Sezona (april–oktobar)", en: "Season (April–October)" }, prices: { season: 39_000 } },
 });
