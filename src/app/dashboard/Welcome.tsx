@@ -77,7 +77,7 @@ export function Welcome({
         </section>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
         {!onboarded && (
           <section className="card p-6">
             <h2 className="display text-[28px] leading-tight">{tr.ready}</h2>
@@ -154,7 +154,8 @@ export function Welcome({
           {/* From one day before the trial ends */}
           {daysLeft !== null && daysLeft <= 1 && (
             <section className="card p-5 space-y-3">
-              <h2 className="text-lg font-bold">{tr.enjoyTitle}</h2>
+              {/* The line at the top already says it has ended */}
+              {daysLeft > 0 && <h2 className="text-lg font-bold">{tr.enjoyTitle}</h2>}
               <p className="text-muted">{tr.enjoyBody}</p>
               {PRICE_PER_MONTH && (
                 <p className="font-semibold">

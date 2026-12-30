@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageTransition } from "@/components/PageTransition";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -16,6 +17,21 @@ import { addDays, dateKeyOf, formatMinutes, formatTime, isoWeekday, parseDateKey
 import { termsFor } from "@/lib/terms";
 import { BookingFlow } from "./BookingFlow";
 import { DemoPreview } from "./DemoPreview";
+
+// The name shown in the tab and when the link is shared on Viber or Instagram
+export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const business = await (await db()).query.businesses.findFirst({ where: eq(businesses.slug, slug), columns: { name: true, city: true, description: true, draft: true } });
+  if (!business || business.draft) return {};
+  const title = [business.name, business.city].filter(Boolean).join(" · ");
+  const description = business.description || undefined;
+  return {
+    title: business.name,
+    // A page's openGraph replaces the site's whole block, image included
+    openGraph: { type: "website", siteName: "Termin", title, description, images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
+  };
+}
 
 export default function BusinessPage({ params, searchParams }: PageProps<"/[slug]">) {
   return (

@@ -33,7 +33,7 @@ async function Privacy() {
         <LanguageSwitch current={locale} />
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-4 pb-16">
-        <h1 className="display text-[34px] sm:text-[44px] animate-rise [animation-delay:60ms]">{p.title}</h1>
+        <h1 className="display text-[26px] min-[400px]:text-[34px] sm:text-[44px] break-words animate-rise [animation-delay:60ms]">{p.title}</h1>
         <p className="mt-3 text-[17px] leading-relaxed text-muted animate-rise [animation-delay:120ms]">{p.intro}</p>
         <p className="mt-2 text-sm text-muted animate-rise [animation-delay:160ms]">
           {p.updated}: {updated}

@@ -836,5 +836,8 @@ const it: Record<string, string> = {
   "378336ba": "Noi. Tu mandi listino e orari e noi ti mandiamo la pagina pronta.",
   "cfd8cadf": "Dove vuoi scriverci?",
   "7f28f687": "Su Viber incolla il messaggio che abbiamo copiato per te.",
+  "8c086450": "prenotazione",
+  "dfd421a2": "Giorno precedente",
+  "70a884e2": "Giorno successivo",
 };
 export default it;

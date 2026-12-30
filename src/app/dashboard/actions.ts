@@ -19,7 +19,7 @@ import { createBusinessWithDefaults, isValidSlug, trialEnd, uniqueSlug } from "@
 import { isBrandKey } from "@/lib/brand";
 import { normalizePhone } from "@/lib/phone";
 import { RESERVED_SLUGS } from "@/lib/slug";
-import { addDays, isDateKey, localToInstant, parseTime } from "@/lib/time";
+import { addDays, dateKeyOf, isDateKey, localToInstant, parseTime, todayKey } from "@/lib/time";
 
 /** `count`: bookings already in a new time off; `notified`: the client was told about a move */
 export type FormState = { ok?: boolean; error?: string; count?: number; notified?: boolean } | null;
@@ -174,6 +174,10 @@ export async function setBookingStatus(bookingId: string, status: string): Promi
   const result = await d.transaction(async (tx) => {
     const booking = await tx.query.bookings.findFirst({ where: and(eq(bookings.id, bookingId), eq(bookings.businessId, business.id)) });
     if (!booking) return { error: "invalid" };
+    // Nobody has attended, or missed, a day that hasn't come yet
+    if ((parsed.data === "completed" || parsed.data === "no_show") && dateKeyOf(booking.startsAt, business.timezone) > todayKey(business.timezone)) {
+      return { error: "invalid" };
+    }
     // Un-cancelling takes the time back, so it must still be free
     if (booking.status === "cancelled" && parsed.data !== "cancelled") {
       await tx.select({ id: staff.id }).from(staff).where(eq(staff.id, booking.staffId)).for("update");
