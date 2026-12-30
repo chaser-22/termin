@@ -71,7 +71,7 @@ export function HomeMore({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
-          <MakePageLink locale={locale} className="btn-primary mt-6 h-12 w-full text-[16px]" />
+          <MakePageLink locale={locale} className="cta-coral btn-primary mt-6 h-12 w-full text-[16px]" />
           <p className="mt-3 text-[13.5px] text-muted">{withPrices(m.priceSolo)}</p>
         </div>
       </section>
@@ -109,7 +109,7 @@ export function HomeMore({ locale }: { locale: Locale }) {
         <h2 className="display relative text-[28px] sm:text-[44px] font-semibold leading-tight tracking-[-0.03em] text-balance">{m.endTitle}</h2>
         <p className="relative mt-3 text-[15px] sm:text-[18px] text-muted">{m.endBody}</p>
         <div className="relative mt-8 flex flex-col items-center gap-4">
-          <MakePageLink locale={locale} className="btn-primary h-12 px-7 text-[16px] shadow-[0_18px_40px_-14px_var(--accent)]">
+          <MakePageLink locale={locale} className="cta-coral btn-primary h-12 px-7 text-[16px] shadow-[0_18px_40px_-14px_var(--accent)]">
             <ArrowRight className="size-[18px]" />
           </MakePageLink>
         </div>

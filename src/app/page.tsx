@@ -65,7 +65,7 @@ async function Landing() {
             </Link>
           </>
         }
-        cta={<MakePageLink locale={locale} className="btn-primary btn-sm hidden sm:inline-flex whitespace-nowrap lg:h-10 lg:px-5 lg:text-[15px]" />}
+        cta={<MakePageLink locale={locale} className="cta-coral btn-primary btn-sm hidden sm:inline-flex whitespace-nowrap lg:h-10 lg:px-5 lg:text-[15px]" />}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 flex flex-col pt-3 sm:pt-6 pb-16">
@@ -83,6 +83,12 @@ async function Landing() {
           <p className="enter mx-auto mt-3 max-w-[30ch] sm:max-w-none text-[18px] sm:text-[21px] leading-snug text-muted text-balance" style={delay(220)}>
             {h.heroBody}
           </p>
+          {/* Phones: the header has no room for it, and most visitors arrive on one */}
+          <div className="enter mt-4 sm:hidden" style={delay(270)}>
+            <MakePageLink locale={locale} className="cta-coral btn-primary h-12 px-7 text-[16px]">
+              <ArrowRight className="size-4" />
+            </MakePageLink>
+          </div>
         </div>
 
         {/* the industry chips speak for themselves; the heading stays for screen readers */}
@@ -102,7 +108,7 @@ async function Landing() {
           {/* After the demo, one clear next step and the three answers an owner wants first:
               trial, no card, no commission. (30 days when we build the page.) (The header keeps its own button above.) */}
           <div className="enter mt-2 flex flex-col items-center gap-3" style={delay(380)}>
-            <MakePageLink locale={locale} className="btn-primary h-12 px-7 text-[16px]">
+            <MakePageLink locale={locale} className="cta-coral btn-primary h-12 px-7 text-[16px]">
               <ArrowRight className="size-4" />
             </MakePageLink>
             <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-muted">
