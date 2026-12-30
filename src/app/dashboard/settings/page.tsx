@@ -12,6 +12,7 @@ import type { Dict, Locale } from "@/i18n/dict";
 import { db } from "@/lib/server/db";
 import { PLANS, formatDay, formatEur } from "@/lib/plans";
 import { SettingsForm } from "./SettingsForm";
+import { ContactBlock } from "@/components/ContactBlock";
 
 export default function SettingsPage() {
   return (
@@ -24,7 +25,7 @@ export default function SettingsPage() {
 }
 
 async function Settings() {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
   const { locale, t } = await getDict();
   const origin = await appOrigin();
   const link = `${origin}/${business.slug}`;
@@ -36,7 +37,7 @@ async function Settings() {
       {/* min-w-0: lets long fields shrink on narrow phones instead of widening the page */}
       <div className="min-w-0">
         <h1 className="display text-[40px] mb-5">{t.dash.settings}</h1>
-        <SettingsForm
+        {full && <SettingsForm
           host={origin.replace(/^https?:\/\//, "")}
           business={{
             name: business.name,
@@ -53,8 +54,9 @@ async function Settings() {
           }}
           locale={locale}
           t={{ dash: t.dash, common: t.common, businessTypes: t.businessTypes }}
-        />
+        />}
         <Billing business={business} t={t} locale={locale} />
+        {!full && <div className="mt-8"><ContactBlock t={t} /></div>}
       </div>
       <aside className="card p-5 space-y-4 order-first lg:order-none lg:mt-[68px] min-w-0">
         <p className="text-sm font-medium">{t.dash.bookingLink}</p>

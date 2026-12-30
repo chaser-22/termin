@@ -32,6 +32,13 @@ describe("editing a customer's page", () => {
     expect(await managedBusiness()).toBeNull();
   });
 
+  it("gives the whole setup to the admin only", async () => {
+    state.email = "owner@test.me";
+    expect((await requireEditableBusiness()).full).toBe(false);
+    state.email = "founder@test.me";
+    expect((await requireEditableBusiness()).full).toBe(true);
+  });
+
   it("uses your own business when none is chosen", async () => {
     state.email = "founder@test.me";
     state.cookie = undefined;

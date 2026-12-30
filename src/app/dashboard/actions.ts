@@ -201,19 +201,28 @@ export async function setBookingStatus(bookingId: string, status: string): Promi
 // ---------------------------------------------------------------- services
 
 export async function saveService(fd: FormData) {
-  const { business } = await requireEditableBusiness();
-  const name = str(fd, "name");
-  const duration = Number(str(fd, "duration"));
+  const { business, full } = await requireEditableBusiness();
+  const id = str(fd, "id");
   const priceRaw = str(fd, "price").replace(",", ".");
   const price = priceRaw === "" ? null : Math.round(Number(priceRaw) * 100);
+  if (price !== null && (!Number.isFinite(price) || price < 0)) return;
+  const d = await db();
+
+  // An owner changes the price of an existing service and nothing else
+  if (!full) {
+    if (!id) return;
+    await d.update(services).set({ priceCents: price }).where(and(eq(services.id, id), eq(services.businessId, business.id)));
+    refresh();
+    return;
+  }
+
+  const name = str(fd, "name");
+  const duration = Number(str(fd, "duration"));
   const capacityRaw = str(fd, "capacity");
   const capacity = capacityRaw === "" ? 1 : Number(capacityRaw);
   if (!name || !Number.isInteger(duration) || duration < 5 || duration > 600) return;
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > 200) return;
-  if (price !== null && (!Number.isFinite(price) || price < 0)) return;
 
-  const d = await db();
-  const id = str(fd, "id");
   if (id) {
     await d
       .update(services)
@@ -227,7 +236,8 @@ export async function saveService(fd: FormData) {
 }
 
 export async function addClassTime(serviceId: string, fd: FormData) {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
+  if (!full) return;
   const weekday = Number(str(fd, "weekday"));
   const minute = parseTime(str(fd, "time"));
   const staffId = str(fd, "staffId");
@@ -243,7 +253,8 @@ export async function addClassTime(serviceId: string, fd: FormData) {
 }
 
 export async function removeClassTime(id: string) {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
+  if (!full) return;
   const d = await db();
   const row = await d
     .select({ id: classTimes.id })
@@ -255,7 +266,8 @@ export async function removeClassTime(id: string) {
 }
 
 export async function toggleService(id: string, active: boolean) {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
+  if (!full) return;
   const d = await db();
   await d.update(services).set({ active }).where(and(eq(services.id, id), eq(services.businessId, business.id)));
   refresh();
@@ -264,7 +276,8 @@ export async function toggleService(id: string, active: boolean) {
 // ---------------------------------------------------------------- staff
 
 export async function saveStaff(fd: FormData) {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
+  if (!full) return;
   const name = str(fd, "name");
   if (!name) return;
   const kind = str(fd, "kind") === "resource" ? "resource" : "person";
@@ -292,7 +305,8 @@ export async function saveStaff(fd: FormData) {
  * so the first change starts from everyone, and getting back to everyone clears the links.
  */
 export async function setServiceStaff(serviceId: string, staffId: string, enabled: boolean) {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
+  if (!full) return;
   const d = await db();
   const service = await d.query.services.findFirst({ where: and(eq(services.id, serviceId), eq(services.businessId, business.id)) });
   if (!service) return;
@@ -312,7 +326,8 @@ export async function setServiceStaff(serviceId: string, staffId: string, enable
 }
 
 export async function toggleStaff(id: string, active: boolean) {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
+  if (!full) return;
   const d = await db();
   await d.update(staff).set({ active }).where(and(eq(staff.id, id), eq(staff.businessId, business.id)));
   refresh();
@@ -352,7 +367,8 @@ export async function saveHours(_prev: FormState, fd: FormData): Promise<FormSta
 // ---------------------------------------------------------------- settings
 
 export async function saveSettings(_prev: FormState, fd: FormData): Promise<FormState> {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
+  if (!full) return { error: "invalid" };
   const slug = str(fd, "slug").toLowerCase();
   // Reserved words (login, dashboard…) are well-formed, so say "taken", not "bad characters"
   if (RESERVED_SLUGS.has(slug)) return { error: "slugTaken" };

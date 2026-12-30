@@ -13,6 +13,7 @@ import { CalendarOff, X } from "lucide-react";
 import { HoursForm, type DayHours } from "./HoursForm";
 import { Box, User } from "lucide-react";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ContactBlock } from "@/components/ContactBlock";
 import { dayDot } from "@/i18n/locales";
 
 export default function StaffPage() {
@@ -44,7 +45,7 @@ function offRange(start: Date, end: Date, tz: string, t: Dict, locale: Locale) {
 }
 
 async function StaffList() {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
   const { locale, t } = await getDict();
   const d = await db();
   const members = await d.select().from(staff).where(eq(staff.businessId, business.id)).orderBy(asc(staff.sortOrder), asc(staff.createdAt));
@@ -64,9 +65,9 @@ async function StaffList() {
     <div className="max-w-3xl space-y-5 stagger">
       <div>
         <h1 className="display text-[40px]">{t.dash.staffAndResources}</h1>
-        {showKind && <p className="mt-2 text-sm text-muted">{t.dash.kindHint}</p>}
+        {full && showKind && <p className="mt-2 text-sm text-muted">{t.dash.kindHint}</p>}
       </div>
-      {members.map((m) => {
+      {members.filter((m) => full || m.active).map((m) => {
         const days: DayHours[] = Array.from({ length: 7 }, (_, i) => {
           const ranges = hours.filter((h) => h.staffId === m.id && h.weekday === i + 1).sort((a, b) => a.startMinute - b.startMinute);
           if (ranges.length === 0) return { open: false, from: "09:00", to: "17:00", breakFrom: "", breakTo: "" };
@@ -87,12 +88,18 @@ async function StaffList() {
               <span className="grid place-items-center size-10 shrink-0 rounded-full bg-surface text-muted" title={m.kind === "resource" ? t.dash.resource : t.dash.person}>
                 {m.kind === "resource" ? <Box className="size-4" /> : <User className="size-4" />}
               </span>
-              <input name="name" defaultValue={m.name} required className="input max-w-xs font-medium" aria-label={t.dash.staffName} />
-              <SubmitButton className="btn-secondary btn-sm">{t.common.save}</SubmitButton>
-              {!m.active && <span className="chip bg-surface-2 text-muted animate-pop-in">{t.dash.hiddenHint}</span>}
-              <SubmitButton formAction={toggleStaff.bind(null, m.id, !m.active)} formNoValidate className="btn-ghost btn-sm ml-auto">
-                {m.active ? t.dash.deactivate : t.dash.activate}
-              </SubmitButton>
+              {full ? (
+                <>
+                  <input name="name" defaultValue={m.name} required className="input max-w-xs font-medium" aria-label={t.dash.staffName} />
+                  <SubmitButton className="btn-secondary btn-sm">{t.common.save}</SubmitButton>
+                  {!m.active && <span className="chip bg-surface-2 text-muted animate-pop-in">{t.dash.hiddenHint}</span>}
+                  <SubmitButton formAction={toggleStaff.bind(null, m.id, !m.active)} formNoValidate className="btn-ghost btn-sm ml-auto">
+                    {m.active ? t.dash.deactivate : t.dash.activate}
+                  </SubmitButton>
+                </>
+              ) : (
+                <span className="font-medium break-words min-w-0">{m.name}</span>
+              )}
             </form>
             <HoursForm staffId={m.id} days={days} t={{ dash: t.dash, common: t.common, weekdays: t.weekdays }} />
           </section>
@@ -134,7 +141,7 @@ async function StaffList() {
           t={{ dash: t.dash, common: t.common }}
         />
       </section>
-      <form action={saveStaff} className="card p-4 flex flex-wrap gap-2">
+      {full && <form action={saveStaff} className="card p-4 flex flex-wrap gap-2">
         {showKind ? (
           <select name="kind" defaultValue="person" className="input w-auto" aria-label={t.dash.resource}>
             <option value="person">{t.dash.person}</option>
@@ -145,7 +152,8 @@ async function StaffList() {
         )}
         <input name="name" required placeholder={t.dash.staffName} className="input max-w-xs flex-1" />
         <SubmitButton className="btn-primary">{t.dash.addStaff}</SubmitButton>
-      </form>
+      </form>}
+      {!full && <ContactBlock t={t} />}
     </div>
   );
 }

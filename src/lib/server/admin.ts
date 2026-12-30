@@ -44,9 +44,13 @@ export async function managedBusiness() {
  * the customer the founder is editing, otherwise your own business. The calendar
  * and everything about bookings keep using requireBusiness, so client names and
  * phone numbers stay with the owner.
+ *
+ * `full` says whether the whole setup may change. Owners get only prices,
+ * working hours and days off; the rest is the founder's.
  */
 export async function requireEditableBusiness() {
   const managed = await managedBusiness();
-  if (managed) return { user: await requireUser(), business: managed, managing: true };
-  return { ...(await requireBusiness()), managing: false };
+  if (managed) return { user: await requireUser(), business: managed, managing: true, full: true };
+  const own = await requireBusiness();
+  return { ...own, managing: false, full: isAdminEmail(own.user.email) };
 }
