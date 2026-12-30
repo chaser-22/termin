@@ -9,6 +9,7 @@ import { addClassTime, removeClassTime, saveService, setServiceStaff, toggleServ
 import { MarkServicesSeen } from "../WelcomeActions";
 import { formatMinutes } from "@/lib/time";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ContactBlock } from "@/components/ContactBlock";
 
 export default function ServicesPage() {
   return (
@@ -21,10 +22,12 @@ export default function ServicesPage() {
 }
 
 async function Services() {
-  const { business } = await requireEditableBusiness();
+  const { business, full } = await requireEditableBusiness();
   const { t } = await getDict();
   const d = await db();
-  const rows = await d.select().from(services).where(eq(services.businessId, business.id)).orderBy(asc(services.sortOrder), asc(services.createdAt));
+  const all = await d.select().from(services).where(eq(services.businessId, business.id)).orderBy(asc(services.sortOrder), asc(services.createdAt));
+  // Hidden services are the founder's business; owners see what clients see
+  const rows = full ? all : all.filter((s) => s.active);
   const members = await d.select().from(staff).where(and(eq(staff.businessId, business.id), eq(staff.active, true))).orderBy(asc(staff.sortOrder), asc(staff.createdAt));
   const links = rows.length ? await d.select().from(serviceStaff).where(inArray(serviceStaff.serviceId, rows.map((r) => r.id))) : [];
   const schedule = rows.length
@@ -55,29 +58,47 @@ async function Services() {
           <form action={saveService} className={`grid grid-cols-2 ${cols} gap-3 px-4 py-3 items-center transition-opacity duration-300 ${s.active ? "" : "opacity-55"}`}>
             <input type="hidden" name="id" value={s.id} />
             {!s.active && <span className={`col-span-2 ${showPlaces ? "sm:col-span-5" : "sm:col-span-4"} chip bg-surface-2 text-muted w-fit animate-pop-in`}>{t.dash.hiddenHint}</span>}
-            <input name="name" defaultValue={s.name} required className="input col-span-2 sm:col-span-1" aria-label={t.dash.name} />
-            <input name="duration" type="number" min={5} max={600} step={5} defaultValue={s.durationMinutes} required className="input tabular-nums" aria-label={t.dash.duration} />
+            {full ? (
+              <>
+                <input name="name" defaultValue={s.name} required className="input col-span-2 sm:col-span-1" aria-label={t.dash.name} />
+                <input name="duration" type="number" min={5} max={600} step={5} defaultValue={s.durationMinutes} required className="input tabular-nums" aria-label={t.dash.duration} />
+              </>
+            ) : (
+              <>
+                <span className="col-span-2 sm:col-span-1 font-medium break-words">{s.name}</span>
+                <span className="text-muted tabular-nums">{s.durationMinutes} min</span>
+              </>
+            )}
             <input name="price" inputMode="decimal" defaultValue={s.priceCents === null ? "" : String(s.priceCents / 100)} placeholder="—" className="input tabular-nums" aria-label={t.dash.price} />
-            {showPlaces ? (
+            {!full ? (
+              showPlaces && <span className="text-muted tabular-nums">{s.capacity}</span>
+            ) : showPlaces ? (
               <input name="capacity" type="number" min={1} max={200} defaultValue={s.capacity} className="input tabular-nums" aria-label={t.dash.places} title={t.dash.placesHint} />
             ) : (
               <input type="hidden" name="capacity" value={s.capacity} />
             )}
             <div className="col-span-2 sm:col-span-1 flex gap-2 justify-end">
               <SubmitButton className="btn-secondary btn-sm">{t.common.save}</SubmitButton>
-              <SubmitButton formAction={toggleService.bind(null, s.id, !s.active)} formNoValidate className="btn-ghost btn-sm">
-                {s.active ? t.dash.deactivate : t.dash.activate}
-              </SubmitButton>
+              {full && (
+                <SubmitButton formAction={toggleService.bind(null, s.id, !s.active)} formNoValidate className="btn-ghost btn-sm">
+                  {s.active ? t.dash.deactivate : t.dash.activate}
+                </SubmitButton>
+              )}
             </div>
           </form>
           {s.capacity > 1 && (
             <div className="px-4 pb-3 -mt-1 space-y-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs text-muted mr-1">{t.dash.classSchedule}:</span>
-                {schedule.filter((c) => c.serviceId === s.id).length === 0 && <span className="text-xs text-muted">{t.dash.classScheduleHint}</span>}
+                {full && schedule.filter((c) => c.serviceId === s.id).length === 0 && <span className="text-xs text-muted">{t.dash.classScheduleHint}</span>}
                 {schedule
                   .filter((c) => c.serviceId === s.id)
-                  .map((c) => (
+                  .map((c) => !full ? (
+                    <span key={c.id} className="chip h-7 px-3 border border-line bg-surface tabular-nums">
+                      {t.weekdaysShort[c.weekday - 1]} {formatMinutes(c.startMinute)}
+                      {members.length > 1 && ` · ${staffName(c.staffId)}`}
+                    </span>
+                  ) : (
                     <form key={c.id} action={removeClassTime.bind(null, c.id)} className="animate-pop-in">
                       <SubmitButton className="chip h-7 px-3 border border-line bg-surface gap-1.5 cursor-pointer transition-colors hover:border-danger hover:text-danger active:scale-95" title={t.common.delete}>
                         <span className="tabular-nums">
@@ -89,7 +110,7 @@ async function Services() {
                     </form>
                   ))}
               </div>
-              <form action={addClassTime.bind(null, s.id)} className="flex flex-wrap items-center gap-1.5">
+              {full && <form action={addClassTime.bind(null, s.id)} className="flex flex-wrap items-center gap-1.5">
                 <select name="weekday" defaultValue="1" className="input h-9 w-auto text-sm" aria-label={t.dash.classSchedule}>
                   {t.weekdays.map((w, i) => (
                     <option key={w} value={i + 1}>{w}</option>
@@ -102,10 +123,10 @@ async function Services() {
                   ))}
                 </select>
                 <SubmitButton className="btn-secondary btn-sm">{t.dash.addClassTime}</SubmitButton>
-              </form>
+              </form>}
             </div>
           )}
-          {members.length > 1 && (
+          {full && members.length > 1 && (
             <form className="flex flex-wrap items-center gap-1.5 px-4 pb-3 -mt-1">
               <span className="text-xs text-muted mr-1">
                 {t.dash.whoDoes}
@@ -129,7 +150,7 @@ async function Services() {
           </div>
           );
         })}
-        <form action={saveService} className={`grid grid-cols-2 ${cols} gap-3 px-4 py-3 items-center bg-surface-2/50 rounded-b-2xl`}>
+        {full && <form action={saveService} className={`grid grid-cols-2 ${cols} gap-3 px-4 py-3 items-center bg-surface-2/50 rounded-b-2xl`}>
           <input name="name" required placeholder={t.dash.addService} className="input col-span-2 sm:col-span-1" />
           <input name="duration" type="number" min={5} max={600} step={5} defaultValue={30} required className="input tabular-nums" />
           <input name="price" inputMode="decimal" placeholder="—" className="input tabular-nums" />
@@ -141,8 +162,9 @@ async function Services() {
           <div className="col-span-2 sm:col-span-1 flex justify-end">
             <SubmitButton className="btn-primary btn-sm">{t.common.add}</SubmitButton>
           </div>
-        </form>
+        </form>}
       </div>
+      {!full && <div className="mt-8"><ContactBlock t={t} /></div>}
     </div>
   );
 }

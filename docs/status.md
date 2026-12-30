@@ -25,7 +25,7 @@ Phase 3: richer booking page and own domain, then an AI website builder (structu
 ## Before going live
 
 - [ ] Replace placeholders in `src/lib/contact.ts` (Instagram, phone, email). The FAQ's price answer sends people there.
-- [ ] Set `PRICE_PER_MONTH` in `src/lib/contact.ts`. The trial (`TRIAL_DAYS` in `src/lib/server/setup.ts`) is 14 days;
+- [ ] Set `PRICE_PER_MONTH` in `src/lib/contact.ts`. The trial (`TRIAL_DAYS` in `src/lib/server/setup.ts`) is 30 days;
   the number is also written in the copy (see the comment there).
 - [ ] Fill in `OPERATOR` in `src/app/privacy/content.ts`, and have the text checked against Montenegrin data protection law.
 - [ ] Decide on the final name and domain.

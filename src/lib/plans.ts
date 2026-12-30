@@ -26,7 +26,7 @@ export const PERIOD_NAMES = localize<Record<BillingPeriod, Text>>({
 export const SETUP_FEE_CENTS = 9_900;
 /** Days to pay a pro-forma */
 export const PAYMENT_DAYS = 8;
-/** Trial for pages you set up yourself (self sign-up keeps TRIAL_DAYS) */
+/** Trial for pages you set up yourself; the same length as TRIAL_DAYS */
 export const SETUP_TRIAL_DAYS = 30;
 
 // Fill these in before sending the first invoice, and check VAT with an accountant.
