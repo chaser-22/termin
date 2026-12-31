@@ -4,16 +4,16 @@ import type { Dict, Locale } from "@/i18n/dict";
 import { HtmlLang } from "./HtmlLang";
 import { LanguageSwitch } from "./LanguageSwitch";
 
-// A fixed, varied week: [day, start in hours from 08:00, length in half-hours, delay in s]
+// A quiet week: [day, start in hours from 08:00, length in half-hours, delay in s].
+// The middle day stays empty, since the form sits on it.
 const BLOCKS: [number, number, number, number][] = [
-  [0, 0, 2, 0], [0, 3, 3, 2.4], [0, 7, 2, 5.1], [1, 1, 3, 1.2], [1, 5, 2, 3.6], [1, 8, 3, 6.3],
-  [2, 0, 3, 0.6], [2, 4, 2, 4.2], [2, 7, 2, 2.1], [3, 2, 2, 3], [3, 5, 3, 0.3], [3, 9, 2, 5.7],
-  [4, 1, 2, 4.8], [4, 4, 3, 1.8], [4, 8, 2, 3.3],
+  [0, 0, 2, 0.1], [0, 5, 2, 0.7], [1, 2, 3, 0.4], [1, 8, 2, 1.1],
+  [3, 1, 2, 0.6], [3, 8, 2, 1.3], [4, 3, 3, 0.9], [4, 7, 2, 0.2],
 ];
 const ROW = 64;
 
-/** Sign-in pages: a whole week fills the screen and bookings keep landing in it,
- *  with the form on a frosted card in the middle. */
+/** Sign-in pages: a week fills the screen, a few bookings land in it once,
+ *  and the form sits in the middle. */
 export function AuthShell({ locale, t, title, bare, children }: { locale: Locale; t: Dict; title: string; bare?: boolean; children: ReactNode }) {
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden">
@@ -38,7 +38,7 @@ export function AuthShell({ locale, t, title, bare, children }: { locale: Locale
 
 function Week({ days }: { days: string[] }) {
   return (
-    <div aria-hidden className="absolute inset-0 grid grid-cols-[44px_repeat(5,minmax(0,1fr))] gap-1.5 px-2 pt-24 sm:grid-cols-[56px_repeat(5,minmax(0,1fr))] sm:gap-2 sm:px-4">
+    <div aria-hidden className="absolute inset-0 grid opacity-60 grid-cols-[44px_repeat(5,minmax(0,1fr))] gap-1.5 px-2 pt-24 sm:grid-cols-[56px_repeat(5,minmax(0,1fr))] sm:gap-2 sm:px-4">
       <div>
         {Array.from({ length: 12 }).map((_, h) => (
           <div key={h} className="pr-1 text-right text-[11px] tabular-nums text-muted/70" style={{ height: ROW }}>
