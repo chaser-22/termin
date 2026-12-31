@@ -12,7 +12,7 @@ import { HOME_MORE } from "../../homeEnd";
 import { MakePageLink } from "../../HomeMore";
 import { LiveDemo } from "./LiveDemo";
 
-type Props = { v: Vertical; page: IndustryPage; locale: Locale; t: Dict; qr: { src: string; href: string } | null };
+type Props = { v: Vertical; page: IndustryPage; locale: Locale; t: Dict; qr: { src: string; example: string | null } };
 
 const h2 = "display text-center text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] text-balance reveal";
 
@@ -119,19 +119,15 @@ export function Story({ v, page, locale, t, qr }: Props) {
               {/* a card for the counter, with a real code to the example page */}
               <div className="my-auto flex w-[180px] rotate-[3deg] flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center text-[#15201c] shadow-lift">
                 <span className="display text-[15px] leading-tight">{v.mock.name}</span>
-                {qr ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- a generated QR code, not a photo
-                  <img src={qr.src} alt={L(PAGE_TEXT.scanTitle)} width={128} height={128} className="size-32" />
-                ) : (
-                  <span aria-hidden className="size-32 rounded-lg border-4 border-dashed border-[#15201c]/25" />
-                )}
+                {/* eslint-disable-next-line @next/next/no-img-element -- a generated QR code, not a photo */}
+                <img src={qr.src} alt={L(PAGE_TEXT.scanTitle)} width={128} height={128} className="size-32" />
                 <span className="text-[12px] font-bold">{FEATURES[locale].mini.book}</span>
               </div>
             </Piece>
           </div>
-          {qr && (
+          {qr.example && (
             <p className="mt-6 text-center">
-              <a href={qr.href} target="_blank" rel="noreferrer" className="btn-secondary h-12 px-6">
+              <a href={qr.example} target="_blank" rel="noreferrer" className="btn-secondary h-12 px-6">
                 {L(PAGE_TEXT.openExample)} <ArrowUpRight className="size-4" />
               </a>
             </p>
