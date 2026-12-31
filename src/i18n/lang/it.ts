@@ -710,5 +710,7 @@ const it: Record<string, string> = {
   "f9ea761b": "Provalo sul tuo telefono",
   "3f155964": "Apri l'esempio",
   "bddc20a2": "Ogni prenotazione nuova e ogni disdetta, subito.",
+  "6234048a": "Inserisci la tua email e apri la tua giornata.",
+  "f0e0c190": "Stiamo aprendo",
 };
 export default it;

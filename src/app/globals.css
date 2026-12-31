@@ -1479,15 +1479,36 @@ html[data-vt="theme"]::view-transition-new(root) {
   background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px);
 }
 
-/* Login envelope: opaque, ringed and glowing so it reads as its own object over the busy week behind it. */
-.envelope {
-  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--line));
-  box-shadow:
-    0 0 0 8px color-mix(in srgb, var(--bg) 70%, transparent),
-    0 0 90px 0 var(--glow-a), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent),
-    0 40px 80px -24px rgb(var(--shadow-color) / 0.55);
+/* Sign-in: a door sign on a nail. It swings to rest when the page opens and turns
+   over once the link is sent. */
+.sign { perspective: 900px; }
+.sign-board {
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  padding: 2rem 1.5rem 1.75rem;
+  text-align: center;
+  box-shadow: 0 40px 80px -28px rgb(var(--shadow-color) / 0.55);
 }
-.envelope-seal { box-shadow: 0 0 0 5px var(--surface), 0 10px 24px -8px var(--accent); }
+.sign-board .input:not(:focus) { border-color: var(--line); }
+/* the open side is in the brand colour, so what sits on it is turned around */
+.sign-open .label { color: inherit; }
+.sign-open .input { background: var(--surface); color: var(--ink); }
+.sign-open .input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-ink) 50%, transparent); }
+.sign-open .btn-primary { background: var(--accent-ink); color: var(--accent); box-shadow: none; }
+.sign-open :focus-visible { outline-color: var(--accent-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .sign { transform-origin: 50% 7px; animation: sign-swing 2.6s ease-in-out both; }
+  .sign-open { animation: sign-turn 500ms var(--ease-out-soft) both; }
+}
+@keyframes sign-swing {
+  0% { rotate: -7deg; }
+  20% { rotate: 5deg; }
+  40% { rotate: -3deg; }
+  60% { rotate: 1.8deg; }
+  80% { rotate: -0.8deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes sign-turn { from { transform: rotateY(90deg); } }
 
 /* Industry pages: the phone and laptop example. A new booking pops in, its email
    slides down, and the next time to tap pulses while the example plays itself. */
