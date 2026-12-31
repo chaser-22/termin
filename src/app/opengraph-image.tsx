@@ -16,13 +16,13 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: 90,
-          background: "linear-gradient(135deg, #251a10 0%, #4a2f17 100%)",
-          color: "#f8f1e8",
+          background: "linear-gradient(135deg, #211d18 0%, #3f3327 100%)",
+          color: "#f5f1ec",
         }}
       >
-        <div style={{ fontSize: 40, fontWeight: 700, color: "#e2ab6b" }}>Termin</div>
+        <div style={{ fontSize: 40, fontWeight: 700, color: "#d6b592" }}>Termin</div>
         <div style={{ marginTop: 28, fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>Manje poziva. Više termina.</div>
-        <div style={{ marginTop: 28, fontSize: 36, color: "#c3b19d" }}>Online zakazivanje za salone, berbernice i ordinacije u Crnoj Gori.</div>
+        <div style={{ marginTop: 28, fontSize: 36, color: "#bcb2a7" }}>Online zakazivanje za salone, berbernice i ordinacije u Crnoj Gori.</div>
       </div>
     ),
     size,

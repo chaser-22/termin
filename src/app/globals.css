@@ -11,28 +11,28 @@
   }
 }
 
-/* Magla: fog over Lovćen. Warm caramel-white fog, frosted glass, faint contour lines,
+/* Magla: fog over Lovćen. Warm latte-white fog, frosted glass, faint contour lines,
    with one brand accent. Public pages override the accent per business
    (see src/lib/brand.ts). */
 :root {
-  --bg: #fbf6ef;
-  --bg-top: #f2e3ce;
-  --surface: #fffdfa;
-  --surface-2: #f3eadd;
+  --bg: #fefcf9;
+  --bg-top: #f5ede2;
+  --surface: #ffffff;
+  --surface-2: #f4eee7;
   --glass: rgb(255 255 255 / 0.58);
   /* Denser glass for fields and bars that hold a lot of text */
   --glass-strong: rgb(255 255 255 / 0.74);
   --glass-border: rgb(255 255 255 / 0.75);
   /* Soft brand-colored light behind the glass */
-  --glow-a: color-mix(in srgb, var(--accent) 30%, transparent);
-  --glow-b: color-mix(in srgb, var(--accent) 16%, rgb(255 205 150 / 0.28));
-  --ink: #2a1c10;
-  --muted: #685443;
-  --line: #e5d6c1;
+  --glow-a: color-mix(in srgb, var(--accent) 17%, transparent);
+  --glow-b: color-mix(in srgb, var(--accent) 9%, rgb(255 222 185 / 0.22));
+  --ink: #2b211a;
+  --muted: #675a50;
+  --line: #e9e0d5;
   --contour: rgb(120 78 36 / 0.05);
-  --accent: #96561d;
-  --accent-hover: #7c4514;
-  --accent-soft: #f5e6d1;
+  --accent: #83603f;
+  --accent-hover: #6b4d31;
+  --accent-soft: #f2e9de;
   --accent-ink: #ffffff;
   --danger: #b42318;
   --danger-soft: #fbeae7;
@@ -54,23 +54,23 @@
 /* Dark follows the device unless the visitor picked a theme (data-theme on <html>) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #16100b;
-    --bg-top: #251a10;
-    --surface: #1f1812;
-    --surface-2: #2a2118;
+    --bg: #141210;
+    --bg-top: #211d18;
+    --surface: #1c1916;
+    --surface-2: #27231f;
     --glass: rgb(255 255 255 / 0.05);
     --glass-strong: rgb(255 255 255 / 0.08);
     --glass-border: rgb(255 255 255 / 0.1);
     --glow-a: color-mix(in srgb, var(--accent) 26%, transparent);
     --glow-b: color-mix(in srgb, var(--accent) 12%, rgb(190 130 70 / 0.18));
-    --ink: #f8f1e8;
-    --muted: #c3b19d;
-    --line: #3d3024;
+    --ink: #f5f1ec;
+    --muted: #bcb2a7;
+    --line: #38322c;
     --contour: rgb(240 220 195 / 0.035);
-    --accent: #e2ab6b;
-    --accent-hover: #edc08a;
-    --accent-soft: #3b2a16;
-    --accent-ink: #241405;
+    --accent: #d6b592;
+    --accent-hover: #e3c7a9;
+    --accent-soft: #342a20;
+    --accent-ink: #211609;
     --danger: #f4806f;
     --danger-soft: #3a1712;
     --ok: #6fd39a;
@@ -85,23 +85,23 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #16100b;
-  --bg-top: #251a10;
-  --surface: #1f1812;
-  --surface-2: #2a2118;
+  --bg: #141210;
+  --bg-top: #211d18;
+  --surface: #1c1916;
+  --surface-2: #27231f;
   --glass: rgb(255 255 255 / 0.05);
   --glass-strong: rgb(255 255 255 / 0.08);
   --glass-border: rgb(255 255 255 / 0.1);
   --glow-a: color-mix(in srgb, var(--accent) 26%, transparent);
   --glow-b: color-mix(in srgb, var(--accent) 12%, rgb(190 130 70 / 0.18));
-  --ink: #f8f1e8;
-  --muted: #c3b19d;
-  --line: #3d3024;
+  --ink: #f5f1ec;
+  --muted: #bcb2a7;
+  --line: #38322c;
   --contour: rgb(240 220 195 / 0.035);
-  --accent: #e2ab6b;
-  --accent-hover: #edc08a;
-  --accent-soft: #3b2a16;
-  --accent-ink: #241405;
+  --accent: #d6b592;
+  --accent-hover: #e3c7a9;
+  --accent-soft: #342a20;
+  --accent-ink: #211609;
   --danger: #f4806f;
   --danger-soft: #3a1712;
   --ok: #6fd39a;
@@ -214,11 +214,11 @@ body::after {
 @utility btn-primary {
   @apply btn bg-accent text-accent-ink hover:bg-accent-hover shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_10px_24px_-10px_var(--accent)];
 }
-/* The homepage's sign-up buttons: a brighter caramel, so the one action stands out */
+/* The homepage's sign-up buttons: a lighter caramel, so the one action stands out */
 .cta-coral {
-  --accent: #dc9044;
-  --accent-hover: #e8a35c;
-  --accent-ink: #271404;
+  --accent: #cd9c6c;
+  --accent-hover: #d9ae83;
+  --accent-ink: #241609;
 }
 @utility btn-ink {
   @apply btn bg-ink text-bg hover:opacity-90;
@@ -1500,10 +1500,10 @@ html[data-vt="theme"]::view-transition-new(root) {
   background: color-mix(in srgb, var(--surface) 45%, transparent);
 }
 .auth-block {
-  /* light: a fresher caramel than the deep brand accent, which turns grey when mixed with white */
-  --block: #f6e2c4;
-  --block-line: #c38a4a;
-  --block-edge: #b0701f;
+  /* light: a fresher latte than the deep brand accent, which turns grey when mixed with white */
+  --block: #f1e6d9;
+  --block-line: #b59273;
+  --block-edge: #9a7453;
   border-left: 3px solid var(--block-edge);
   background: var(--block);
   box-shadow: 0 6px 16px -10px rgb(var(--shadow-color) / 0.35);
