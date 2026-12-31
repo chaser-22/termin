@@ -1485,22 +1485,25 @@ html[data-vt="theme"]::view-transition-new(root) {
    over once the link is sent. */
 .sign { perspective: 900px; }
 .sign-board {
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 28px;
   padding: 2rem 1.5rem 1.75rem;
   text-align: center;
-  box-shadow: 0 40px 80px -28px rgb(var(--shadow-color) / 0.55);
+  box-shadow: 0 1px 3px rgb(var(--shadow-color) / 0.08), 0 28px 60px -28px rgb(var(--shadow-color) / 0.4);
 }
-.sign-board .input:not(:focus) { border-color: var(--line); }
+/* one frame only: the usual glass, ring and outline would stack three lines round a field */
+.sign .input { background: var(--surface); border: 1.5px solid var(--line); box-shadow: none; backdrop-filter: none; }
+.sign .input:focus { border-color: var(--accent); box-shadow: 0 0 0 0.5px var(--accent); outline: 2px solid transparent; }
 /* the open side is in the brand colour, so what sits on it is turned around */
+.sign-open { border-color: transparent; }
 .sign-open .label { color: inherit; }
-.sign-open .input { background: var(--surface); color: var(--ink); }
-.sign-open .input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-ink) 50%, transparent); }
+.sign-open .input { color: var(--ink); }
+.sign-open .input:focus { border-color: transparent; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-ink) 55%, transparent); }
 .sign-open .btn-primary { background: var(--accent-ink); color: var(--accent); box-shadow: none; }
 .sign-open :focus-visible { outline-color: var(--accent-ink); }
 @media (prefers-reduced-motion: no-preference) {
-  .sign { transform-origin: 50% 7px; animation: sign-swing 2.6s ease-in-out both; }
-  .sign-open { animation: sign-turn 500ms var(--ease-out-soft) both; }
+  .sign { transform-origin: 50% 7px; animation: sign-swing 2.6s ease-in-out backwards; }
+  .sign-open { animation: sign-turn 500ms var(--ease-out-soft) backwards; }
 }
 @keyframes sign-swing {
   0% { rotate: -7deg; }
