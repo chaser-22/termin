@@ -15,7 +15,7 @@ export function LoginForm({ t, hint, invalid }: { t: Pick<Dict, "auth" | "common
       {/* the nail and the two strings the sign hangs from */}
       <span aria-hidden className="relative z-10 mx-auto block size-3.5 rounded-full bg-ink" />
       <svg aria-hidden viewBox="0 0 200 40" preserveAspectRatio="none" className="-mt-2 -mb-px block h-12 w-full">
-        <path d="M100 1 L24 40 M100 1 L176 40" fill="none" stroke="var(--ink)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <path d="M100 1 L24 40 M100 1 L176 40" fill="none" stroke="var(--muted)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
       {state.status === "sent" ? (
         <div key="open" className="sign-board sign-open bg-accent text-accent-ink">
