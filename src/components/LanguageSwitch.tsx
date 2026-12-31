@@ -15,6 +15,21 @@ export function LanguageSwitch({ current, large, theme = true, id = "" }: { curr
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  // the switch sits in headers on the right and in the dashboard's bottom left corner,
+  // so the menu opens toward wherever there is room
+  const [place, setPlace] = useState("left-0 top-full mt-2 origin-top-left");
+
+  function toggle(button: HTMLElement) {
+    const r = button.getBoundingClientRect();
+    const right = r.left + 364 > window.innerWidth;
+    const up = r.bottom + 240 > window.innerHeight && r.top > 240;
+    setPlace(
+      up
+        ? `bottom-full mb-2 ${right ? "right-0 origin-bottom-right" : "left-0 origin-bottom-left"}`
+        : `top-full mt-2 ${right ? "right-0 origin-top-right" : "left-0 origin-top-left"}`,
+    );
+    setOpen((o) => !o);
+  }
 
   // Close on a click elsewhere or Escape
   useEffect(() => {
@@ -41,7 +56,7 @@ export function LanguageSwitch({ current, large, theme = true, id = "" }: { curr
           id={`lang-button${id}`}
           aria-haspopup="listbox"
           aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
+          onClick={(e) => toggle(e.currentTarget)}
           className={`inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-[scale,border-color] duration-300 hover:border-ink/30 active:scale-95 cursor-pointer ${large ? "lg:h-10 lg:rounded-xl lg:px-3.5 lg:py-0 lg:text-[13.5px]" : ""}`}
         >
           <Globe aria-hidden className="size-3.5 text-muted" />
@@ -52,7 +67,7 @@ export function LanguageSwitch({ current, large, theme = true, id = "" }: { curr
           <ul
             role="listbox"
             aria-labelledby={`lang-button${id}`}
-            className="absolute left-0 top-full z-50 mt-2 grid w-[22rem] max-w-[calc(100vw-1.5rem)] origin-top-left grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-2 shadow-lift animate-pop-in max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto max-sm:max-w-none max-sm:grid-cols-2"
+            className={`absolute ${place} z-50 grid w-[22rem] max-w-[calc(100vw-1.5rem)] grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-2 shadow-lift animate-pop-in max-sm:fixed max-sm:inset-x-3 max-sm:bottom-auto max-sm:top-16 max-sm:w-auto max-sm:max-w-none max-sm:grid-cols-2`}
           >
             {LOCALES.map((l) => (
               <li key={l} role="option" aria-selected={l === current}>

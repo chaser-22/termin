@@ -50,7 +50,7 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
     <div className="flex-1 flex flex-col overflow-x-clip">
       <PageBrand brand={v.accent} />
       <MakePageChooser locale={locale} t={t} />
-      <header className="mx-auto w-full max-w-5xl px-5 py-4 flex items-center justify-between gap-2 animate-rise" style={{ viewTransitionName: "app-header" }}>
+      <header className="relative z-20 mx-auto w-full max-w-5xl px-5 py-4 flex items-center justify-between gap-2 animate-rise" style={{ viewTransitionName: "app-header" }}>
         <Link href="/" className="btn-ghost btn-sm -ml-2 min-w-0">
           <ArrowLeft className="size-4 shrink-0" /> <span className="truncate">{h.allTypes}</span>
         </Link>
