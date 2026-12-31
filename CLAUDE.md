@@ -104,9 +104,10 @@ src/app/privacy/content.ts    Privacy text and OPERATOR details
 
 ## Colour system
 
-- **Teal (`adriatic`) is the Termin brand:** headline accent, sign-up buttons, ticks, later homepage sections.
+- **Caramel on warm white is the Termin brand** (the variables at the top of `globals.css`): headline accent,
+  sign-up buttons, ticks, later homepage sections. `adriatic` teal is only a business colour.
 - **Industry colour** on the homepage applies only to the demo card and its arrow and dots, via
-  `[data-accent="<slug>"]`. Feature tiles deliberately stay teal.
+  `[data-accent="<slug>"]`. Feature tiles deliberately stay caramel.
 - **`/za/...` pages** use that industry's colour across the page.
 - **Booking pages and the dashboard** use the business's chosen `brandColor`.
 - A whole-page colour must always go through `PageBrand`, never a bare `<style>` (see Gotchas).

@@ -48,7 +48,7 @@ export function HomeSteps({ locale, t }: { locale: Locale; t: Dict }) {
 }
 
 // After the feature tiles: the price, the questions owners ask, and one last way
-// in. These stay in the Termin colour (teal); only the demo wears the industry's.
+// in. These stay in the Termin colour (caramel); only the demo wears the industry's.
 export function HomeMore({ locale }: { locale: Locale }) {
   const m = HOME_MORE[locale];
 
