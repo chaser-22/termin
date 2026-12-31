@@ -83,8 +83,8 @@ export const INDUSTRY_PAGES: Record<string, IndustryPage> = localize<Record<stri
       {
         q: { me: "Radim sam, bez drugih berberina. Ima li smisla?", en: "I work alone. Does it still make sense?" },
         a: {
-          me: "Ima. Onda imate jedan kalendar i klijent ne bira berberina. Kad nekog zaposlite, dodate ga za par sekundi.",
-          en: "Yes. You then have one calendar and clients don't pick a barber. When you hire someone, you add them in seconds.",
+          me: "Ima. Onda imate jedan kalendar i klijent ne bira berberina. Kad nekog zaposlite, javite nam i dodaćemo ga.",
+          en: "Yes. You then have one calendar and clients don't pick a barber. When you hire someone, tell us and we'll add them.",
         },
       },
     ],
@@ -162,7 +162,7 @@ export const INDUSTRY_PAGES: Record<string, IndustryPage> = localize<Record<stri
     },
     faq: [
       { q: { me: "Imamo goste iz inostranstva. Na kom je jeziku stranica?", en: "We have foreign guests. What language is the page in?" }, a: { me: "Na devet jezika, među njima engleski, njemački, italijanski i ruski. Gost bira jezik jednim dodirom.", en: "In nine languages, including English, German, Italian and Russian. Guests switch with one tap." } },
-      { q: { me: "Treba mi vrijeme za pripremu sobe između gostiju.", en: "I need time to prepare the room between guests." }, a: { me: "Trajanje usluge podesite tako da uključi i pripremu, pa sljedeći termin počinje poslije toga.", en: "Set the service duration to include preparation, so the next booking starts after it." } },
+      { q: { me: "Treba mi vrijeme za pripremu sobe između gostiju.", en: "I need time to prepare the room between guests." }, a: { me: "Javite nam i u trajanje usluge uračunaćemo pripremu, pa sljedeći termin počinje poslije toga.", en: "Tell us and we'll include preparation in the service's duration, so the next booking starts after it." } },
       { q: { me: "Plaćaju li gosti online?", en: "Do guests pay online?" }, a: { me: "Ne. Termin samo zakazuje; naplaćujete na licu mjesta, kao i do sada.", en: "No. Termin only books; you charge on the spot, as you do now." } },
       { q: { me: "Radimo samo sezonski. Šta zimi?", en: "We're seasonal. What about winter?" }, a: { me: "Označite period kao neradan i u to vrijeme niko ne može zakazati.", en: "Mark the period as closed and nobody can book during it." } },
     ],

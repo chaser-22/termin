@@ -30,13 +30,11 @@ export type Vertical = {
   sub: Text;
   mock: MockData;
   /** First beat of the homepage story: how a client finds the booking page */
-  arrive: { caption: Text };
 };
 
 export const VERTICALS: Vertical[] = localize<Vertical[]>([
   {
     slug: "stomatolozi",
-    arrive: { caption: { me: "Pacijent klikne link u vašem Instagram profilu", en: "A patient taps the link in your Instagram profile" } },
     icon: "tooth",
     setupType: "dentist",
     demo: "/demo-stomatolog",
@@ -66,7 +64,6 @@ export const VERTICALS: Vertical[] = localize<Vertical[]>([
   },
   {
     slug: "nokti",
-    arrive: { caption: { me: "Klijentkinja klikne link u vašem Instagram profilu", en: "A client taps the link in your Instagram profile" } },
     icon: "sparkles",
     setupType: "nails",
     demo: "/demo-nokti",
@@ -96,7 +93,6 @@ export const VERTICALS: Vertical[] = localize<Vertical[]>([
   },
   {
     slug: "berbernice",
-    arrive: { caption: { me: "Klijent klikne link u vašem Instagram profilu", en: "A client taps the link in your Instagram profile" } },
     icon: "scissors",
     setupType: "barber",
     demo: "/marko",
@@ -126,7 +122,6 @@ export const VERTICALS: Vertical[] = localize<Vertical[]>([
   },
   {
     slug: "masaza",
-    arrive: { caption: { me: "Gost klikne link u vašem Instagram profilu", en: "A guest taps the link in your Instagram profile" } },
     icon: "flower",
     setupType: "massage",
     demo: "/demo-masaza",
@@ -156,7 +151,6 @@ export const VERTICALS: Vertical[] = localize<Vertical[]>([
   },
   {
     slug: "fitness",
-    arrive: { caption: { me: "Član klikne link u vašem Instagram profilu", en: "A member taps the link in your Instagram profile" } },
     icon: "dumbbell",
     setupType: "fitness",
     demo: "/demo-joga",
@@ -185,7 +179,6 @@ export const VERTICALS: Vertical[] = localize<Vertical[]>([
   },
   {
     slug: "tereni",
-    arrive: { caption: { me: "Igrač klikne link u vašem Instagram profilu", en: "A player taps the link in your Instagram profile" } },
     icon: "trophy",
     setupType: "court",
     demo: "/demo-padel",
@@ -213,7 +206,6 @@ export const VERTICALS: Vertical[] = localize<Vertical[]>([
   },
   {
     slug: "iznajmljivanje",
-    arrive: { caption: { me: "Turista klikne link u vašem Instagram profilu", en: "A tourist taps the link in your Instagram profile" } },
     icon: "bike",
     setupType: "rental",
     demo: "/demo-rent",

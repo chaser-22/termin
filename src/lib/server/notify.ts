@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gt, inArray, isNotNull, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { bookings, businesses, customers, services, staff, users } from "@/db/schema";
 import { DICTS, type Dict, type Locale } from "@/i18n/dict";
 import { formatDateLong } from "@/lib/format";
@@ -7,9 +7,6 @@ import { addDays, dateKeyOf, formatTime, todayKey } from "@/lib/time";
 import { db } from "./db";
 import { emailEnabled, sendEmail } from "./email";
 import { sendSms, smsEnabled } from "./sms";
-
-/** Clients get their reminder within this many hours of the appointment. */
-export const REMINDER_HOURS = 24;
 
 /** "sjutra 11:00", or "Četvrtak, 22. okt 11:00" further out. */
 function whenShort(start: Date, timeZone: string, t: Dict, locale: Locale, now: Date) {
@@ -125,27 +122,32 @@ export async function notifyClientMoved(bookingId: string, origin: string): Prom
 }
 
 /**
- * Marks the bookings due a reminder and returns their ids: confirmed, starting
- * within REMINDER_HOURS, and booked at least that far ahead (a booking made for
- * later today already has its confirmation). Clients need an email, or, when
- * SMS is on, just their phone (every client has one). The mark is set in the
- * same statement, so a booking is only ever claimed once, even when two runs
- * overlap.
+ * Marks the bookings due a reminder and returns their ids: confirmed, still to
+ * come, on tomorrow's date (or today's, if a run missed them), and booked before
+ * that day (a same-day booking already has its confirmation). Reminders go out
+ * once a day (vercel.json), so it's the date that counts: a 24-hour window would
+ * only reach tomorrow evening's clients a couple of hours before. Clients need an
+ * email, or, when SMS is on, just their phone (every client has one). The mark is
+ * set in the same statement, so a booking is only ever claimed once, even when
+ * two runs overlap.
  */
 export async function claimDueReminders(now = new Date(), withSms = smsEnabled()): Promise<string[]> {
   const d = await db();
-  const until = new Date(now.getTime() + REMINDER_HOURS * 3_600_000);
+  // Calendar dates as the business reads them, not as the server does
+  const dateAt = (at: SQL | typeof bookings.startsAt | typeof bookings.createdAt) => sql`(${at} at time zone ${businesses.timezone})::date`;
+  const tomorrow = sql`${dateAt(sql`${now.toISOString()}::timestamptz`)} + 1`;
   const due = d
     .select({ id: bookings.id })
     .from(bookings)
     .innerJoin(customers, eq(customers.id, bookings.customerId))
+    .innerJoin(businesses, eq(businesses.id, bookings.businessId))
     .where(
       and(
         eq(bookings.status, "confirmed"),
         isNull(bookings.reminderSentAt),
         gt(bookings.startsAt, now),
-        lte(bookings.startsAt, until),
-        lte(bookings.createdAt, sql`${bookings.startsAt} - ${sql.raw(`interval '${REMINDER_HOURS} hours'`)}`),
+        sql`${dateAt(bookings.startsAt)} <= ${tomorrow}`,
+        sql`${dateAt(bookings.createdAt)} < ${dateAt(bookings.startsAt)}`,
         // Someone to reach: an email, or a phone when SMS is on (walk-ins may have neither)
         withSms
           ? or(and(isNotNull(customers.email), ne(customers.email, "")), isNotNull(customers.phone))

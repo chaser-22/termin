@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Link2, Mail, Smartphone, Users, BatteryFull, Wifi, Calendar, Camera, Cloud, Compass, MapPin, MessageCircle, Music, Phone, Settings, ChevronDown, SquarePlus, Menu, Image as ImageIcon, Calculator, StickyNote, Wallet, House, Search, Clapperboard, User, Sun } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Laptop, Mail, Smartphone, Users, BatteryFull, Wifi, Calendar, Camera, Cloud, Compass, MapPin, MessageCircle, Music, Phone, Settings, ChevronDown, Image as ImageIcon, Calculator, StickyNote, Wallet } from "lucide-react";
 import { VerticalIcon } from "@/components/VerticalIcon";
 import type { Vertical } from "@/lib/verticals";
+import { SITE_HOST } from "@/lib/contact";
 
 export type CarouselCard = {
   slug: string;
@@ -19,7 +20,6 @@ export type CarouselCard = {
     typeLabel: string;
     items: { name: string; meta: string; price?: string; left?: number }[];
     nextFree: { day: string; time: string };
-    arrive: { bio2: string; follow: string; message: string; caption: string; link: string };
     /** The two columns of the owner's calendar: staff, rooms, courts */
     cols: [string, string];
     /** The second step books a room, court or gear rather than a person */
@@ -258,9 +258,19 @@ export function SplitDemo({ preview, labels }: { preview: CarouselCard["preview"
           <span aria-hidden className="absolute -left-[13px] top-20 z-20 h-8 w-[3px] rounded-l bg-ink/50" />
           {/* the phone: notch */}
           <span aria-hidden className="absolute left-1/2 top-1.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-[#1a1d22]" />
-          <HomeScene />
-          <ArriveScene arrive={preview.arrive} name={preview.name} bio={preview.typeLabel} initial={preview.initial} />
           <BookingSteps preview={preview} labels={labels} />
+          {/* stacked on a phone or tablet the laptop is below the screen, so the owner's
+              alert also drops in over the phone */}
+          <span aria-hidden className="demo-toast absolute inset-x-2 top-8 z-20 flex items-center gap-2.5 rounded-2xl bg-ink p-2.5 text-left text-bg shadow-lift lg:hidden">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
+              <Mail className="size-[18px]" />
+            </span>
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-[10.5px] font-bold uppercase tracking-[0.1em] opacity-75">{labels.ownerRole} · Email</span>
+              <span className="block truncate text-[13.5px] font-semibold">{labels.newBooking}</span>
+              <span className="block truncate text-[12px] opacity-85">{preview.nextFree.time} · Ana · {preview.items[0]?.name}</span>
+            </span>
+          </span>
         </span>
       </span>
 
@@ -480,27 +490,26 @@ export function QrPattern({ seed }: { seed: string }) {
   );
 }
 
-/** Beat 1: a client scans the business's QR code (the one Termin gives them to print) */
-type AppDef = { label: string; bg: string; fg?: string; Icon: typeof Phone };
+/** The icons in the laptop's dock */
+type AppDef = { bg: string; fg?: string; Icon: typeof Phone };
 const APP: Record<string, AppDef> = {
-  phone: { label: "Phone", bg: "#34c759", Icon: Phone },
-  browser: { label: "Browser", bg: "#2f7bf5", Icon: Compass },
-  messages: { label: "Messages", bg: "#30d158", Icon: MessageCircle },
-  mail: { label: "Mail", bg: "#3b9cf8", Icon: Mail },
-  camera: { label: "Camera", bg: "#8e8e93", Icon: Camera },
-  maps: { label: "Maps", bg: "#5ac26b", Icon: MapPin },
-  clock: { label: "Clock", bg: "#1c1c1e", Icon: Clock },
-  music: { label: "Music", bg: "#fb5c74", Icon: Music },
-  calendar: { label: "Calendar", bg: "#f5f5f7", fg: "#e5484d", Icon: Calendar },
-  weather: { label: "Weather", bg: "#4aa8ff", Icon: Cloud },
-  settings: { label: "Settings", bg: "#8e8e93", Icon: Settings },
-  photos: { label: "Photos", bg: "#f5f5f7", fg: "#f59e0b", Icon: ImageIcon },
-  calculator: { label: "Calculator", bg: "#ff9f0a", Icon: Calculator },
-  notes: { label: "Notes", bg: "#ffd60a", fg: "#7a5b00", Icon: StickyNote },
-  wallet: { label: "Wallet", bg: "#1c1c1e", Icon: Wallet },
+  phone: { bg: "#34c759", Icon: Phone },
+  browser: { bg: "#2f7bf5", Icon: Compass },
+  messages: { bg: "#30d158", Icon: MessageCircle },
+  mail: { bg: "#3b9cf8", Icon: Mail },
+  camera: { bg: "#8e8e93", Icon: Camera },
+  maps: { bg: "#5ac26b", Icon: MapPin },
+  clock: { bg: "#1c1c1e", Icon: Clock },
+  music: { bg: "#fb5c74", Icon: Music },
+  calendar: { bg: "#f5f5f7", fg: "#e5484d", Icon: Calendar },
+  weather: { bg: "#4aa8ff", Icon: Cloud },
+  settings: { bg: "#8e8e93", Icon: Settings },
+  photos: { bg: "#f5f5f7", fg: "#f59e0b", Icon: ImageIcon },
+  calculator: { bg: "#ff9f0a", Icon: Calculator },
+  notes: { bg: "#ffd60a", fg: "#7a5b00", Icon: StickyNote },
+  wallet: { bg: "#1c1c1e", Icon: Wallet },
 };
-/** App icons wear the site's own colours (the centred industry's accent), in a few tints,
- *  so only Instagram keeps its brand gradient and stands out. */
+/** App icons wear the site's own colours (the centred industry's accent), in a few tints */
 const TONES: { bg: string; fg: string }[] = [
   { bg: "var(--accent)", fg: "var(--accent-ink)" },
   { bg: "color-mix(in srgb, var(--accent) 22%, var(--surface))", fg: "var(--accent)" },
@@ -508,154 +517,12 @@ const TONES: { bg: string; fg: string }[] = [
   { bg: "var(--surface)", fg: "var(--accent)" },
   { bg: "color-mix(in srgb, var(--accent) 38%, var(--bg))", fg: "var(--ink)" },
 ];
-/** glass: the phone's home screen, where every icon is the same frosted tile so only Instagram stands out */
-function AppTile({ id, size, glass, className = "", children }: { id: string; size: number; glass?: boolean; className?: string; children?: ReactNode }) {
+function AppTile({ id, size }: { id: string; size: number }) {
   const app = APP[id];
   const tone = TONES[Object.keys(APP).indexOf(id) % TONES.length];
-  if (glass)
-    return (
-      <span className={`${className} home-tile relative grid place-items-center`} style={{ width: size, height: size, borderRadius: size * 0.27 }}>
-        <app.Icon style={{ width: size * 0.48, height: size * 0.48 }} strokeWidth={1.9} />
-        {children}
-      </span>
-    );
   return (
-    <span className={`${className} relative grid place-items-center shadow-[0_2px_6px_rgb(0_0_0/0.25)] ring-1 ring-white/10`} style={{ width: size, height: size, borderRadius: size * 0.28, background: tone.bg, color: tone.fg }}>
+    <span className="relative grid place-items-center shadow-[0_2px_6px_rgb(0_0_0/0.25)] ring-1 ring-white/10" style={{ width: size, height: size, borderRadius: size * 0.28, background: tone.bg, color: tone.fg }}>
       <app.Icon style={{ width: size * 0.52, height: size * 0.52 }} strokeWidth={1.8} />
-      {children}
-    </span>
-  );
-}
-
-/** The phone's home screen, where the story starts: a clock and weather widget, one row of
- *  frosted apps with Instagram lit up (its badge says there is news), and the dock. A fingertip
- *  taps Instagram and the app opens out of it. Only numbers on it, so it needs no translation. */
-function HomeScene() {
-  const apps = ["calendar", "ig", "camera", "maps", "photos", "music", "notes", "settings"];
-  return (
-    <span aria-hidden className="demo-home home-wall absolute inset-0 z-10 flex flex-col overflow-hidden rounded-[inherit] px-4 pt-11 lg:pt-12">
-      {/* widgets */}
-      <span className="grid grid-cols-2 gap-2.5">
-        <span className="home-glass flex flex-col justify-between rounded-[20px] px-3 py-2.5">
-          <span className="display text-[34px] font-semibold leading-none tracking-[-0.04em] tabular-nums">9:41</span>
-          <span className="mt-2 flex items-center gap-1.5 text-[10.5px] font-semibold text-ink/70">
-            <Calendar className="size-3" />
-            <span className="h-1 flex-1 rounded-full bg-[color-mix(in_srgb,var(--accent)_70%,transparent)]" />
-            <span className="h-1 w-3 rounded-full bg-ink/25" />
-          </span>
-        </span>
-        <span className="home-glass flex flex-col justify-between rounded-[20px] px-3 py-2.5">
-          <span className="flex items-start justify-between">
-            <span className="display text-[26px] font-semibold leading-none tabular-nums">24°</span>
-            <Sun className="size-5 text-[#ffc94a]" strokeWidth={2.2} />
-          </span>
-          {/* the next hours, as little bars */}
-          <span className="mt-2 flex h-5 items-end gap-[3px]">
-            {[45, 60, 80, 100, 85, 65, 50].map((h, k) => (
-              <span key={k} className="flex-1 rounded-full bg-ink/30" style={{ height: `${h}%` }} />
-            ))}
-          </span>
-        </span>
-      </span>
-      {/* apps */}
-      <span className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3 lg:mt-5 lg:gap-y-4">
-        {apps.map((id) =>
-          id === "ig" ? (
-            <span key={id} className="flex flex-col items-center gap-1">
-              <span className="demo-ig relative grid size-[50px] place-items-center rounded-[14px] shadow-[0_0_0_2.5px_rgb(255_255_255/0.6),0_8px_22px_rgb(238_42_123/0.55)]" style={{ background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%)" }}>
-                <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="white" strokeWidth="2">
-                  <rect x="4" y="4" width="16" height="16" rx="5" />
-                  <circle cx="12" cy="12" r="3.6" />
-                  <circle cx="17" cy="7" r="0.9" fill="white" stroke="none" />
-                </svg>
-                <span className="absolute -right-2 -top-2 grid size-[20px] place-items-center rounded-full bg-[#ff3b30] text-[12px] font-bold text-white ring-2 ring-white/90">1</span>
-                <span className="demo-hand absolute left-[28px] top-[28px] z-10 block size-9 rounded-full bg-white/45 ring-2 ring-white/80" />
-              </span>
-              <span className="text-[10px] font-semibold leading-none text-ink">Instagram</span>
-            </span>
-          ) : (
-            <span key={id} className="flex flex-col items-center gap-1">
-              <AppTile id={id} size={46} glass />
-              <span className="text-[10px] leading-none text-ink/70">{APP[id].label}</span>
-            </span>
-          ),
-        )}
-      </span>
-      {/* which home page this is */}
-      <span className="mt-auto mb-[86px] flex justify-center gap-1.5">
-        <span className="size-1.5 rounded-full bg-ink/80" />
-        <span className="size-1.5 rounded-full bg-ink/25" />
-        <span className="size-1.5 rounded-full bg-ink/25" />
-      </span>
-      {/* the dock */}
-      <span className="home-glass absolute inset-x-3 bottom-6 flex justify-around rounded-[26px] p-2.5">
-        {["phone", "browser", "messages", "mail"].map((id) => (
-          <AppTile key={id} id={id} size={46} glass />
-        ))}
-      </span>
-    </span>
-  );
-}
-
-/** The Instagram app, full screen on the phone: the business's profile with the booking
- *  link in the bio. A fingertip presses the link. */
-function ArriveScene({ arrive, name, bio, initial }: { arrive: NonNullable<CarouselCard["preview"]>["arrive"]; name: string; bio: string; initial: string }) {
-  const handle = arrive.link.replace("termin.me/", "");
-  return (
-    <span aria-hidden className="demo-arrive absolute inset-0 z-10 flex flex-col rounded-[inherit] bg-bg px-4 pb-6 pt-11 text-left text-ink">
-      <span className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1 text-[16px] font-bold">
-          <span className="truncate">{handle}</span>
-          <ChevronDown className="size-4 shrink-0" />
-        </span>
-        <span className="flex shrink-0 items-center gap-3.5">
-          <SquarePlus className="size-5" />
-          <Menu className="size-5" />
-        </span>
-      </span>
-      <span className="mt-3 flex items-center gap-4">
-        <span className="grid size-[74px] shrink-0 place-items-center rounded-full bg-accent text-accent-ink display text-[28px] ring-2 ring-offset-2 ring-offset-bg ring-accent">{initial}</span>
-        <span className="grid flex-1 grid-cols-3 text-center leading-tight">
-          <span><b className="block text-[16px]">248</b><span className="text-[11.5px] text-muted">posts</span></span>
-          <span><b className="block text-[16px]">1.9k</b><span className="text-[11.5px] text-muted">followers</span></span>
-          <span><b className="block text-[16px]">310</b><span className="text-[11.5px] text-muted">following</span></span>
-        </span>
-      </span>
-      <span className="mt-2.5 block truncate text-[14px] font-semibold">{name}</span>
-      <span className="block truncate text-[13px] text-muted">{bio}</span>
-      <span className="block truncate text-[13.5px]">{arrive.bio2}</span>
-      <span className="relative mt-1 block">
-        <span className="inline-flex max-w-full items-center gap-1.5 text-[14px] font-semibold text-[#2f9bff]">
-          <Link2 className="size-3.5 shrink-0" />
-          <span className="truncate">{arrive.link}</span>
-        </span>
-        <span className="demo-qrframe absolute -inset-x-1.5 -inset-y-1 rounded-lg ring-[3px] ring-accent" />
-        {/* a fingertip lands on the link and presses it */}
-        <span className="demo-phone absolute left-16 -top-1 block size-9 rounded-full bg-ink/25 ring-2 ring-ink/40" />
-      </span>
-      <span className="mt-3 grid grid-cols-[1fr_1fr_36px] gap-1.5 text-center text-[13.5px] font-semibold">
-        <span className="rounded-lg bg-[#0095f6] py-1.5 text-white">{arrive.follow}</span>
-        <span className="rounded-lg bg-line/60 py-1.5">{arrive.message}</span>
-        <span className="grid place-items-center rounded-lg bg-line/60"><ChevronDown className="size-4" /></span>
-      </span>
-      <span className="mt-3 hidden gap-3 lg:flex">
-        {[0, 1, 2, 3].map((k) => (
-          <span key={k} className="size-12 rounded-full bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_45%,transparent))] ring-1 ring-line" style={{ opacity: 1 - k * 0.15 }} />
-        ))}
-      </span>
-      <span className="mt-3 grid min-h-0 flex-1 grid-cols-3 content-start gap-0.5 overflow-hidden border-t border-line/60 pt-0.5">
-        {Array.from({ length: 9 }).map((_, k) => (
-          <span key={k} className="aspect-square bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_45%,transparent))]" style={{ opacity: 1 - (k % 4) * 0.12 }} />
-        ))}
-      </span>
-      {/* the app's tab bar */}
-      <span className="flex shrink-0 justify-around border-t border-line/60 pt-2.5">
-        <House className="size-[22px]" />
-        <Search className="size-[22px] text-muted" />
-        <SquarePlus className="size-[22px] text-muted" />
-        <Clapperboard className="size-[22px] text-muted" />
-        <User className="size-[22px] text-muted" />
-      </span>
     </span>
   );
 }
@@ -683,7 +550,7 @@ function OwnerSide({ preview, labels }: { preview: NonNullable<CarouselCard["pre
       {/* the browser on the laptop screen */}
       <span aria-hidden className="flex items-center gap-1.5 rounded-t-[12px] border border-b-0 border-line/60 bg-bg px-3 py-2">
         <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-3 flex-1 truncate rounded-md bg-surface px-3 py-1 text-center text-[11px] text-muted ring-1 ring-line/60">termin.me/kalendar</span>
+        <span className="ml-3 flex-1 truncate rounded-md bg-surface px-3 py-1 text-center text-[11px] text-muted ring-1 ring-line/60">{SITE_HOST}/dashboard</span>
       </span>
       <span className="demo-owner-panel relative block flex-1 overflow-hidden border border-line/60 bg-surface p-3 min-[360px]:p-4 sm:p-5 pb-16 sm:pb-[68px]">
         {/* The title bar like the dashboard's; the email alert drops in over it, never over the grid */}

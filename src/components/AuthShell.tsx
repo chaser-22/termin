@@ -29,7 +29,7 @@ export function AuthShell({ locale, t, title, bare, children }: { locale: Locale
         <div className={`w-full max-w-[420px] ${bare ? "" : "auth-card rounded-[30px] p-7 sm:p-9"}`}>{children}</div>
       </div>
       <p className="relative z-10 pb-5 text-center text-[13px] text-muted">
-        © 2026 {t.appName} ·{" "}
+        {t.appName} ·{" "}
         <Link href="/privacy" className="link-draw hover:text-ink">{t.book.privacy}</Link>
       </p>
     </div>

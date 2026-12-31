@@ -4,9 +4,12 @@ export const CONTACT = {
   instagram: "",
   viber: "+382 69 574 369",
   whatsapp: "+46 76 434 7009",
-  /** Change before going live */
-  email: "info@termin.me",
+  /** Empty until you have your own domain: pages then show Viber and WhatsApp instead */
+  email: "",
 };
+
+/** The address shown inside drawn screens. Swap for your own domain once you have it */
+export const SITE_HOST = "termin-ten.vercel.app";
 
 const digits = (phone: string) => phone.replace(/\D/g, "");
 export const CONTACT_LINKS = {
