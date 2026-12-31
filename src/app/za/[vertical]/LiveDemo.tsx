@@ -205,7 +205,7 @@ export function LiveDemo({ business, cols, bookings, services, classes, labels }
 
           {/* The email, on top of the laptop the moment the booking is made */}
           {done && last && (
-            <div key={picks.length} aria-hidden className="live-toast absolute -top-1 right-1 z-20 flex w-[350px] max-w-[96%] items-start gap-3 rounded-2xl border-2 border-accent bg-surface p-4 shadow-lift lg:-top-5 lg:right-20">
+            <div key={picks.length} aria-hidden className="live-toast absolute top-9 right-1 z-20 flex w-[350px] max-w-[96%] items-start gap-3 rounded-2xl border-2 border-accent bg-surface p-4 shadow-lift lg:-top-5 lg:right-20">
               <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
                 <Mail className="size-6" />
               </span>
