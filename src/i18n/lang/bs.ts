@@ -705,5 +705,6 @@ const bs: Record<string, string> = {
   "c058a7c7": "Email stiže na vaš telefon",
   "f9ea761b": "Probajte na svom telefonu",
   "3f155964": "Otvorite primjer",
+  "bddc20a2": "Svaki novi i svaki otkazani termin, čim se desi.",
 };
 export default bs;

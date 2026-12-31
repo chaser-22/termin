@@ -20,7 +20,7 @@ export type IndustryPage = {
 };
 
 /** The words that are the same on every industry page */
-export const PAGE_TEXT = localize<Record<"sub" | "example" | "getTitle" | "forYou" | "faqTitle" | "yourView" | "calendar" | "tryHint" | "tryDone" | "you" | "again" | "pocketTitle" | "scanTitle" | "openExample", Text>>({
+export const PAGE_TEXT = localize<Record<"sub" | "example" | "getTitle" | "forYou" | "faqTitle" | "yourView" | "calendar" | "tryHint" | "tryDone" | "you" | "again" | "pocketTitle" | "scanTitle" | "openExample" | "pocketBody", Text>>({
   sub: { me: "Napravimo vam stranicu za zakazivanje. Vi samo pošaljete cjenovnik.", en: "We build you a booking page. You just send your price list." },
   example: { me: "Primjer stranice", en: "Example page" },
   getTitle: { me: "Šta dobijate", en: "What you get" },
@@ -35,6 +35,7 @@ export const PAGE_TEXT = localize<Record<"sub" | "example" | "getTitle" | "forYo
   pocketTitle: { me: "Email stiže na vaš telefon", en: "Emails arrive on your phone" },
   scanTitle: { me: "Probajte na svom telefonu", en: "Try it on your phone" },
   openExample: { me: "Otvorite primjer", en: "Open the example" },
+  pocketBody: { me: "Svaki novi i svaki otkazani termin, čim se desi.", en: "Every new and every cancelled booking, as it happens." },
 });
 
 export const INDUSTRY_PAGES: Record<string, IndustryPage> = localize<Record<string, IndustryPage>>({
