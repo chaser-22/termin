@@ -46,7 +46,7 @@ export function LoginForm({ t, hint, invalid }: { t: Pick<Dict, "auth" | "common
           <form action={action} className="mt-5 space-y-3">
             <label htmlFor="email" className="sr-only">{t.auth.email}</label>
             <input id="email" name="email" type="email" required autoFocus autoComplete="email" inputMode="email" className="input h-13 text-center text-base" placeholder="ime@salon.me" />
-            <button className="cta-coral btn-primary h-13 w-full text-base" disabled={pending}>
+            <button className="btn-primary h-13 w-full text-base" disabled={pending}>
               {pending && <span className="spinner" aria-hidden />} {t.auth.signOpen}
             </button>
             {state.status === "error" && <p className="text-sm text-danger animate-pop-in">{t.common.error}</p>}

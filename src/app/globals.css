@@ -1401,7 +1401,7 @@ html[data-vt="theme"]::view-transition-new(root) {
   }
 }
 
-/* Sign-in pages: a living week behind a frosted card (AuthShell) */
+/* Sign-in pages: a quiet week behind the form (AuthShell) */
 .auth-col {
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   background: color-mix(in srgb, var(--surface) 45%, transparent);
@@ -1415,7 +1415,7 @@ html[data-vt="theme"]::view-transition-new(root) {
   background: var(--block);
   box-shadow: 0 6px 16px -10px rgb(var(--shadow-color) / 0.35);
   transform-origin: top;
-  animation: auth-land 9s var(--ease-out-soft) infinite both;
+  animation: auth-land 600ms var(--ease-out-soft) both;
 }
 /* two short lines, like a name and a service, so each block reads as a booking */
 .auth-block::before,
@@ -1434,13 +1434,15 @@ html[data-vt="theme"]::view-transition-new(root) {
 }
 :root[data-theme="dark"] .auth-block { --block: color-mix(in srgb, var(--accent) 18%, var(--surface)); --block-line: color-mix(in srgb, var(--accent) 55%, transparent); --block-edge: var(--accent); }
 @keyframes auth-land {
-  0%, 4% { opacity: 0; transform: scaleY(0.4) translateY(-8px); }
-  12%, 82% { opacity: 1; transform: none; }
-  92%, 100% { opacity: 0; transform: none; }
+  from { opacity: 0; transform: scaleY(0.4) translateY(-8px); }
 }
 /* fades the week toward the card so the form stays easy to read */
 .auth-veil {
-  background: radial-gradient(ellipse 46% 48% at 50% 52%, var(--bg) 25%, color-mix(in srgb, var(--bg) 40%, transparent) 75%, transparent);
+  background: radial-gradient(ellipse 46% 62% at 50% 58%, var(--bg) 45%, color-mix(in srgb, var(--bg) 60%, transparent) 75%, transparent);
+}
+/* a phone has no room beside the form, so the week only shows above it */
+@media (max-width: 639px) {
+  .auth-veil { background: linear-gradient(transparent 12%, var(--bg) 38%); }
 }
 .auth-card {
   border: 1px solid var(--glass-border);
