@@ -1,17 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { PhoneMock } from "@/components/PhoneMock";
 import { ContactBlock } from "@/components/ContactBlock";
-import { businesses } from "@/db/schema";
 import { getDict } from "@/i18n/server";
 import { PageBrand } from "@/components/PageBrand";
-import { db } from "@/lib/server/db";
-import { HOME_MORE } from "../../homeEnd";
 import { MakePageChooser } from "../../MakePageChooser";
 import { VERTICALS, verticalBySlug } from "@/lib/verticals";
 import { INDUSTRY_PAGES } from "@/lib/industryPages";
@@ -22,7 +17,7 @@ export function generateStaticParams() {
 }
 
 // One page per industry, for links sent in Instagram DMs. Everything on it is
-// about that industry: its words, its services, its example booking page.
+// about that industry: its words, its services, its example calendar.
 // The layout is Story.tsx; each industry's own words are in src/lib/industryPages.ts.
 export default function VerticalPage({ params }: PageProps<"/za/[vertical]">) {
   return (
@@ -39,37 +34,6 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
   if (!v) notFound();
   const { locale, t } = await getDict();
   const h = t.home;
-  // The live example runs on the demo business, when this environment has it
-  const demo = await (await db()).query.businesses.findFirst({ where: eq(businesses.slug, v.demo.slice(1)), columns: { id: true } });
-  const steps = HOME_MORE[locale].steps;
-  // A real booking page in example mode, or a drawn one when this environment has no demo business
-  const tryPhone = (
-    <div className="relative w-[320px] max-w-full rounded-[46px] bg-gradient-to-b from-[#2b2e2e] to-[#0c0d0d] p-2.5 shadow-lift ring-1 ring-white/10">
-      <div className="absolute left-1/2 top-4 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#0c0d0d]" />
-      {demo ? (
-        <iframe src={`${v.demo}?preview=1`} title={v.mock.name} loading="lazy" className="block h-[600px] w-full rounded-[37px] bg-bg pt-6" />
-      ) : (
-        // No demo business in this environment: a drawn picture instead
-        <div className="h-[600px] overflow-hidden rounded-[37px]">
-          <div className="origin-top-left scale-[0.94]">
-            <PhoneMock
-              mock={v.mock}
-              locale={locale}
-              labels={{
-                nextFree: t.book.nextFree,
-                openUntil: `${t.book.openNow} · ${t.book.until} 20:00`,
-                chooseResource: t.book.chooseResource,
-                anyResource: t.book.anyResource,
-                groupClass: t.book.groupClass,
-                placesLeft: t.book.placesLeft,
-                lastPlace: t.book.lastPlace,
-              }}
-            />
-          </div>
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
@@ -82,7 +46,7 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
         <LanguageSwitch current={locale} />
       </header>
 
-      <Story v={v} page={INDUSTRY_PAGES[v.slug]} locale={locale} t={t} steps={steps} tryPhone={tryPhone} />
+      <Story v={v} page={INDUSTRY_PAGES[v.slug]} locale={locale} t={t} />
 
       <ContactBlock t={t} />
     </div>
