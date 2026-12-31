@@ -1581,3 +1581,22 @@ html[data-vt="theme"]::view-transition-new(root) {
     0 40px 80px -24px rgb(var(--shadow-color) / 0.55);
 }
 .envelope-seal { box-shadow: 0 0 0 5px var(--surface), 0 10px 24px -8px var(--accent); }
+
+/* Industry pages: the phone and laptop example. A new booking pops in, its email
+   slides down, and the next time to tap pulses while the example plays itself. */
+.live-pop { animation: live-pop 500ms var(--ease-out-soft) both; }
+.live-toast { animation: live-toast 450ms var(--ease-out-soft) both; }
+.live-ring { animation: live-ring 1.3s ease-out infinite; }
+@keyframes live-pop {
+  from { opacity: 0; scale: 0.7; }
+}
+@keyframes live-toast {
+  from { opacity: 0; translate: 0 -14px; }
+}
+@keyframes live-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-pop, .live-toast, .live-ring { animation: none; }
+}

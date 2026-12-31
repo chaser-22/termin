@@ -20,17 +20,21 @@ export type IndustryPage = {
 };
 
 /** The words that are the same on every industry page */
-export const PAGE_TEXT = localize<Record<"sub" | "example" | "getTitle" | "getSub" | "forYou" | "emailTitle" | "emailBody" | "reminderTitle" | "reminderBody" | "faqTitle", Text>>({
+export const PAGE_TEXT = localize<Record<"sub" | "example" | "getTitle" | "forYou" | "faqTitle" | "yourView" | "calendar" | "tryHint" | "tryDone" | "you" | "again" | "pocketTitle" | "scanTitle" | "openExample", Text>>({
   sub: { me: "Napravimo vam stranicu za zakazivanje. Vi samo pošaljete cjenovnik.", en: "We build you a booking page. You just send your price list." },
   example: { me: "Primjer stranice", en: "Example page" },
   getTitle: { me: "Šta dobijate", en: "What you get" },
-  getSub: { me: "Kalendar u kojem odmah vidite ko dolazi i kada.", en: "A calendar that shows you at a glance who's coming and when." },
   forYou: { me: "Za vas", en: "For you" },
-  emailTitle: { me: "Email za svaki novi termin", en: "An email for every new booking" },
-  emailBody: { me: "Ne morate ništa prepisivati.", en: "Nothing to copy down yourself." },
-  reminderTitle: { me: "Podsjetnik dan ranije", en: "A reminder the day before" },
-  reminderBody: { me: "Ko ostavi email, dobije podsjetnik sa linkom za otkazivanje.", en: "Those who leave an email get a reminder with a cancel link." },
   faqTitle: { me: "Česta pitanja", en: "Common questions" },
+  yourView: { me: "Ovo vidite vi", en: "What you see" },
+  calendar: { me: "Vaš kalendar", en: "Your calendar" },
+  tryHint: { me: "Probajte: izaberite termin na telefonu.", en: "Try it: pick a time on the phone." },
+  tryDone: { me: "Eto ga u vašem kalendaru.", en: "There it is in your calendar." },
+  you: { me: "Vi", en: "You" },
+  again: { me: "Probajte ponovo", en: "Try again" },
+  pocketTitle: { me: "Email stiže na vaš telefon", en: "Emails arrive on your phone" },
+  scanTitle: { me: "Probajte na svom telefonu", en: "Try it on your phone" },
+  openExample: { me: "Otvorite primjer", en: "Open the example" },
 });
 
 export const INDUSTRY_PAGES: Record<string, IndustryPage> = localize<Record<string, IndustryPage>>({
