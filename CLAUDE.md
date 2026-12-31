@@ -68,7 +68,8 @@ src/app/page.tsx              Homepage layout
 src/app/PillHeader.tsx        Corners-only header: no bar at the top, hides on scroll down, returns as a glass bar on scroll up or Tab
 src/app/IndustryCarousel.tsx  Scroll-snap carousel; exports SplitDemo (the animated client/owner demo) and QrPattern
 src/app/demoData.ts           Builds the demo's data and labels for an industry (homepage and /za pages share it)
-src/app/za/[vertical]/Story.tsx  Industry page: headline beside the client's page, example calendar and emails, three steps, FAQ
+src/app/za/[vertical]/Story.tsx  Industry page: headline, the try-it demo, emails and QR card, three steps, FAQ
+src/app/za/[vertical]/LiveDemo.tsx  Book on a drawn phone, watch it land on a drawn laptop; plays itself until touched
 src/lib/industryPages.ts      Each industry page's headline, example calendar and FAQ (a test checks the calendar)
 src/app/FeatureTiles.tsx      "Šta još dobijate" tiles; copy in features.ts
 src/app/HomeMore.tsx          Steps, FAQ, final sign-up; copy in homeEnd.ts

@@ -1,15 +1,20 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
+import QRCode from "qrcode";
 import { PageTransition } from "@/components/PageTransition";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ContactBlock } from "@/components/ContactBlock";
+import { businesses } from "@/db/schema";
 import { getDict } from "@/i18n/server";
 import { PageBrand } from "@/components/PageBrand";
 import { MakePageChooser } from "../../MakePageChooser";
 import { VERTICALS, verticalBySlug } from "@/lib/verticals";
 import { INDUSTRY_PAGES } from "@/lib/industryPages";
+import { db } from "@/lib/server/db";
+import { appOrigin } from "@/lib/server/url";
 import { Story } from "./Story";
 
 export function generateStaticParams() {
@@ -17,7 +22,7 @@ export function generateStaticParams() {
 }
 
 // One page per industry, for links sent in Instagram DMs. Everything on it is
-// about that industry: its words, its services, its example calendar.
+// about that industry: its words, its services, its example calendar and page.
 // The layout is Story.tsx; each industry's own words are in src/lib/industryPages.ts.
 export default function VerticalPage({ params }: PageProps<"/za/[vertical]">) {
   return (
@@ -34,6 +39,14 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
   if (!v) notFound();
   const { locale, t } = await getDict();
   const h = t.home;
+  // The code on the counter card opens the real example page, when this environment has it
+  const demo = await (await db()).query.businesses.findFirst({ where: eq(businesses.slug, v.demo.slice(1)), columns: { id: true } });
+  let qr = null;
+  if (demo) {
+    const href = `${await appOrigin()}${v.demo}?preview=1`;
+    const svg = await QRCode.toString(href, { type: "svg", margin: 0, color: { dark: "#15201c", light: "#ffffff" } });
+    qr = { href, src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
+  }
 
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
@@ -46,7 +59,7 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
         <LanguageSwitch current={locale} />
       </header>
 
-      <Story v={v} page={INDUSTRY_PAGES[v.slug]} locale={locale} t={t} />
+      <Story v={v} page={INDUSTRY_PAGES[v.slug]} locale={locale} t={t} qr={qr} />
 
       <ContactBlock t={t} />
     </div>
