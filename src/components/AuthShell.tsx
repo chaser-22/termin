@@ -20,7 +20,7 @@ export function AuthShell({ locale, t, title, bare, children }: { locale: Locale
       <HtmlLang locale={locale} title={`${title} · Termin`} />
       <Week days={t.home.demoDays} />
       <div aria-hidden className="auth-veil absolute inset-0" />
-      <div className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8">
+      <div className="relative z-20 flex items-center justify-between px-5 py-5 sm:px-8">
         <Link href="/" className="display text-[24px] tracking-[-0.04em]">{t.appName}</Link>
         <LanguageSwitch current={locale} />
       </div>

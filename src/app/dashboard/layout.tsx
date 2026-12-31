@@ -63,7 +63,7 @@ async function Shell() {
       {business && <PageBrand brand={business.brandColor} />}
 
       {/* ---- desktop sidebar */}
-      <aside className="dash-side sticky top-0 hidden h-dvh flex-col border-r border-line/70 px-4 pt-6 pb-5 lg:flex" style={{ viewTransitionName: "app-header" }}>
+      <aside className="dash-side sticky top-0 z-20 hidden h-dvh flex-col border-r border-line/70 px-4 pt-6 pb-5 lg:flex" style={{ viewTransitionName: "app-header" }}>
         <Link href="/dashboard" className="display px-2 text-[24px] tracking-[-0.04em]">
           {t.appName}
         </Link>

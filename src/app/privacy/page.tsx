@@ -26,7 +26,7 @@ async function Privacy() {
   const updated = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : LOCALE_INFO[locale].tag, { dateStyle: "long" }).format(new Date(`${UPDATED}T12:00:00Z`));
   return (
     <div className="flex-1 flex flex-col">
-      <header className="mx-auto w-full max-w-2xl px-5 py-4 flex items-center justify-between gap-3 animate-rise">
+      <header className="relative z-20 mx-auto w-full max-w-2xl px-5 py-4 flex items-center justify-between gap-3 animate-rise">
         <Link href="/" className="btn-ghost btn-sm -ml-2">
           <ArrowLeft className="size-4" /> {t.appName}
         </Link>
