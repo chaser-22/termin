@@ -714,5 +714,6 @@ const de: Record<string, string> = {
   "c058a7c7": "E-Mails kommen auf Ihr Handy",
   "f9ea761b": "Testen Sie es auf Ihrem Handy",
   "3f155964": "Beispiel öffnen",
+  "bddc20a2": "Jeder neue und jeder abgesagte Termin, sofort.",
 };
 export default de;

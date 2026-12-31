@@ -33,15 +33,15 @@ export function Story({ v, page, locale, t, qr }: Props) {
   return (
     <>
       {/* 1. The promise, then try it: the client's phone and the owner's laptop */}
-      <section className="mx-auto w-full max-w-5xl px-5 pt-4 pb-16 sm:pt-8 sm:pb-24">
+      <section className="mx-auto w-full max-w-[1280px] px-3 pt-4 pb-16 sm:px-5 sm:pt-8 sm:pb-24">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center animate-rise">
           <p className="eyebrow text-accent">{L(v.tile.title)}</p>
           <h1 className="display text-[34px] min-[400px]:text-[40px] sm:text-[62px] leading-[1.04] tracking-[-0.035em] text-balance break-words">{L(page.hero.title)}</h1>
-          <p className="max-w-xl text-[17px] sm:text-[19px] leading-relaxed text-muted text-balance">{L(PAGE_TEXT.sub)}</p>
-          <MakePageLink locale={locale} className="cta-coral btn-primary mt-1 h-13 px-8 text-base">
+          <p className="max-w-2xl text-[19px] sm:text-[23px] leading-snug text-muted text-balance">{L(PAGE_TEXT.sub)}</p>
+          <MakePageLink locale={locale} className="cta-coral btn-primary mt-1 h-14 px-10 text-[18px]">
             <ArrowRight className="size-4" />
           </MakePageLink>
-          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted">
+          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[16px] text-muted">
             {m.trust.map((x) => (
               <li key={x} className="flex items-center gap-1.5">
                 <Check className="size-4 text-accent" /> {x}
@@ -77,58 +77,59 @@ export function Story({ v, page, locale, t, qr }: Props) {
                 again: L(PAGE_TEXT.again),
                 email: "Email · Termin",
                 newBooking: t.notify.newBooking,
+                free: FEATURES[locale].mini.free,
               }}
             />
           </div>
         </div>
       </section>
 
-      {/* 2. What reaches the owner, the client and the counter */}
-      <section className="w-full bg-[color-mix(in_srgb,var(--ink)_4%,transparent)] py-14 sm:py-20">
-        <div className="mx-auto w-full max-w-5xl px-5">
-          <h2 className={h2}>{L(PAGE_TEXT.getTitle)}</h2>
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
-            <Piece over={L(PAGE_TEXT.forYou)} title={L(PAGE_TEXT.pocketTitle)}>
-              {/* a locked phone with the owner's emails on it */}
-              <div aria-hidden className="mt-auto w-[230px] max-w-full rounded-t-[38px] bg-[#0c0d0d] px-2 pt-2 ring-1 ring-white/15">
-                <div
-                  className="flex h-[232px] flex-col gap-2 overflow-hidden rounded-t-[31px] px-2.5 pt-5 text-white"
-                  style={{ background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, #10151a), #10151a 75%)" }}
-                >
-                  <span className="display text-center text-[44px] leading-none tabular-nums">22:40</span>
-                  <Push title={t.notify.newBooking} body={`${n.time} · ${n.client || L(n.service)}`} />
-                  <Push title={t.notify.clientCancelled} body={`${other.start} · ${other.client || other.service}`} />
-                </div>
-              </div>
-            </Piece>
+      {/* 2. What reaches the owner, the client and the counter, one big picture each */}
+      <section className="w-full bg-[color-mix(in_srgb,var(--ink)_4%,transparent)] py-16 sm:py-24">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 sm:gap-28 sm:px-5">
+          <h2 className={`${h2} -mb-6 sm:-mb-10 sm:text-[52px]`}>{L(PAGE_TEXT.getTitle)}</h2>
 
-            <Piece over={L(page.hero.forThem)} title={reminder.title} body={reminder.body}>
-              <div aria-hidden className="my-auto w-[240px] max-w-full rotate-[-3deg] rounded-2xl border border-line/60 bg-surface p-4 text-left shadow-lift">
-                <span className="flex items-center gap-2 text-[11px] text-muted">
-                  <Mail className="size-3.5 text-accent" /> {v.mock.name}
-                </span>
-                <span className="mt-2 block text-[15px] font-bold">
-                  {t.notify.reminder} · {t.common.tomorrow} {n.time}
-                </span>
-                <span className="mt-1 block text-[13px] text-muted">{L(n.service)}</span>
-                <span className="mt-3 inline-flex rounded-full border border-line px-3 py-1 text-[12px] font-semibold">{FEATURES[locale].mini.cancel}</span>
+          <Piece over={L(PAGE_TEXT.forYou)} title={L(PAGE_TEXT.pocketTitle)} body={L(PAGE_TEXT.pocketBody)}>
+            {/* a locked phone with the owner's emails on it */}
+            <div aria-hidden className="mt-auto w-[350px] max-w-full rounded-t-[56px] bg-[#0c0d0d] px-2.5 pt-2.5 ring-1 ring-white/15">
+              <div
+                className="flex h-[410px] flex-col gap-3 overflow-hidden rounded-t-[47px] px-3.5 pt-9 text-white"
+                style={{ background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, #10151a), #10151a 75%)" }}
+              >
+                <span className="display mb-2 text-center text-[80px] leading-none tabular-nums">22:40</span>
+                <Push title={t.notify.newBooking} body={`${n.time} · ${n.client || L(n.service)}`} />
+                <Push title={t.notify.clientCancelled} body={`${other.start} · ${other.client || other.service}`} />
               </div>
-            </Piece>
+            </div>
+          </Piece>
 
-            <Piece over={share.title} title={L(PAGE_TEXT.scanTitle)} body={share.body}>
-              {/* a card for the counter, with a real code to the example page */}
-              <div className="my-auto flex w-[180px] rotate-[3deg] flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center text-[#15201c] shadow-lift">
-                <span className="display text-[15px] leading-tight">{v.mock.name}</span>
-                {/* eslint-disable-next-line @next/next/no-img-element -- a generated QR code, not a photo */}
-                <img src={qr.src} alt={L(PAGE_TEXT.scanTitle)} width={128} height={128} className="size-32" />
-                <span className="text-[12px] font-bold">{FEATURES[locale].mini.book}</span>
-              </div>
-            </Piece>
-          </div>
+          <Piece over={L(page.hero.forThem)} title={reminder.title} body={reminder.body} flip>
+            <div aria-hidden className="my-auto w-[430px] max-w-[calc(100%-1.5rem)] rotate-[-3deg] rounded-3xl border border-line/60 bg-surface p-6 text-left shadow-lift sm:p-8">
+              <span className="flex items-center gap-2 text-[15px] text-muted">
+                <Mail className="size-5 text-accent" /> {v.mock.name}
+              </span>
+              <span className="display mt-4 block text-[26px] leading-tight sm:text-[30px]">
+                {t.notify.reminder} · {t.common.tomorrow} {n.time}
+              </span>
+              <span className="mt-2 block text-[18px] text-muted">{L(n.service)}</span>
+              <span className="mt-6 inline-flex rounded-full border-2 border-line px-6 py-2.5 text-[17px] font-semibold">{FEATURES[locale].mini.cancel}</span>
+            </div>
+          </Piece>
+
+          <Piece over={share.title} title={L(PAGE_TEXT.scanTitle)} body={share.body}>
+            {/* a card for the counter, with a real code */}
+            <div className="my-auto flex w-[310px] max-w-[calc(100%-1rem)] rotate-[3deg] flex-col items-center gap-4 rounded-3xl bg-white p-6 text-center text-[#15201c] shadow-lift">
+              <span className="display text-[24px] leading-tight">{v.mock.name}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a generated QR code, not a photo */}
+              <img src={qr.src} alt={L(PAGE_TEXT.scanTitle)} width={240} height={240} className="aspect-square w-full max-w-[240px]" />
+              <span className="text-[18px] font-bold">{FEATURES[locale].mini.book}</span>
+            </div>
+          </Piece>
+
           {qr.example && (
-            <p className="mt-6 text-center">
-              <a href={qr.example} target="_blank" rel="noreferrer" className="btn-secondary h-12 px-6">
-                {L(PAGE_TEXT.openExample)} <ArrowUpRight className="size-4" />
+            <p className="-mt-10 text-center">
+              <a href={qr.example} target="_blank" rel="noreferrer" className="btn-secondary h-14 px-8 text-[17px]">
+                {L(PAGE_TEXT.openExample)} <ArrowUpRight className="size-5" />
               </a>
             </p>
           )}
@@ -138,12 +139,12 @@ export function Story({ v, page, locale, t, qr }: Props) {
       {/* 3. How to start */}
       <section className="mx-auto w-full max-w-5xl px-5 pt-16 sm:pt-20">
         <h2 className={h2}>{h.stepsTitle}</h2>
-        <ol className="mt-8 grid gap-8 sm:grid-cols-3">
+        <ol className="mt-10 grid gap-10 sm:grid-cols-3">
           {m.steps.map((s, i) => (
             <li key={s.title} className="flex flex-col gap-2.5 reveal">
-              <span className="grid size-10 place-items-center rounded-full bg-accent font-bold text-accent-ink">{i + 1}</span>
-              <h3 className="text-[18px] font-semibold">{s.title}</h3>
-              <p className="text-[15px] leading-relaxed text-muted">{s.body}</p>
+              <span className="grid size-14 place-items-center rounded-full bg-accent text-[22px] font-bold text-accent-ink">{i + 1}</span>
+              <h3 className="text-[22px] font-semibold">{s.title}</h3>
+              <p className="text-[18px] leading-relaxed text-muted">{s.body}</p>
             </li>
           ))}
         </ol>
@@ -173,17 +174,15 @@ export function Story({ v, page, locale, t, qr }: Props) {
   );
 }
 
-/** One of the three things they get: a picture of it, then what it is */
-function Piece({ over, title, body, children }: { over: string; title: string; body?: string; children: ReactNode }) {
+/** One of the things they get: a big picture beside what it is */
+function Piece({ over, title, body, flip, children }: { over: string; title: string; body: string; flip?: boolean; children: ReactNode }) {
   return (
-    <div className="card flex flex-col overflow-hidden reveal">
-      <div className="flex h-[250px] flex-col items-center justify-center px-4 pt-4">
-        {children}
-      </div>
-      <div className="flex flex-col gap-2 border-t border-line/40 p-5 sm:p-6">
-        <span className="eyebrow text-accent">{over}</span>
-        <h3 className="text-[19px] font-semibold leading-snug">{title}</h3>
-        {body && <p className="text-[15px] leading-relaxed text-muted">{body}</p>}
+    <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16 reveal">
+      <div className={`card flex h-[470px] min-w-0 flex-col items-center overflow-hidden pt-5 ${flip ? "lg:order-2" : ""}`}>{children}</div>
+      <div className="flex min-w-0 flex-col gap-3 text-center lg:text-left">
+        <span className="eyebrow text-[14px] text-accent">{over}</span>
+        <h3 className="display text-[30px] leading-tight tracking-[-0.025em] text-balance sm:text-[42px]">{title}</h3>
+        <p className="text-[19px] leading-relaxed text-muted sm:text-[22px]">{body}</p>
       </div>
     </div>
   );
@@ -192,12 +191,12 @@ function Piece({ over, title, body, children }: { over: string; title: string; b
 /** A notification on the locked phone */
 function Push({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-2xl bg-white/15 px-3 py-2 text-left backdrop-blur">
-      <span className="flex items-center gap-1.5 text-[10.5px] text-white/70">
-        <Mail className="size-3" /> Email · Termin
+    <div className="rounded-3xl bg-white/15 px-4 py-3 text-left backdrop-blur">
+      <span className="flex items-center gap-2 text-[14px] text-white/75">
+        <Mail className="size-4" /> Email · Termin
       </span>
-      <span className="block text-[12.5px] font-bold leading-tight">{title}</span>
-      <span className="block truncate text-[12px] text-white/80">{body}</span>
+      <span className="block text-[18px] font-bold leading-tight">{title}</span>
+      <span className="block truncate text-[16px] text-white/85">{body}</span>
     </div>
   );
 }
