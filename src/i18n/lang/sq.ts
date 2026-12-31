@@ -709,5 +709,8 @@ const sq: Record<string, string> = {
   "f9ea761b": "Provojeni në telefonin tuaj",
   "3f155964": "Hap shembullin",
   "bddc20a2": "Çdo rezervim i ri dhe çdo anulim, menjëherë.",
+  "6234048a": "Shkruani email-in dhe hapni ditën tuaj.",
+  "f0e0c190": "Po hapim",
+  "588a5993": "Mirë se vini",
 };
 export default sq;

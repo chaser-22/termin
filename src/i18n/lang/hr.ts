@@ -706,5 +706,8 @@ const hr: Record<string, string> = {
   "f9ea761b": "Isprobajte na svom mobitelu",
   "3f155964": "Otvorite primjer",
   "bddc20a2": "Svaki novi i svaki otkazani termin, čim se dogodi.",
+  "6234048a": "Upišite email i otvorite svoj dan.",
+  "f0e0c190": "Otvaramo",
+  "588a5993": "Dobrodošli",
 };
 export default hr;
