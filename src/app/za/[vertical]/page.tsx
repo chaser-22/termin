@@ -39,14 +39,12 @@ async function Landing({ params }: { params: Promise<{ vertical: string }> }) {
   if (!v) notFound();
   const { locale, t } = await getDict();
   const h = t.home;
-  // The code on the counter card opens the real example page, when this environment has it
+  // The code on the counter card opens the example booking page. An environment without
+  // the demo business opens this page instead, so the code always leads somewhere.
   const demo = await (await db()).query.businesses.findFirst({ where: eq(businesses.slug, v.demo.slice(1)), columns: { id: true } });
-  let qr = null;
-  if (demo) {
-    const href = `${await appOrigin()}${v.demo}?preview=1`;
-    const svg = await QRCode.toString(href, { type: "svg", margin: 0, color: { dark: "#15201c", light: "#ffffff" } });
-    qr = { href, src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
-  }
+  const href = `${await appOrigin()}${demo ? `${v.demo}?preview=1` : `/za/${v.slug}`}`;
+  const svg = await QRCode.toString(href, { type: "svg", margin: 0, color: { dark: "#15201c", light: "#ffffff" } });
+  const qr = { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, example: demo ? href : null };
 
   return (
     <div className="flex-1 flex flex-col overflow-x-clip">
