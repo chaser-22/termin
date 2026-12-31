@@ -712,5 +712,6 @@ const it: Record<string, string> = {
   "bddc20a2": "Ogni prenotazione nuova e ogni disdetta, subito.",
   "6234048a": "Inserisci la tua email e apri la tua giornata.",
   "f0e0c190": "Stiamo aprendo",
+  "588a5993": "Benvenuti",
 };
 export default it;

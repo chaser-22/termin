@@ -5,7 +5,7 @@ import { requestLoginLink, type LoginState } from "@/app/actions";
 import { CodeForm } from "@/components/CodeForm";
 import type { Dict } from "@/i18n/dict";
 
-/** A sign hung on the door: "Closed" with the email field. Once the link is on its
+/** A sign hung on the door, welcoming the owner, with the email field. Once the link is on its
  *  way it turns over, and the other side takes the code from the email. */
 export function LoginForm({ t, hint, invalid }: { t: Pick<Dict, "auth" | "common">; hint: string; invalid: boolean }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(requestLoginLink, { status: "idle" });
@@ -40,9 +40,8 @@ export function LoginForm({ t, hint, invalid }: { t: Pick<Dict, "auth" | "common
         </div>
       ) : (
         <div className="sign-board bg-surface">
-          <p className="eyebrow text-accent">{t.auth.loginTitle}</p>
-          <h1 className="display mt-2 text-[42px] sm:text-[52px] leading-none">{t.auth.signClosed}</h1>
-          <p className="mx-auto mt-3 max-w-[280px] text-[15.5px] leading-relaxed text-muted text-balance">{t.auth.signClosedBody}</p>
+          <h1 className="display text-[42px] sm:text-[52px] leading-none">{t.auth.signWelcome}</h1>
+          <p className="mx-auto mt-3 max-w-[280px] text-[15.5px] leading-relaxed text-muted text-balance">{t.auth.signBody}</p>
           {invalid && <p className="mt-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger animate-pop-in">{t.auth.invalidLink}</p>}
           <form action={action} className="mt-5 space-y-3">
             <label htmlFor="email" className="sr-only">{t.auth.email}</label>
