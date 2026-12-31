@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Bell, Phone } from "lucide-react";
 import type { FeatureKind } from "./features";
 import { QrPattern } from "./IndustryCarousel";
+import { SITE_HOST } from "@/lib/contact";
 
 const BIG: FeatureKind[] = ["reminder", "staff"];
 
@@ -151,7 +152,7 @@ function Scene({ kind, mini, bookBoth }: { kind: FeatureKind; mini: Mini; bookBo
           <span className="f-qr block size-[64px] shrink-0 rounded-xl bg-surface p-1.5 text-ink ring-1 ring-line">
             <QrPattern seed="termin" />
           </span>
-          <span className="f-qr-link rounded-lg bg-accent-soft px-2 py-0.5 text-[10.5px] font-semibold text-accent">termin.me</span>
+          <span className="f-qr-link rounded-lg bg-accent-soft px-2 py-0.5 text-[10.5px] font-semibold text-accent">{SITE_HOST}</span>
         </div>
       );
     case "languages":

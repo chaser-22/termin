@@ -53,7 +53,7 @@ async function Document({ params }: { params: Promise<{ token: string }> }) {
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-200 pb-6">
           <div>
             <p className="display text-[26px]">Termin</p>
-            <p className="text-sm text-neutral-500">{CONTACT.email}</p>
+            <p className="text-sm text-neutral-500">{CONTACT.email || `Viber ${CONTACT.viber}`}</p>
           </div>
           <div className="text-right">
             <p className="display text-[30px] leading-none">{proforma ? me.proforma : me.invoice}</p>

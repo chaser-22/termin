@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, Check, Mail } from "lucide-react";
 import type { Dict, Locale } from "@/i18n/dict";
 import type { Vertical } from "@/lib/verticals";
 import { PAGE_TEXT, type IndustryPage } from "@/lib/industryPages";
+import { PERIOD_NAMES, PLANS } from "@/lib/plans";
 import { FaqItem } from "../../FaqItem";
 import { FEATURES } from "../../features";
 import { HOME_MORE } from "../../homeEnd";
@@ -15,6 +16,19 @@ import { LiveDemo } from "./LiveDemo";
 type Props = { v: Vertical; page: IndustryPage; locale: Locale; t: Dict; qr: { src: string; example: string | null } };
 
 const h2 = "display text-center text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] text-balance reveal";
+
+// Trades billed at another price than the homepage's studio and solo, so their
+// own page says so before they write (the same default the admin picks)
+const PLAN_OF: Record<string, "klinika" | "sezona"> = { stomatolozi: "klinika", tereni: "sezona", iznajmljivanje: "sezona" };
+
+function priceLine(slug: string, locale: Locale) {
+  const key = PLAN_OF[slug];
+  if (!key) return null;
+  const { name, prices } = PLANS[key];
+  return prices.season !== undefined
+    ? `${name[locale]}: ${prices.season / 100}\u00a0€`
+    : `${name[locale]}: ${prices.year! / 100}\u00a0€ ${PERIOD_NAMES.year[locale]}`;
+}
 
 /** "1 h 30 min" → 90 */
 const minutesOf = (meta: string) => Number(/(\d+) h/.exec(meta)?.[1] ?? 0) * 60 + Number(/(\d+) min/.exec(meta)?.[1] ?? 0);
@@ -29,6 +43,7 @@ export function Story({ v, page, locale, t, qr }: Props) {
   const other = bookings.find((b) => b.client && b.start !== n.time) ?? bookings[0];
   const reminder = FEATURES[locale].items.find((x) => x.kind === "reminder")!;
   const share = FEATURES[locale].items.find((x) => x.kind === "qr")!;
+  const price = priceLine(v.slug, locale);
 
   return (
     <>
@@ -165,6 +180,7 @@ export function Story({ v, page, locale, t, qr }: Props) {
       {/* 5. One last nudge */}
       <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 px-5 py-16 text-center sm:py-20 reveal">
         <h2 className="display text-[28px] sm:text-[40px] leading-tight tracking-[-0.025em] text-balance">{m.endTitle}</h2>
+        {price && <p className="text-[20px] font-semibold tabular-nums">{price}</p>}
         <MakePageLink locale={locale} className="cta-coral btn-primary h-13 px-8 text-base">
           <ArrowRight className="size-4" />
         </MakePageLink>

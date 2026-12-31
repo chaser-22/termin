@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, Mail, MessageCircle, Phone } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { getDict } from "@/i18n/server";
-import { CONTACT } from "@/lib/contact";
+import { CONTACT, CONTACT_LINKS } from "@/lib/contact";
 import { OPERATOR, PRIVACY, UPDATED } from "./content";
 import { LOCALE_INFO } from "@/i18n/locales";
 
@@ -65,9 +65,20 @@ async function Privacy() {
         <section className="mt-6 rounded-[26px] border border-line p-5 sm:p-6 reveal">
           <p className="font-semibold">{OPERATOR.name}</p>
           {OPERATOR.address && <p className="text-muted">{OPERATOR.address}</p>}
-          <a href={`mailto:${CONTACT.email}`} className="link-draw mt-2 inline-flex items-center gap-2 font-medium text-accent">
-            <Mail className="size-4" /> {CONTACT.email}
-          </a>
+          {CONTACT.email ? (
+            <a href={`mailto:${CONTACT.email}`} className="link-draw mt-2 inline-flex items-center gap-2 font-medium text-accent">
+              <Mail className="size-4" /> {CONTACT.email}
+            </a>
+          ) : (
+            <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 font-medium text-accent">
+              <a href={CONTACT_LINKS.whatsapp} target="_blank" rel="noreferrer" className="link-draw inline-flex items-center gap-2">
+                <MessageCircle className="size-4" /> WhatsApp {CONTACT.whatsapp}
+              </a>
+              <a href={CONTACT_LINKS.viber} className="link-draw inline-flex items-center gap-2">
+                <Phone className="size-4" /> Viber {CONTACT.viber}
+              </a>
+            </p>
+          )}
         </section>
       </main>
     </div>

@@ -73,12 +73,14 @@ async function booking(hours: number, over: Partial<typeof schema.bookings.$infe
 }
 
 describe("claimDueReminders", () => {
-  it("picks confirmed bookings starting within the next 24 hours", async () => {
-    const soon = await booking(2);
-    const tomorrow = await booking(23.5);
-    await booking(25);
+  // `now` is 11:00 in Podgorica, so midnight tonight is 13 hours away
+  it("picks everything on tomorrow's date, however late, and nothing after it", async () => {
+    const laterToday = await booking(2);
+    const tomorrowMorning = await booking(14);
+    const tomorrowNight = await booking(36.5);
+    await booking(37.5);
     await booking(-1);
-    expect((await claimDueReminders(now)).sort()).toEqual([soon, tomorrow].sort());
+    expect((await claimDueReminders(now)).sort()).toEqual([laterToday, tomorrowMorning, tomorrowNight].sort());
   });
 
   it("claims each booking only once", async () => {
@@ -110,9 +112,14 @@ describe("claimDueReminders", () => {
     expect(await claimDueReminders(now, true)).toEqual([id]);
   });
 
-  it("skips bookings made less than a day ahead", async () => {
+  it("skips bookings made on the day itself", async () => {
     await booking(5, { ahead: 6 });
     expect(await claimDueReminders(now)).toEqual([]);
+  });
+
+  it("reminds about tomorrow even when it was booked less than a day ahead", async () => {
+    const id = await booking(20, { ahead: 21 });
+    expect(await claimDueReminders(now)).toEqual([id]);
   });
 });
 

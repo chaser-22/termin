@@ -6,12 +6,6 @@ import type { Vertical } from "@/lib/verticals";
 import { slugify } from "@/lib/slug";
 import type { CarouselCard, Labels } from "./IndustryCarousel";
 
-export const SOCIAL = localize<Record<"bio2" | "follow" | "message", Text>>({
-  bio2: { me: "Zakažite termin online ↓", en: "Book your appointment online ↓" },
-  follow: { me: "Prati", en: "Follow" },
-  message: { me: "Poruka", en: "Message" },
-});
-
 export const OWN = localize<Record<"name" | "type" | "service" | "longer" | "consult" | "followUp" | "today" | "p1" | "p2", Text>>({
   name: { me: "Vaš biznis", en: "Your business" },
   type: { me: "Vaša djelatnost · Vaš grad", en: "Your trade · Your town" },
@@ -47,13 +41,6 @@ export function demoPreview(v: Vertical, locale: Locale): CarouselCard["preview"
     typeLabel: v.mock.typeLabel[locale],
     items: v.mock.items.slice(0, 4).map((it) => ({ name: it.name[locale], meta: it.meta, price: it.price, left: it.left })),
     nextFree: { day: v.mock.pill.day[locale], time: v.mock.pill.time },
-    arrive: {
-      bio2: SOCIAL.bio2[locale],
-      follow: SOCIAL.follow[locale],
-      message: SOCIAL.message[locale],
-      caption: v.arrive.caption[locale],
-      link: `termin.me/${slugify(v.mock.name)}`,
-    },
     cols: demoColumns(v, locale),
     // nail studios and barbers book a person; the others a room, court or piece of gear
     byResource: !["nokti", "berbernice"].includes(v.slug),
@@ -74,13 +61,6 @@ export function ownPreview(locale: Locale): CarouselCard["preview"] {
       { name: OWN.followUp[locale], meta: "20 min" },
     ],
     nextFree: { day: OWN.today[locale], time: "10:00" },
-    arrive: {
-      bio2: SOCIAL.bio2[locale],
-      follow: SOCIAL.follow[locale],
-      message: SOCIAL.message[locale],
-      caption: "",
-      link: `termin.me/${slugify(name)}`,
-    },
     cols: [OWN.p1[locale], OWN.p2[locale]],
     byResource: false,
   };

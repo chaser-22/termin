@@ -26,6 +26,7 @@ export default async function AdminHome() {
     draft: rows.filter((r) => r.business.draft).length,
     trial: rows.filter((r) => !r.business.draft && !r.business.paidUntil && r.business.trialEndsAt && r.business.trialEndsAt > now).length,
     paying: rows.filter((r) => r.business.paidUntil && r.business.paidUntil > now).length,
+    asking: rows.filter((r) => askedToContinue(r.business)).length,
   };
 
   return (
@@ -35,6 +36,7 @@ export default async function AdminHome() {
           <h1 className="display text-[40px]">Businesses</h1>
           <p className="text-sm text-muted">
             {counts.draft} demo pages waiting · {counts.trial} on trial · {counts.paying} paying
+            {counts.asking > 0 && <span className="font-semibold text-warn"> · {counts.asking} asked to continue</span>}
           </p>
         </div>
         <Link href="/admin/new" className="btn-primary">
@@ -71,6 +73,7 @@ export default async function AdminHome() {
                   <td className="px-4 py-3">
                     <span className={`chip ${status.tone}`}>{status.label}</span>
                     {unpaid > 0 && <span className="chip ml-1.5 bg-warn-soft text-warn">{unpaid} unpaid</span>}
+                    {askedToContinue(b) && <span className="chip ml-1.5 bg-warn-soft text-warn">Asked to continue {formatDay(b.continueRequestedAt!)}</span>}
                   </td>
                   <td className="px-4 py-3">{b.plan ? PLANS[b.plan].name.en : <span className="text-muted">—</span>}</td>
                   <td className="px-4 py-3 text-muted">{b.draft ? "not claimed yet" : ownerEmail}</td>
@@ -89,6 +92,9 @@ export default async function AdminHome() {
     </div>
   );
 }
+
+/** Pressed "Continue with Termin" and hasn't paid yet: waiting to hear from you */
+const askedToContinue = (b: typeof businesses.$inferSelect) => !!b.continueRequestedAt && !b.paidUntil;
 
 function statusOf(b: typeof businesses.$inferSelect, now: Date): { label: string; tone: string } {
   if (b.draft) return { label: "Demo page", tone: "bg-surface-2 text-muted" };

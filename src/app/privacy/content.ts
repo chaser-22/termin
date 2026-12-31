@@ -5,7 +5,7 @@
 import type { Locale } from "@/i18n/dict";
 import { extend } from "@/i18n/translate";
 
-export const UPDATED = "2026-12-08";
+export const UPDATED = "2026-12-31";
 
 /** Who runs Termin. Fill in before going live. */
 export const OPERATOR = { name: "Termin", address: "" };
@@ -38,7 +38,7 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
         title: "Zašto ih koristimo",
         items: [
           "da zakažemo vaš termin i prikažemo ga poslu kod kojeg zakazujete,",
-          "da pošaljemo potvrdu i podsjetnik za termin (email ili SMS),",
+          "da pošaljemo potvrdu i podsjetnik za termin emailom,",
           "da vlasnik posla može da vas kontaktira u vezi sa terminom.",
         ],
         paragraphs: ["Podatke ne prodajemo, ne koristimo ih za reklame i ne šaljemo vam marketinške poruke."],
@@ -46,7 +46,7 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
       {
         title: "Ko još ima pristup",
         paragraphs: [
-          "Vaše podatke vidi samo posao kod kojeg ste zakazali. Za rad servisa koristimo provjerene pružaoce usluga: hosting, bazu podataka i slanje email i SMS poruka. Oni podatke obrađuju samo po našem nalogu i ne smiju ih koristiti za druge svrhe.",
+          "Vaše podatke vidi samo posao kod kojeg ste zakazali. Za rad servisa koristimo provjerene pružaoce usluga: hosting, bazu podataka i slanje emailova. Oni podatke obrađuju samo po našem nalogu i ne smiju ih koristiti za druge svrhe.",
         ],
       },
       {
@@ -58,7 +58,7 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
       {
         title: "Vaša prava",
         paragraphs: [
-          "Možete tražiti uvid u svoje podatke, ispravku, brisanje ili ograničenje obrade. Najbrže je da se javite poslu kod kojeg ste zakazali, ili nama na email ispod, pa ćemo zahtjev riješiti zajedno sa njim.",
+          "Možete tražiti uvid u svoje podatke, ispravku, brisanje ili ograničenje obrade. Najbrže je da se javite poslu kod kojeg ste zakazali, ili nama, preko kontakta ispod, pa ćemo zahtjev riješiti zajedno sa njim.",
           "Ako smatrate da se vašim podacima postupa nezakonito, možete podnijeti prigovor Agenciji za zaštitu ličnih podataka i slobodan pristup informacijama.",
         ],
       },
@@ -89,7 +89,7 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
         title: "Why we use it",
         items: [
           "to make your booking and show it to the business you book with,",
-          "to send a confirmation and a reminder of your appointment (email or SMS),",
+          "to send a confirmation and a reminder of your appointment by email,",
           "so the business can contact you about the appointment.",
         ],
         paragraphs: ["We don't sell your data, use it for advertising, or send you marketing messages."],
@@ -97,7 +97,7 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
       {
         title: "Who else has access",
         paragraphs: [
-          "Only the business you booked with sees your details. To run the service we use trusted providers for hosting, the database and sending email and SMS. They process data only on our instructions and may not use it for anything else.",
+          "Only the business you booked with sees your details. To run the service we use trusted providers for hosting, the database and sending email. They process data only on our instructions and may not use it for anything else.",
         ],
       },
       {
@@ -109,7 +109,7 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
       {
         title: "Your rights",
         paragraphs: [
-          "You can ask to see, correct or delete your data, or to limit how it is used. The quickest way is to contact the business you booked with, or us at the email below, and we will handle it together with them.",
+          "You can ask to see, correct or delete your data, or to limit how it is used. The quickest way is to contact the business you booked with, or us using the contact below, and we will handle it together with them.",
           "If you believe your data is handled unlawfully, you can complain to Montenegro's Agency for Personal Data Protection and Free Access to Information.",
         ],
       },
