@@ -19,6 +19,7 @@ import { emailEnabled, sendEmail } from "@/lib/server/email";
 import { notifyOwner, notifyOwnerOfClientChange } from "@/lib/server/notify";
 import { appOrigin } from "@/lib/server/url";
 import { normalizePhone } from "@/lib/phone";
+import { MAX_SERVICES } from "@/lib/services";
 import { formatDateLong } from "@/lib/format";
 import { dateKeyOf, formatTime } from "@/lib/time";
 
@@ -37,6 +38,7 @@ async function visitorIp() {
 const bookSchema = z.object({
   slug: z.string().min(1),
   serviceId: z.uuid(),
+  extraServiceIds: z.array(z.uuid()).max(MAX_SERVICES - 1).optional(),
   staffId: z.uuid().nullable(),
   startsAt: z.iso.datetime(),
   name: z.string().trim().min(2).max(80),
@@ -67,6 +69,7 @@ export async function bookAppointment(input: z.input<typeof bookSchema>): Promis
     const result = await createBooking({
       business,
       serviceId: data.serviceId,
+      extraServiceIds: data.extraServiceIds,
       staffId: data.staffId,
       startsAt: new Date(data.startsAt),
       name: data.name,

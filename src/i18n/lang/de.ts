@@ -729,5 +729,7 @@ const de: Record<string, string> = {
   "858fbb41": "Sagen Sie dem Kunden, dass der Termin abgesagt ist.",
   "652c21fc": "Sagen Sie dem Kunden, dass der Termin doch stattfindet.",
   "a59534e9": "Bei der Anmeldung oder Online-Buchung: ein verschlüsselter Fingerabdruck Ihrer IP-Adresse, kurzzeitig, nur gegen Missbrauch.",
+  "c18b04f4": "Weitere Leistung hinzufügen",
+  "dc6c2dea": "Leistung entfernen",
 };
 export default de;

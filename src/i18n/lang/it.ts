@@ -724,5 +724,7 @@ const it: Record<string, string> = {
   "858fbb41": "Avvisa il cliente che è annullato.",
   "652c21fc": "Avvisa il cliente che è confermato.",
   "a59534e9": "Quando accedi o prenoti online: un'impronta cifrata del tuo indirizzo IP, per poco tempo, solo contro gli abusi.",
+  "c18b04f4": "Aggiungi un altro servizio",
+  "dc6c2dea": "Rimuovi servizio",
 };
 export default it;

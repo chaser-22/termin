@@ -2,15 +2,16 @@
 
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Clock, RotateCcw, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Check, Clock, Plus, RotateCcw, Sparkles, Users, X } from "lucide-react";
 import { bookAppointment, rescheduleAppointment } from "@/app/actions";
 import type { Reschedule } from "./page";
 import { PreviewContext } from "./preview";
 import type { Dict } from "@/i18n/dict";
 import { Odometer } from "@/components/Odometer";
 import { formatDuration, formatPrice } from "@/lib/format";
+import { combineServices, MAX_SERVICES } from "@/lib/services";
 
-type ServiceOption = { id: string; name: string; durationMinutes: number; priceCents: number | null; capacity: number; staffIds: string[] };
+type ServiceOption = { id: string; name: string; durationMinutes: number; priceCents: number | null; capacity: number; scheduled: boolean; staffIds: string[] };
 type StaffOption = { id: string; name: string; kind: "person" | "resource"; weekdays: number[] };
 type DayOption = { key: string; weekday: number; day: number; month: number };
 type T = Pick<Dict, "book" | "common" | "weekdaysShort" | "months">;
@@ -37,7 +38,7 @@ const NONE: string[] = [];
 // ------------------------------------------------------------ remembered on this device
 
 type Details = { name: string; phone: string; email: string };
-type LastBooking = { serviceId: string; staffId: string | null };
+type LastBooking = { serviceId: string; extraIds?: string[]; staffId: string | null };
 const DETAILS_KEY = "termin:details";
 const lastKey = (slug: string) => `termin:last:${slug}`;
 
@@ -83,10 +84,38 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
+// ------------------------------------------------------------ several services in one visit
+
+/** Who can do every one of these (a service with no one named is done by all). */
+const whoDoes = (staff: StaffOption[], list: ServiceOption[]) => staff.filter((s) => list.every((x) => !x.staffIds.length || x.staffIds.includes(s.id)));
+
+/** Classes run at their own times, so they can't share a visit. */
+const alone = (s: ServiceOption) => s.capacity > 1 || s.scheduled;
+
+/** What could be added to this visit: someone has to be able to do it all. */
+function addableTo(visit: ServiceOption[], services: ServiceOption[], staff: StaffOption[]) {
+  if (!visit.length || visit.length >= MAX_SERVICES || visit.some(alone)) return [];
+  return services.filter((s) => !visit.includes(s) && !alone(s) && whoDoes(staff, [...visit, s]).length > 0);
+}
+
+/** The visit for these ids, leaving out whatever can no longer be added. */
+function visitOf(ids: string[], services: ServiceOption[], staff: StaffOption[]) {
+  const first = services.find((s) => s.id === ids[0]);
+  let visit = first ? [first] : [];
+  for (const id of ids.slice(1)) {
+    const next = addableTo(visit, services, staff).find((s) => s.id === id);
+    if (next) visit = [...visit, next];
+  }
+  return visit;
+}
+
 // ------------------------------------------------------------ flow
 
 export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, services, staff: allStaff, days, reschedule, t }: Props) {
   const [serviceId, setServiceId] = useState<string | null>(reschedule?.serviceId ?? (services.length === 1 ? services[0].id : null));
+  // Services after the first, and whether the list to add one is open
+  const [extraIds, setExtraIds] = useState<string[]>(reschedule?.extraServiceIds ?? []);
+  const [adding, setAdding] = useState(false);
   const [staffId, setStaffId] = useState<string>(reschedule?.staffId ?? (allStaff.length === 1 ? allStaff[0].id : "any"));
   // Moving a booking starts on its current day
   const [pickedDate, setPickedDate] = useState<string | null>(reschedule?.date ?? null);
@@ -106,6 +135,8 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
       booked.current = false;
       setSelection(null);
       setServiceId(reschedule?.serviceId ?? (services.length === 1 ? services[0].id : null));
+      setExtraIds(reschedule?.extraServiceIds ?? []);
+      setAdding(false);
       setPickedDate(reschedule?.date ?? null);
       setCache({});
       setLeft({});
@@ -113,19 +144,38 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
     [reschedule, services],
   );
 
-  const service = services.find((s) => s.id === serviceId) ?? null;
-  // Only the people/resources that do the chosen service
-  const staff = useMemo(
-    () => (service && service.staffIds.length ? allStaff.filter((s) => service.staffIds.includes(s.id)) : allStaff),
-    [service, allStaff],
+  // What the visit includes, and the same treated as one longer service
+  const visit = useMemo(
+    () => [serviceId, ...extraIds].flatMap((id) => services.find((s) => s.id === id) ?? []),
+    [serviceId, extraIds, services],
   );
+  const service = useMemo(() => (visit.length ? combineServices(visit) : null), [visit]);
+  const visitKey = visit.map((s) => s.id).join(",");
+  // Only the people/resources that do everything chosen
+  const staff = useMemo(() => whoDoes(allStaff, visit), [visit, allStaff]);
+  const addable = reschedule ? [] : addableTo(visit, services, allStaff);
   const byResource = staff.length > 0 && staff.every((s) => s.kind === "resource");
   const chosenStaff = staff.find((s) => s.id === staffId) ?? null;
 
   const savedName = parse<Details>(useStored(DETAILS_KEY))?.name?.split(" ")[0] ?? "";
   const last = parse<LastBooking>(useStored(lastKey(slug)));
-  const lastService = last ? services.find((s) => s.id === last.serviceId) : undefined;
-  const lastStaff = last?.staffId ? staff.find((s) => s.id === last.staffId) : undefined;
+  const lastVisit = last ? visitOf([last.serviceId, ...(last.extraIds ?? [])], services, allStaff) : [];
+  const lastStaff = last?.staffId ? whoDoes(allStaff, lastVisit).find((s) => s.id === last.staffId) : undefined;
+
+  /** Adds or takes away a service; the chosen person has to still be able to do it all. */
+  function changeExtras(ids: string[]) {
+    setExtraIds(ids);
+    setAdding(false);
+    setError(null);
+    const who = whoDoes(allStaff, services.filter((s) => s.id === serviceId || ids.includes(s.id)));
+    if (staffId !== "any" && !who.some((s) => s.id === staffId)) setStaffId(who.length === 1 ? who[0].id : "any");
+  }
+  /** Starts the choice of services over, or from one already picked. */
+  function chooseVisit(ids: string[]) {
+    setServiceId(ids[0] ?? null);
+    setExtraIds(ids.slice(1));
+    setAdding(false);
+  }
 
   const openDays = useMemo(() => {
     const open = new Set<number>();
@@ -138,7 +188,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
     return days[Math.max(0, Math.floor(i / CHUNK_DAYS) * CHUNK_DAYS)]?.key ?? date;
   };
   const keyFor = (svc: string | null, st: string, date: string) => `${svc}|${st}|${chunkStartOf(date)}`;
-  const cacheKey = (date: string) => keyFor(serviceId, staffId, date);
+  const cacheKey = (date: string) => keyFor(visitKey || null, staffId, date);
   /** Free times on a day, or undefined while not loaded. */
   const slotsOn = (date: string): string[] | undefined => {
     const chunk = cache[cacheKey(date)];
@@ -165,7 +215,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
     const from = key.split("|")[2];
     const ctrl = new AbortController();
     const own = reschedule ? `&x=${encodeURIComponent(reschedule.token)}` : "";
-    fetch(`/api/slots?b=${encodeURIComponent(slug)}&s=${service.id}&st=${staffId}&d=${from}&days=${CHUNK_DAYS}${own}`, { signal: ctrl.signal })
+    fetch(`/api/slots?b=${encodeURIComponent(slug)}&s=${visitKey}&st=${staffId}&d=${from}&days=${CHUNK_DAYS}${own}`, { signal: ctrl.signal })
       .then((r) => r.json())
       .then((data: { days?: Record<string, string[]>; left?: Record<string, number> }) => {
         setCache((c) => ({ ...c, [key]: data.days ?? {} }));
@@ -175,7 +225,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
         if (e.name !== "AbortError") setCache((c) => ({ ...c, [key]: {} }));
       });
     return () => ctrl.abort();
-  }, [slug, service, staffId, date, key, cache, reschedule]);
+  }, [slug, service, visitKey, staffId, date, key, cache, reschedule]);
 
   useEffect(() => {
     const strip = dayStrip.current;
@@ -235,7 +285,8 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
     setServiceId(nextFree.serviceId);
     setStaffId(nextFree.staffId);
     setPickedDate(nextFree.day);
-    setSelection({ key: `${keyFor(nextFree.serviceId, nextFree.staffId, nextFree.day)}|${nextFree.day}`, slot: nextFree.iso });
+    const booked = nextFree.serviceId === serviceId ? visitKey : nextFree.serviceId;
+    setSelection({ key: `${keyFor(booked, nextFree.staffId, nextFree.day)}|${nextFree.day}`, slot: nextFree.iso });
   }
 
   if (services.length === 0) {
@@ -259,11 +310,11 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
         </div>
       )}
       {/* Returning client: one tap to book the same thing */}
-      {lastService && !service && !reschedule && (
+      {lastVisit.length > 0 && !service && !reschedule && (
         <button
           type="button"
           onClick={() => {
-            setServiceId(lastService.id);
+            chooseVisit(lastVisit.map((s) => s.id));
             setStaffId(lastStaff ? lastStaff.id : "any");
           }}
           className="group w-full text-left card p-4 pr-3 flex items-center gap-4 hover:shadow-lift transition-shadow animate-rise cursor-pointer"
@@ -277,7 +328,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
               {savedName && `, ${savedName}`}
             </span>
             <span className="block font-semibold truncate">
-              {lastService.name}
+              {combineServices(lastVisit).name}
               {lastStaff ? ` · ${lastStaff.name}` : ""}
             </span>
           </span>
@@ -297,7 +348,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
                 <button
                   type="button"
                   onClick={() => {
-                    setServiceId(s.id);
+                    chooseVisit([s.id]);
                     if (s.staffIds.length && staffId !== "any" && !s.staffIds.includes(staffId)) setStaffId("any");
                   }}
                   style={{ animationDelay: `${260 + i * 45}ms` }}
@@ -324,20 +375,69 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
           </ul>
         </section>
       ) : (
-        <section className="card p-4 pl-5 flex items-center gap-3 animate-rise">
-          <span className="grid place-items-center size-7 shrink-0 rounded-full bg-accent text-accent-ink animate-pop">
-            <Check className="size-3.5" strokeWidth={3} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold truncate">{service.name}</span>
-            <span className="block text-[13px] text-muted">
-              {formatDuration(service.durationMinutes, t.common.minutes)} · {formatPrice(service.priceCents, t.common.priceOnRequest)}
-            </span>
-          </span>
-          {services.length > 1 && !reschedule && (
-            <button type="button" onClick={() => setServiceId(null)} className="btn-ghost btn-sm text-accent hover:text-accent">
-              {t.book.change}
-            </button>
+        <section className="card p-4 pl-5 animate-rise">
+          {visit.map((item, i) => (
+            <div key={item.id} className={`flex items-center gap-3 ${i ? "mt-3 animate-rise" : ""}`}>
+              <span className="grid place-items-center size-7 shrink-0 rounded-full bg-accent text-accent-ink animate-pop">
+                <Check className="size-3.5" strokeWidth={3} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={`block font-semibold ${visit.length === 1 ? "truncate" : "leading-snug"}`}>{item.name}</span>
+                <span className="block text-[13px] text-muted">
+                  {formatDuration(item.durationMinutes, t.common.minutes)} · {formatPrice(item.priceCents, t.common.priceOnRequest)}
+                </span>
+              </span>
+              {i === 0 && services.length > 1 && !reschedule && (
+                <button type="button" onClick={() => chooseVisit([])} className="btn-ghost btn-sm text-accent hover:text-accent">
+                  {t.book.change}
+                </button>
+              )}
+              {i > 0 && !reschedule && (
+                <button
+                  type="button"
+                  onClick={() => changeExtras(extraIds.filter((id) => id !== item.id))}
+                  aria-label={`${t.book.removeService}: ${item.name}`}
+                  className="grid place-items-center size-9 shrink-0 rounded-full text-muted hover:text-ink hover:bg-surface-2 cursor-pointer active:scale-95 transition"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
+            </div>
+          ))}
+          {visit.length > 1 && (
+            <p className="mt-3 pt-3 border-t border-line flex justify-between gap-3 text-[15px] font-semibold">
+              <span>{t.book.total}</span>
+              <span className="tabular-nums">
+                {formatDuration(service.durationMinutes, t.common.minutes)} · {formatPrice(service.priceCents, t.common.priceOnRequest)}
+              </span>
+            </p>
+          )}
+          {addable.length > 0 && (
+            <>
+              <button type="button" onClick={() => setAdding(!adding)} aria-expanded={adding} className="btn-secondary btn-sm w-full mt-3">
+                <Plus className={`size-4 transition-transform ${adding ? "rotate-45" : ""}`} /> {t.book.addService}
+              </button>
+              {adding && (
+                <ul className="mt-2 space-y-2">
+                  {addable.map((s, i) => (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        onClick={() => changeExtras([...extraIds, s.id])}
+                        style={{ animationDelay: `${i * 40}ms` }}
+                        className="card-interactive w-full p-3 px-4 flex items-center gap-3 text-left animate-rise cursor-pointer"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-semibold leading-snug">{s.name}</span>
+                          <span className="block text-[12.5px] text-muted">{formatDuration(s.durationMinutes, t.common.minutes)}</span>
+                        </span>
+                        <span className="text-[15px] font-bold tabular-nums">{formatPrice(s.priceCents, t.common.priceOnRequest)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </section>
       )}
@@ -476,6 +576,7 @@ export function BookingFlow({ slug, timeZone, today, tomorrow, firstFree, servic
           n={n.details}
           slug={slug}
           serviceId={service.id}
+          extraIds={visit.slice(1).map((s) => s.id)}
           staffId={staffId === "any" ? null : staffId}
           slot={slot}
           time={timeFmt.format(new Date(slot))}
@@ -534,6 +635,7 @@ function DetailsStep({
   n,
   slug,
   serviceId,
+  extraIds,
   staffId,
   slot,
   time,
@@ -545,6 +647,7 @@ function DetailsStep({
   n: number;
   slug: string;
   serviceId: string;
+  extraIds: string[];
   staffId: string | null;
   slot: string;
   time: string;
@@ -567,10 +670,10 @@ function DetailsStep({
     // The invitation preview never saves anything
     if (preview) return preview();
     startSubmit(async () => {
-      const res = await bookAppointment({ slug, serviceId, staffId, startsAt: slot, ...details, note });
+      const res = await bookAppointment({ slug, serviceId, extraServiceIds: extraIds, staffId, startsAt: slot, ...details, note });
       if (res.ok) {
         writeStorage(DETAILS_KEY, details);
-        writeStorage(lastKey(slug), { serviceId, staffId } satisfies LastBooking);
+        writeStorage(lastKey(slug), { serviceId, extraIds, staffId } satisfies LastBooking);
         onBooked();
         router.push(`/booking/${res.token}`);
       } else if (res.error === "slot_taken") {

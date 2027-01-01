@@ -242,6 +242,8 @@ export const bookings = pgTable(
     customerId: uuid("customer_id")
       .notNull()
       .references(() => customers.id),
+    // Further services of the same visit, after serviceId (see src/lib/services.ts)
+    extraServiceIds: jsonb("extra_service_ids").$type<string[]>(),
     // The name and email given for this booking. A phone number doesn't prove who
     // is typing, so an online booking never rewrites the client's record. Null on
     // older bookings, which use the record (see src/lib/client.ts).

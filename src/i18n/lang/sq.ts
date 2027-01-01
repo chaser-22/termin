@@ -723,5 +723,7 @@ const sq: Record<string, string> = {
   "858fbb41": "Njoftoni klientin se termini u anulua.",
   "652c21fc": "Njoftoni klientin se termini mbetet në fuqi.",
   "a59534e9": "Kur hyni ose rezervoni online: një gjurmë e shifruar e adresës suaj IP, për pak kohë, vetëm kundër abuzimit.",
+  "c18b04f4": "Shto një shërbim tjetër",
+  "dc6c2dea": "Hiq shërbimin",
 };
 export default sq;

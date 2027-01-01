@@ -76,6 +76,9 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
     : [];
 
   const serviceById = new Map(serviceRows.map((s) => [s.id, s]));
+  // Everything booked for a visit, as "Gel + Manicure"
+  const namesOf = (b: { serviceId: string; extraServiceIds: string[] | null }) =>
+    [b.serviceId, ...(b.extraServiceIds ?? [])].flatMap((id) => serviceById.get(id)?.name ?? []).join(" + ");
   // Visible range: working hours and any bookings, rounded to whole hours
   const mins = [
     ...hours.flatMap((h) => [h.startMinute, h.endMinute]),
@@ -92,10 +95,9 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
   const [[anyBooking], [nextRow]] = await Promise.all([
     d.select({ id: bookings.id }).from(bookings).where(eq(bookings.businessId, business.id)).limit(1),
     d
-      .select({ startsAt: bookings.startsAt, customer: sql<string>`coalesce(${bookings.clientName}, ${customers.name})`, service: services.name })
+      .select({ startsAt: bookings.startsAt, customer: sql<string>`coalesce(${bookings.clientName}, ${customers.name})`, serviceId: bookings.serviceId, extraServiceIds: bookings.extraServiceIds })
       .from(bookings)
       .innerJoin(customers, eq(customers.id, bookings.customerId))
-      .innerJoin(services, eq(services.id, bookings.serviceId))
       .where(and(eq(bookings.businessId, business.id), eq(bookings.status, "confirmed"), gt(bookings.startsAt, new Date())))
       .orderBy(asc(bookings.startsAt))
       .limit(1),
@@ -111,7 +113,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
 
   return (
     <div className="space-y-5 stagger">
-      <Welcome business={business} link={link} hasBookings={!!anyBooking} next={nextRow ?? null} now={new Date()} t={t} locale={locale} />
+      <Welcome business={business} link={link} hasBookings={!!anyBooking} next={nextRow ? { ...nextRow, service: namesOf(nextRow) } : null} now={new Date()} t={t} locale={locale} />
       {/* Day header */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="flex h-10 items-center rounded-xl border border-line/80 bg-surface p-1 shadow-soft">
@@ -227,7 +229,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
                               ) : (
                                 customer.name
                               )}
-                              {h > 30 && !isClass && <span className="block text-muted truncate">{service?.name}</span>}
+                              {h > 30 && !isClass && <span className="block text-muted truncate">{namesOf(booking)}</span>}
                             </Link>
                           );
                         })}
@@ -294,7 +296,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
             <SelectedBooking
               key={selected.booking.id}
               data={selected}
-              serviceName={serviceById.get(selected.booking.serviceId)?.name ?? ""}
+              serviceName={namesOf(selected.booking)}
               staffName={staffRows.find((s) => s.id === selected.booking.staffId)?.name ?? ""}
               businessName={business.name}
               tz={tz}

@@ -12,7 +12,7 @@ vi.mock("server-only", () => ({}));
 const state = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("@/lib/server/db", () => ({ db: async () => state.db }));
 
-const { createBooking, getSlots, getSlotsRange, firstFreeSlot, cancelByToken, moveBooking, ONLINE_PER_IP_HOUR, ONLINE_PER_EMAIL_HOUR, UPCOMING_PER_PHONE } = await import("./booking");
+const { createBooking, getSlots, getSlotsRange, firstFreeSlot, cancelByToken, moveBooking, getBookingByToken, ONLINE_PER_IP_HOUR, ONLINE_PER_EMAIL_HOUR, UPCOMING_PER_PHONE } = await import("./booking");
 
 const TZ = "Europe/Podgorica";
 let client: PGlite;
@@ -253,6 +253,59 @@ describe("service links", () => {
   it("lets the business book anyone from the dashboard", async () => {
     await db.insert(schema.serviceStaff).values({ serviceId: haircut.id, staffId: ivo.id });
     expect((await book({ staffId: ana.id, source: "phone" })).ok).toBe(true);
+  });
+});
+
+describe("several services in one visit", () => {
+  async function beard() {
+    const [row] = await db.insert(schema.services).values({ businessId: business.id, name: "Beard", durationMinutes: 15, priceCents: 500 }).returning();
+    return row;
+  }
+
+  it("books them back to back as one, with their names, length and price added up", async () => {
+    const extra = await beard();
+    const result = await book({ extraServiceIds: [extra.id] });
+    expect(result.ok).toBe(true);
+    const row = await getBookingByToken(result.ok ? result.publicToken : "");
+    expect(row?.service.name).toBe("Cut + Beard");
+    expect(row?.service.durationMinutes).toBe(45);
+    expect(row?.booking.endsAt).toEqual(at(540 + 45));
+    // The whole visit is taken, not just the first service
+    expect(await getSlots(business, haircut.id, ana.id, monday)).not.toContain(at(570).toISOString());
+  });
+
+  it("offers only starts where everything fits", async () => {
+    const extra = await beard();
+    const free = await getSlots(business, [haircut.id, extra.id], ana.id, monday);
+    // Open 09:00–11:00, so a 45-minute visit starts at 10:15 at the latest
+    expect(free.at(-1)).toBe(at(615).toISOString());
+  });
+
+  it("goes only to someone who does all of them", async () => {
+    const extra = await beard();
+    await db.insert(schema.serviceStaff).values({ serviceId: extra.id, staffId: ivo.id });
+    expect((await book({ extraServiceIds: [extra.id] })).ok).toBe(false);
+    expect((await book({ extraServiceIds: [extra.id], staffId: null })).ok).toBe(true);
+    const [booking] = await db.select().from(schema.bookings);
+    expect(booking.staffId).toBe(ivo.id);
+  });
+
+  it("refuses a repeated service, a class and another business's service", async () => {
+    expect((await book({ extraServiceIds: [haircut.id] })).ok).toBe(false);
+    const [yoga] = await db.insert(schema.services).values({ businessId: business.id, name: "Yoga", durationMinutes: 60, capacity: 5 }).returning();
+    expect((await book({ extraServiceIds: [yoga.id] })).ok).toBe(false);
+    const [other] = await db.insert(schema.businesses).values({ ownerId: business.ownerId, name: "Other", slug: "other4", type: "salon" }).returning();
+    const [theirs] = await db.insert(schema.services).values({ businessId: other.id, name: "Theirs", durationMinutes: 30 }).returning();
+    expect((await book({ extraServiceIds: [theirs.id] })).ok).toBe(false);
+  });
+
+  it("keeps the whole length when moved", async () => {
+    const extra = await beard();
+    await book({ extraServiceIds: [extra.id] });
+    const [before] = await db.select().from(schema.bookings);
+    expect((await moveBooking({ business, bookingId: before.id, startsAt: at(600), staffId: ana.id, by: "client" })).ok).toBe(true);
+    const [after] = await db.select().from(schema.bookings);
+    expect(after.endsAt).toEqual(at(645));
   });
 });
 

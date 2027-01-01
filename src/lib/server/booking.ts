@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, eq, gt, inArray, isNotNull, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { bookings, businesses, classTimes, customers, services, serviceStaff, staff, timeOff, workingHours, type Business, type BookingSource, type Service } from "@/db/schema";
 import type { Locale } from "@/i18n/dict";
+import { combineServices, MAX_SERVICES } from "@/lib/services";
 import { availableStarts, fits, mergeStaffSlots, placesTaken } from "@/lib/slots";
 import { addDays, dateKeyOf, localToInstant, todayKey, type DateKey } from "@/lib/time";
 import { randomToken, sha256 } from "./crypto";
@@ -62,21 +63,24 @@ async function busyFor(conn: Conn, businessId: string, staffIds: string[], from:
 
 /**
  * Active people/resources of a business in display order, optionally just one.
- * With `serviceId`, only those linked to that service (or everyone, when the
- * service has no links).
+ * With `serviceIds`, only those who can do every one of them (a service with no
+ * links is done by everyone).
  */
-async function activeStaffIds(conn: Conn, businessId: string, staffId: string | null, serviceId?: string) {
+async function activeStaffIds(conn: Conn, businessId: string, staffId: string | null, serviceIds?: string[]) {
   const rows = await conn
     .select({ id: staff.id })
     .from(staff)
     .where(and(eq(staff.businessId, businessId), eq(staff.active, true), staffId ? eq(staff.id, staffId) : undefined))
     .orderBy(asc(staff.sortOrder), asc(staff.createdAt));
   const ids = rows.map((r) => r.id);
-  if (!serviceId) return ids;
-  const links = await conn.select({ staffId: serviceStaff.staffId }).from(serviceStaff).where(eq(serviceStaff.serviceId, serviceId));
-  if (links.length === 0) return ids;
-  const allowed = new Set(links.map((l) => l.staffId));
-  return ids.filter((id) => allowed.has(id));
+  if (!serviceIds) return ids;
+  const links = await conn.select().from(serviceStaff).where(inArray(serviceStaff.serviceId, serviceIds));
+  return ids.filter((id) =>
+    serviceIds.every((serviceId) => {
+      const theirs = links.filter((l) => l.serviceId === serviceId);
+      return theirs.length === 0 || theirs.some((l) => l.staffId === id);
+    }),
+  );
 }
 
 /** One day's free starts, merged across staff, with places left for classes. */
@@ -125,21 +129,48 @@ async function computeSlots(conn: Conn, business: Business, service: Service, st
   return result;
 }
 
-async function activeService(conn: Conn, business: Business, serviceId: string) {
-  return conn.query.services.findFirst({
-    where: and(eq(services.id, serviceId), eq(services.businessId, business.id), eq(services.active, true)),
-  });
+/**
+ * The services of one visit as one (see combineServices), or null if one is
+ * missing. A new online booking (`offered`) also needs them all on offer, and
+ * several only when none is a class, which runs at its own set times.
+ */
+async function visitService(conn: Conn, business: Business, ids: string[], offered: boolean): Promise<Service | null> {
+  if (ids.length === 0 || ids.length > MAX_SERVICES || new Set(ids).size !== ids.length) return null;
+  const rows = await conn
+    .select()
+    .from(services)
+    .where(and(eq(services.businessId, business.id), inArray(services.id, ids), offered ? eq(services.active, true) : undefined));
+  const list = ids.flatMap((id) => rows.find((r) => r.id === id) ?? []);
+  if (list.length !== ids.length) return null;
+  if (offered && list.length > 1) {
+    if (list.some((s) => s.capacity > 1)) return null;
+    const scheduled = await conn.select({ id: classTimes.id }).from(classTimes).where(inArray(classTimes.serviceId, ids)).limit(1);
+    if (scheduled.length) return null;
+  }
+  return combineServices(list);
+}
+
+/** Gives each row's service the name, length and price of everything in its booking. */
+export async function withAllServices<R extends { booking: { extraServiceIds: string[] | null }; service: Service }>(conn: Conn, rows: R[]): Promise<R[]> {
+  const ids = rows.flatMap((r) => r.booking.extraServiceIds ?? []);
+  if (ids.length === 0) return rows;
+  const extra = await conn.select().from(services).where(inArray(services.id, ids));
+  return rows.map((r) => ({
+    ...r,
+    service: combineServices([r.service, ...(r.booking.extraServiceIds ?? []).flatMap((id) => extra.find((s) => s.id === id) ?? [])]),
+  }));
 }
 
 /** Free start times on one day, for one staff member or anyone. */
-export async function getSlots(business: Business, serviceId: string, staffId: string | null, date: DateKey) {
+export async function getSlots(business: Business, serviceIds: string | string[], staffId: string | null, date: DateKey) {
   const now = new Date();
   const range = bookableRange(business, now);
   if (date < range.first || date > range.last) return [];
   const d = await db();
-  const service = await activeService(d, business, serviceId);
+  const ids = [serviceIds].flat();
+  const service = await visitService(d, business, ids, true);
   if (!service) return [];
-  const staffIds = await activeStaffIds(d, business.id, staffId, service.id);
+  const staffIds = await activeStaffIds(d, business.id, staffId, ids);
   return (await computeSlots(d, business, service, staffIds, date, date, now))[date].starts;
 }
 
@@ -148,7 +179,7 @@ export async function getSlots(business: Business, serviceId: string, staffId: s
  * booking window). Days with no times are included as []. `left` has places
  * left per start, for classes only.
  */
-export async function getSlotsRange(business: Business, serviceId: string, staffId: string | null, from: DateKey, days: number, exclude?: string) {
+export async function getSlotsRange(business: Business, serviceIds: string | string[], staffId: string | null, from: DateKey, days: number, exclude?: string) {
   const now = new Date();
   const range = bookableRange(business, now);
   const first = from < range.first ? range.first : from;
@@ -159,9 +190,10 @@ export async function getSlotsRange(business: Business, serviceId: string, staff
   if (first > last) return { days: result, left };
 
   const d = await db();
-  const service = await activeService(d, business, serviceId);
+  const ids = [serviceIds].flat();
+  const service = await visitService(d, business, ids, true);
   if (!service) return { days: result, left };
-  const staffIds = await activeStaffIds(d, business.id, staffId, service.id);
+  const staffIds = await activeStaffIds(d, business.id, staffId, ids);
   const computed = await computeSlots(d, business, service, staffIds, first, last, now, exclude);
   for (const [date, day] of Object.entries(computed)) {
     result[date] = day.starts;
@@ -188,6 +220,8 @@ export async function firstFreeSlot(business: Business, days = 7) {
 export type CreateBookingInput = {
   business: Business;
   serviceId: string;
+  /** More services in the same visit, done straight after */
+  extraServiceIds?: string[];
   staffId: string | null;
   startsAt: Date;
   name: string;
@@ -261,10 +295,9 @@ async function overLimit(tx: Tx, input: CreateBookingInput, ipHash: string | nul
  */
 export async function createBooking(input: CreateBookingInput): Promise<CreateBookingResult> {
   const d = await db();
-  const service = await d.query.services.findFirst({
-    where: and(eq(services.id, input.serviceId), eq(services.businessId, input.business.id)),
-  });
-  if (!service || (input.source === "online" && !service.active)) return { ok: false, error: "invalid" };
+  const serviceIds = [input.serviceId, ...(input.extraServiceIds ?? [])];
+  const service = await visitService(d, input.business, serviceIds, input.source === "online");
+  if (!service) return { ok: false, error: "invalid" };
   // A pre-built page nobody has claimed takes no real bookings
   if (input.business.draft) return { ok: false, error: "invalid" };
 
@@ -282,7 +315,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
     if (input.source === "online" && (await overLimit(tx, input, ipHash))) return { ok: false as const, error: "limited" as const };
     // Online bookings only go to people/resources that do this service; the
     // business itself may book anyone from the dashboard.
-    const candidates = await activeStaffIds(tx, input.business.id, input.staffId, input.source === "online" ? service.id : undefined);
+    const candidates = await activeStaffIds(tx, input.business.id, input.staffId, input.source === "online" ? serviceIds : undefined);
     let chosen: string | null = null;
     let blockedByTimeOff = false;
     for (const staffId of candidates) {
@@ -327,6 +360,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
         businessId: input.business.id,
         staffId: chosen,
         serviceId: service.id,
+        extraServiceIds: serviceIds.length > 1 ? serviceIds.slice(1) : null,
         customerId: customer.id,
         clientName: input.name,
         clientEmail: input.source === "online" ? values.email : customer.email,
@@ -352,7 +386,7 @@ export async function getBookingByToken(token: string) {
     .innerJoin(services, eq(services.id, bookings.serviceId))
     .innerJoin(staff, eq(staff.id, bookings.staffId))
     .where(eq(bookings.publicToken, token));
-  return row ?? null;
+  return row ? (await withAllServices(d, [row]))[0] : null;
 }
 
 /** Customer-side cancel from their private link. Only future bookings. Returns the booking's id, or null. */
@@ -388,7 +422,8 @@ export async function moveBooking(input: {
     where: and(eq(bookings.id, input.bookingId), eq(bookings.businessId, input.business.id)),
   });
   if (!booking || booking.status !== "confirmed" || booking.startsAt <= now) return { ok: false, error: "invalid" };
-  const service = await d.query.services.findFirst({ where: eq(services.id, booking.serviceId) });
+  const serviceIds = [booking.serviceId, ...(booking.extraServiceIds ?? [])];
+  const service = await visitService(d, input.business, serviceIds, false);
   if (!service) return { ok: false, error: "invalid" };
 
   const startsAt = input.startsAt;
@@ -402,7 +437,7 @@ export async function moveBooking(input: {
   }
 
   return d.transaction(async (tx) => {
-    const candidates = await activeStaffIds(tx, input.business.id, input.staffId, input.by === "client" ? service.id : undefined);
+    const candidates = await activeStaffIds(tx, input.business.id, input.staffId, input.by === "client" ? serviceIds : undefined);
     let chosen: string | null = null;
     let blockedByTimeOff = false;
     for (const staffId of candidates) {

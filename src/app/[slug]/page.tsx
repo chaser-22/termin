@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageTransition } from "@/components/PageTransition";
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { businesses, serviceStaff, services, staff, workingHours, type BusinessType } from "@/db/schema";
+import { businesses, classTimes, serviceStaff, services, staff, workingHours, type BusinessType } from "@/db/schema";
 import { getDict } from "@/i18n/server";
 import type { Dict } from "@/i18n/dict";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
@@ -73,6 +73,7 @@ async function BusinessBooking({ params, searchParams }: { params: Promise<{ slu
           reschedule={{
             token: sp.reschedule,
             serviceId: booking.serviceId,
+            extraServiceIds: booking.extraServiceIds ?? [],
             staffId: booking.staffId,
             date: dateKeyOf(booking.startsAt, tz),
             title: t.booking.rescheduleTitle,
@@ -87,7 +88,7 @@ async function BusinessBooking({ params, searchParams }: { params: Promise<{ slu
   return <BookingPage business={business} />;
 }
 
-export type Reschedule = { token: string; serviceId: string; staffId: string; date: string; title: string; current: string; confirm: string; confirming: string };
+export type Reschedule = { token: string; serviceId: string; extraServiceIds: string[]; staffId: string; date: string; title: string; current: string; confirm: string; confirming: string };
 
 /** The public booking page for one business. With `displayName` it shows that
  *  name instead (the invitation preview runs on a demo business). */
@@ -115,6 +116,8 @@ export async function BookingPage({
     ? await d.select().from(workingHours).where(inArray(workingHours.staffId, staffRows.map((s) => s.id)))
     : [];
   const links = serviceRows.length ? await d.select().from(serviceStaff).where(inArray(serviceStaff.serviceId, serviceRows.map((s) => s.id))) : [];
+  // Classes run at set times, so they can't be combined with another service
+  const classes = serviceRows.length ? await d.select().from(classTimes).where(inArray(classTimes.serviceId, serviceRows.map((s) => s.id))) : [];
   const status = openStatus(hours, business.timezone);
   const firstFree = await firstFreeSlot(business, 7);
   const tz = business.timezone;
@@ -179,6 +182,7 @@ export async function BookingPage({
             durationMinutes: s.durationMinutes,
             priceCents: s.priceCents,
             capacity: s.capacity,
+            scheduled: classes.some((c) => c.serviceId === s.id),
             // Empty means every person/resource does it
             staffIds: links.filter((l) => l.serviceId === s.id).map((l) => l.staffId),
           }))}
