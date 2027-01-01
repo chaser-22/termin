@@ -242,6 +242,13 @@ export const bookings = pgTable(
     customerId: uuid("customer_id")
       .notNull()
       .references(() => customers.id),
+    // The name and email given for this booking. A phone number doesn't prove who
+    // is typing, so an online booking never rewrites the client's record. Null on
+    // older bookings, which use the record (see src/lib/client.ts).
+    clientName: text("client_name"),
+    clientEmail: text("client_email"),
+    // Hashed address of an online booker, for the hourly limit; cleared after an hour
+    ipHash: text("ip_hash"),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
     status: text("status").$type<BookingStatus>().notNull().default("confirmed"),

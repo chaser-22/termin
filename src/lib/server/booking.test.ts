@@ -12,7 +12,7 @@ vi.mock("server-only", () => ({}));
 const state = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("@/lib/server/db", () => ({ db: async () => state.db }));
 
-const { createBooking, getSlots, getSlotsRange, firstFreeSlot, cancelByToken, moveBooking } = await import("./booking");
+const { createBooking, getSlots, getSlotsRange, firstFreeSlot, cancelByToken, moveBooking, ONLINE_PER_IP_HOUR, ONLINE_PER_EMAIL_HOUR, UPCOMING_PER_PHONE } = await import("./booking");
 
 const TZ = "Europe/Podgorica";
 let client: PGlite;
@@ -139,9 +139,78 @@ describe("createBooking", () => {
   it("keeps one customer per phone number", async () => {
     await book({ name: "Old name" });
     await book({ name: "New name", startsAt: at(600) });
-    const rows = await db.select().from(schema.customers);
-    expect(rows).toHaveLength(1);
-    expect(rows[0].name).toBe("New name");
+    expect(await db.select().from(schema.customers)).toHaveLength(1);
+  });
+});
+
+describe("someone else's phone number", () => {
+  const bookingRows = () => db.select().from(schema.bookings).orderBy(schema.bookings.startsAt);
+
+  it("never changes the client's record or their other bookings from online", async () => {
+    await book({ name: "Marija", email: "marija@test.me" });
+    await book({ name: "Stranger", email: "stranger@test.me", startsAt: at(600) });
+    const [record] = await db.select().from(schema.customers);
+    expect([record.name, record.email]).toEqual(["Marija", "marija@test.me"]);
+    expect((await bookingRows()).map((b) => [b.clientName, b.clientEmail])).toEqual([
+      ["Marija", "marija@test.me"],
+      ["Stranger", "stranger@test.me"],
+    ]);
+  });
+
+  it("doesn't add an email to a record that has none", async () => {
+    await book({ name: "Marija" });
+    await book({ name: "Stranger", email: "stranger@test.me", startsAt: at(600) });
+    const [record] = await db.select().from(schema.customers);
+    expect(record.email).toBeNull();
+  });
+
+  it("lets the business rename the client, keeping their email for the new booking", async () => {
+    await book({ name: "Marija", email: "marija@test.me" });
+    await book({ name: "Marija P.", source: "phone", startsAt: at(600) });
+    const [record] = await db.select().from(schema.customers);
+    expect(record.name).toBe("Marija P.");
+    expect((await bookingRows())[1].clientEmail).toBe("marija@test.me");
+  });
+});
+
+describe("online booking limits", () => {
+  const phone = (n: number) => `+3826700${String(n).padStart(4, "0")}`;
+  // Every quarter hour Ana is at work is free for a 15-minute service
+  async function shortService() {
+    const [quick] = await db.insert(schema.services).values({ businessId: business.id, name: "Quick", durationMinutes: 15 }).returning();
+    return (n: number, over: Partial<Parameters<typeof createBooking>[0]> = {}) =>
+      book({ serviceId: quick.id, staffId: null, startsAt: at(540 + n * 15), phone: phone(n), ...over });
+  }
+
+  it("stops one visitor after the hourly limit, even all at once", async () => {
+    const quick = await shortService();
+    const all = await Promise.all(Array.from({ length: ONLINE_PER_IP_HOUR + 3 }, (_, n) => quick(n % 8, { ip: "1.2.3.4", phone: phone(n) })));
+    expect(all.filter((r) => r.ok)).toHaveLength(ONLINE_PER_IP_HOUR);
+    // Someone else still gets through
+    expect((await quick(0, { ip: "5.6.7.8", staffId: ivo.id, phone: phone(99) })).ok).toBe(ONLINE_PER_IP_HOUR < 16);
+  });
+
+  it("stops one phone number from holding too many times", async () => {
+    const quick = await shortService();
+    for (let n = 0; n < UPCOMING_PER_PHONE; n++) expect((await quick(n, { phone: phone(1) })).ok).toBe(true);
+    expect(await quick(UPCOMING_PER_PHONE, { phone: phone(1) })).toEqual({ ok: false, error: "limited" });
+    // The business can still add more for them
+    expect((await quick(UPCOMING_PER_PHONE, { phone: phone(1), source: "phone" })).ok).toBe(true);
+  });
+
+  it("stops one email address from being sent confirmation after confirmation", async () => {
+    const quick = await shortService();
+    for (let n = 0; n < ONLINE_PER_EMAIL_HOUR; n++) expect((await quick(n, { email: "target@test.me" })).ok).toBe(true);
+    expect(await quick(ONLINE_PER_EMAIL_HOUR, { email: "Target@test.me" })).toEqual({ ok: false, error: "limited" });
+  });
+
+  it("forgets the visitor's address after an hour", async () => {
+    const quick = await shortService();
+    await quick(0, { ip: "1.2.3.4" });
+    await db.update(schema.bookings).set({ createdAt: new Date(Date.now() - 2 * 3_600_000) });
+    await quick(1, { ip: "5.6.7.8" });
+    const rows = await db.select().from(schema.bookings).orderBy(schema.bookings.startsAt);
+    expect(rows.map((r) => r.ipHash === null)).toEqual([true, false]);
   });
 });
 

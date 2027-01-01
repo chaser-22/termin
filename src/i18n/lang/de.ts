@@ -718,5 +718,16 @@ const de: Record<string, string> = {
   "6234048a": "Geben Sie Ihre E-Mail ein und starten Sie in den Tag.",
   "f0e0c190": "Wir öffnen",
   "588a5993": "Willkommen",
+  "a9a73036": "Zu viele Buchungen. Rufen Sie an.",
+  "f0c49635": "Ihr Termin wurde abgesagt",
+  "559555b5": "Leider wurde Ihr Termin abgesagt:",
+  "f97c691b": "Einen neuen Termin können Sie hier buchen:",
+  "aa632b94": "{business}: Ihr Termin {when} wurde abgesagt. Neu buchen: {link}",
+  "bfda940b": "Ihr Termin findet doch statt",
+  "e04303a4": "Ihr Termin ist nicht abgesagt. Bis dann:",
+  "32662b49": "{business}: Ihr Termin {when} findet doch statt. Details: {link}",
+  "858fbb41": "Sagen Sie dem Kunden, dass der Termin abgesagt ist.",
+  "652c21fc": "Sagen Sie dem Kunden, dass der Termin doch stattfindet.",
+  "a59534e9": "Bei der Anmeldung oder Online-Buchung: ein verschlüsselter Fingerabdruck Ihrer IP-Adresse, kurzzeitig, nur gegen Missbrauch.",
 };
 export default de;

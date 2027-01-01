@@ -2,7 +2,7 @@ import { Suspense, ViewTransition } from "react";
 import { CalendarCheck, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import Link from "next/link";
-import { and, asc, eq, gt, inArray, lt } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import { bookings, customers, services, staff, timeOff, workingHours, type BookingStatus } from "@/db/schema";
 import { getDict } from "@/i18n/server";
 import type { Dict } from "@/i18n/dict";
@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { requireBusiness } from "@/lib/server/auth";
 import { managedBusiness } from "@/lib/server/admin";
 import { db } from "@/lib/server/db";
+import { asBooked } from "@/lib/client";
 import { formatDateLong } from "@/lib/format";
 import { LOCALE_INFO } from "@/i18n/locales";
 import { addDays, dateKeyOf, formatMinutes, formatTime, isDateKey, isoWeekday, localToInstant, minutesOfDay, todayKey } from "@/lib/time";
@@ -55,7 +56,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
   const d = await db();
   const dayStart = localToInstant(date, 0, tz);
   const dayEnd = localToInstant(addDays(date, 1), 0, tz);
-  const [allStaff, serviceRows, dayBookings, dayOff] = await Promise.all([
+  const [allStaff, serviceRows, dayRows, dayOff] = await Promise.all([
     d.select().from(staff).where(eq(staff.businessId, business.id)).orderBy(asc(staff.sortOrder), asc(staff.createdAt)),
     d.select().from(services).where(eq(services.businessId, business.id)).orderBy(asc(services.sortOrder)),
     d
@@ -66,6 +67,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
       .orderBy(asc(bookings.startsAt)),
     d.select().from(timeOff).where(and(eq(timeOff.businessId, business.id), lt(timeOff.startsAt, dayEnd), gt(timeOff.endsAt, dayStart))),
   ]);
+  const dayBookings = dayRows.map((row) => ({ ...row, customer: asBooked(row.booking, row.customer) }));
   // Hidden staff still appear on days they have bookings, so nothing disappears
   const staffRows = allStaff.filter((s) => s.active || dayBookings.some(({ booking }) => booking.staffId === s.id));
   const cancelled = dayBookings.filter(({ booking }) => booking.status === "cancelled");
@@ -90,7 +92,7 @@ async function Calendar({ searchParams }: { searchParams: Promise<Record<string,
   const [[anyBooking], [nextRow]] = await Promise.all([
     d.select({ id: bookings.id }).from(bookings).where(eq(bookings.businessId, business.id)).limit(1),
     d
-      .select({ startsAt: bookings.startsAt, customer: customers.name, service: services.name })
+      .select({ startsAt: bookings.startsAt, customer: sql<string>`coalesce(${bookings.clientName}, ${customers.name})`, service: services.name })
       .from(bookings)
       .innerJoin(customers, eq(customers.id, bookings.customerId))
       .innerJoin(services, eq(services.id, bookings.serviceId))
@@ -382,7 +384,7 @@ function SelectedBooking({
         id={booking.id}
         status={booking.status}
         upcoming={dateKeyOf(booking.startsAt, tz) > todayKey(tz)}
-        labels={{ completed: t.dash.markCompleted, noShow: t.dash.markNoShow, cancel: t.common.cancel, restore: t.dash.restore, restoreConflict: t.dash.restoreConflict, error: t.common.error }}
+        labels={{ completed: t.dash.markCompleted, noShow: t.dash.markNoShow, cancel: t.common.cancel, restore: t.dash.restore, restoreConflict: t.dash.restoreConflict, error: t.common.error, cancelConfirm: t.booking.cancelConfirm, notified: t.dash.clientNotified, tellCancelled: t.dash.tellCancelled, tellRestored: t.dash.tellRestored }}
       />
     </div>
   );

@@ -576,7 +576,7 @@ function DetailsStep({
       } else if (res.error === "slot_taken") {
         onSlotTaken();
       } else {
-        setError(res.error === "phone" ? t.book.invalidPhone : res.error === "name" ? t.book.invalidName : t.common.error);
+        setError(res.error === "phone" ? t.book.invalidPhone : res.error === "name" ? t.book.invalidName : res.error === "limited" ? t.book.limited : t.common.error);
       }
     });
   }

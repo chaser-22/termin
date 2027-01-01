@@ -1,10 +1,10 @@
 import "server-only";
-import { and, asc, eq, gt, inArray, isNull, lt, ne, or } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, isNotNull, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { bookings, businesses, classTimes, customers, services, serviceStaff, staff, timeOff, workingHours, type Business, type BookingSource, type Service } from "@/db/schema";
 import type { Locale } from "@/i18n/dict";
 import { availableStarts, fits, mergeStaffSlots, placesTaken } from "@/lib/slots";
 import { addDays, dateKeyOf, localToInstant, todayKey, type DateKey } from "@/lib/time";
-import { randomToken } from "./crypto";
+import { randomToken, sha256 } from "./crypto";
 import { db } from "./db";
 
 type Tx = Parameters<Parameters<Awaited<ReturnType<typeof db>>["transaction"]>[0]>[0];
@@ -198,11 +198,60 @@ export type CreateBookingInput = {
   source: BookingSource;
   // Language for the customer's reminder
   locale?: Locale | null;
+  /** The online visitor's address, for the hourly limit */
+  ip?: string | null;
 };
 
 export type CreateBookingResult =
   | { ok: true; publicToken: string; bookingId: string }
-  | { ok: false; error: "slot_taken" | "time_off" | "invalid" };
+  | { ok: false; error: "slot_taken" | "time_off" | "invalid" | "limited" };
+
+// What one person can book online. Generous for real clients (a family on one
+// phone, a whole office on one connection), small for someone filling a calendar.
+export const ONLINE_PER_IP_HOUR = 8;
+export const ONLINE_PER_EMAIL_HOUR = 5;
+export const UPCOMING_PER_PHONE = 4;
+
+/**
+ * Whether this online booking is one too many. Each thing counted is locked
+ * first, so requests sent all at once can't all slip under the limit.
+ */
+async function overLimit(tx: Tx, input: CreateBookingInput, ipHash: string | null, now = new Date()) {
+  const hourAgo = new Date(now.getTime() - 3_600_000);
+  await tx.update(bookings).set({ ipHash: null }).where(and(isNotNull(bookings.ipHash), lt(bookings.createdAt, hourAgo)));
+  const lock = (key: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtext(${key}))`);
+  const total = async (where: SQL | undefined) => (await tx.select({ n: count() }).from(bookings).where(where))[0].n;
+
+  if (ipHash) {
+    await lock(`ip:${ipHash}`);
+    if ((await total(and(eq(bookings.ipHash, ipHash), gt(bookings.createdAt, hourAgo)))) >= ONLINE_PER_IP_HOUR) return true;
+  }
+  if (input.phone) {
+    await lock(`phone:${input.business.id}:${input.phone}`);
+    const [held] = await tx
+      .select({ n: count() })
+      .from(bookings)
+      .innerJoin(customers, eq(customers.id, bookings.customerId))
+      .where(
+        and(
+          eq(customers.businessId, input.business.id),
+          eq(customers.phone, input.phone),
+          eq(bookings.source, "online"),
+          eq(bookings.status, "confirmed"),
+          gt(bookings.startsAt, now),
+        ),
+      );
+    if (held.n >= UPCOMING_PER_PHONE) return true;
+  }
+  // Each booking with an email sends a confirmation there, so one address can't be flooded
+  const email = input.email?.toLowerCase();
+  if (email) {
+    await lock(`email:${email}`);
+    const sent = await total(and(sql`lower(${bookings.clientEmail}) = ${email}`, eq(bookings.source, "online"), gt(bookings.createdAt, hourAgo)));
+    if (sent >= ONLINE_PER_EMAIL_HOUR) return true;
+  }
+  return false;
+}
 
 /**
  * Creates a booking if the time is still free. Online bookings must match an
@@ -227,7 +276,10 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
     if (date < range.first || date > range.last) return { ok: false, error: "invalid" };
   }
 
+  const ipHash = input.source === "online" && input.ip ? sha256(input.ip) : null;
   return d.transaction(async (tx) => {
+    // Before any staff row is locked, so every booking takes its locks in the same order
+    if (input.source === "online" && (await overLimit(tx, input, ipHash))) return { ok: false as const, error: "limited" as const };
     // Online bookings only go to people/resources that do this service; the
     // business itself may book anyone from the dashboard.
     const candidates = await activeStaffIds(tx, input.business.id, input.staffId, input.source === "online" ? service.id : undefined);
@@ -253,7 +305,8 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
     }
     if (!chosen) return { ok: false as const, error: blockedByTimeOff ? ("time_off" as const) : ("slot_taken" as const) };
 
-    // A known phone means a returning client: update their details instead of duplicating them
+    // A known phone means a returning client, so no second record. Only the business
+    // may rename them: online, anyone can type anyone's number.
     const values = { businessId: input.business.id, name: input.name, phone: input.phone, email: input.email || null };
     const [customer] = input.phone
       ? await tx
@@ -261,7 +314,8 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
           .values(values)
           .onConflictDoUpdate({
             target: [customers.businessId, customers.phone],
-            set: input.email ? { name: input.name, email: input.email } : { name: input.name },
+            // Online this changes nothing; it only makes the existing record come back
+            set: input.source === "online" ? { phone: input.phone } : { name: input.name },
           })
           .returning()
       : await tx.insert(customers).values(values).returning();
@@ -274,6 +328,9 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
         staffId: chosen,
         serviceId: service.id,
         customerId: customer.id,
+        clientName: input.name,
+        clientEmail: input.source === "online" ? values.email : customer.email,
+        ipHash,
         startsAt,
         endsAt,
         source: input.source,

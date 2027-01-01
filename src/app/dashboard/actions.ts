@@ -9,7 +9,8 @@ import { BOOKING_STATUSES, BUSINESS_TYPES, bookings, businesses, classTimes, cus
 import { getLocale } from "@/i18n/server";
 import { requireBusiness, requireUser } from "@/lib/server/auth";
 import { createBooking, moveBooking } from "@/lib/server/booking";
-import { notifyClientMoved } from "@/lib/server/notify";
+import { notifyClient } from "@/lib/server/notify";
+import { asBooked } from "@/lib/client";
 import { smsEnabled } from "@/lib/server/sms";
 import { emailEnabled } from "@/lib/server/email";
 import { appOrigin } from "@/lib/server/url";
@@ -21,7 +22,7 @@ import { normalizePhone } from "@/lib/phone";
 import { RESERVED_SLUGS } from "@/lib/slug";
 import { addDays, dateKeyOf, isDateKey, localToInstant, parseTime, todayKey } from "@/lib/time";
 
-/** `count`: bookings already in a new time off; `notified`: the client was told about a move */
+/** `count`: bookings already in a new time off; `notified`: the client was told about a change */
 export type FormState = { ok?: boolean; error?: string; count?: number; notified?: boolean } | null;
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -105,17 +106,23 @@ export async function moveDashboardBooking(_prev: FormState, fd: FormData): Prom
     by: "owner",
   });
   if (!result.ok) return { error: result.error === "slot_taken" ? "conflict" : result.error === "time_off" ? "timeOff" : "invalid" };
-  // Whether the client can be reached, so the owner knows to call them otherwise
-  const [who] = await (await db())
-    .select({ email: customers.email, phone: customers.phone })
-    .from(bookings)
-    .innerJoin(customers, eq(customers.id, bookings.customerId))
-    .where(eq(bookings.id, result.bookingId));
-  const notified = !!who && ((!!who.email && emailEnabled()) || (!who.email && !!who.phone && smsEnabled()));
+  const notified = await reachable(result.bookingId);
   const origin = await appOrigin();
-  after(() => notifyClientMoved(result.bookingId, origin));
+  after(() => notifyClient(result.bookingId, origin, "moved"));
   refresh();
   return { ok: true, notified };
+}
+
+/** Whether a message can reach this booking's client, so the owner knows to call them otherwise */
+async function reachable(bookingId: string) {
+  const [row] = await (await db())
+    .select({ booking: bookings, customer: customers })
+    .from(bookings)
+    .innerJoin(customers, eq(customers.id, bookings.customerId))
+    .where(eq(bookings.id, bookingId));
+  if (!row) return false;
+  const who = asBooked(row.booking, row.customer);
+  return who.email ? emailEnabled() : !!who.phone && smsEnabled();
 }
 
 // ---------------------------------------------------------------- time off
@@ -171,6 +178,8 @@ export async function setBookingStatus(bookingId: string, status: string): Promi
   const parsed = z.enum(BOOKING_STATUSES).safeParse(status);
   if (!parsed.success) return { error: "invalid" };
   const d = await db();
+  // Set when the client has to hear about it: a booking still to come, cancelled or brought back
+  let change = null as "cancelled" | "restored" | null;
   const result = await d.transaction(async (tx) => {
     const booking = await tx.query.bookings.findFirst({ where: and(eq(bookings.id, bookingId), eq(bookings.businessId, business.id)) });
     if (!booking) return { error: "invalid" };
@@ -196,10 +205,18 @@ export async function setBookingStatus(bookingId: string, status: string): Promi
       .update(bookings)
       .set({ status: parsed.data, cancelledAt: parsed.data === "cancelled" ? new Date() : null })
       .where(eq(bookings.id, booking.id));
+    const wasCancelled = booking.status === "cancelled";
+    if (booking.startsAt > new Date() && wasCancelled !== (parsed.data === "cancelled")) change = wasCancelled ? "restored" : "cancelled";
     return { ok: true };
   });
-  if (result.ok) refresh();
-  return result;
+  if (!result.ok) return result;
+  refresh();
+  if (!change) return result;
+  const told = change;
+  const notified = await reachable(bookingId);
+  const origin = await appOrigin();
+  after(() => notifyClient(bookingId, origin, told));
+  return { ...result, notified };
 }
 
 // ---------------------------------------------------------------- services
