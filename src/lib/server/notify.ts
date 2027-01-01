@@ -5,6 +5,7 @@ import { DICTS, type Dict, type Locale } from "@/i18n/dict";
 import { asBooked } from "@/lib/client";
 import { formatDateLong } from "@/lib/format";
 import { addDays, dateKeyOf, formatTime, todayKey } from "@/lib/time";
+import { withAllServices } from "./booking";
 import { db } from "./db";
 import { emailEnabled, sendEmail } from "./email";
 import { sendSms, smsEnabled } from "./sms";
@@ -37,7 +38,7 @@ async function bookingDetails(ids: string[]) {
     .innerJoin(staff, eq(staff.id, bookings.staffId))
     .innerJoin(customers, eq(customers.id, bookings.customerId))
     .where(inArray(bookings.id, ids));
-  return rows.map((row) => ({ ...row, customer: asBooked(row.booking, row.customer) }));
+  return (await withAllServices(d, rows)).map((row) => ({ ...row, customer: asBooked(row.booking, row.customer) }));
 }
 
 /** Emails the owner about a new online booking, with a link to it in the calendar. */

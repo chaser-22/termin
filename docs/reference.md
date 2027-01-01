@@ -72,6 +72,10 @@ never changes an existing row. Each booking keeps the name and email given for i
 upcoming per phone number at one business. Dashboard bookings are not limited. The address is stored hashed and
 cleared after an hour, on the next online booking.
 
+**Several services in one visit:** a client can book up to 4 online, done back to back by one person who does them all
+(`src/lib/services.ts`). The booking keeps the first in `service_id` and the rest in `extra_service_ids`. Classes are
+booked on their own. The dashboard's new-booking form still takes one service.
+
 **Notifications:** the owner gets an email for a new online booking, and when a client cancels or moves one.
 The client gets an email (or SMS) when the owner moves, cancels or restores their booking, plus the day-before
 reminder.

@@ -720,5 +720,7 @@ const sr: Record<string, string> = {
   "858fbb41": "Javite klijentu da je termin otkazan.",
   "652c21fc": "Javite klijentu da termin ipak važi.",
   "a59534e9": "Pri prijavi i online zakazivanju: šifrovani otisak IP adrese, kratko, samo da sprečimo zloupotrebu.",
+  "c18b04f4": "Dodaj još jednu uslugu",
+  "dc6c2dea": "Ukloni uslugu",
 };
 export default sr;

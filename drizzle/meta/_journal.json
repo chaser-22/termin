@@ -71,6 +71,13 @@
       "when": 1798766667406,
       "tag": "0009_booking_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798768171693,
+      "tag": "0010_extra_services",
+      "breakpoints": true
     }
   ]
 }
