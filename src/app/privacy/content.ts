@@ -5,7 +5,7 @@
 import type { Locale } from "@/i18n/dict";
 import { extend } from "@/i18n/translate";
 
-export const UPDATED = "2026-12-31";
+export const UPDATED = "2027-01-01";
 
 /** Who runs Termin. Fill in before going live. */
 export const OPERATOR = { name: "Termin", address: "" };
@@ -30,7 +30,7 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
         items: [
           "Klijenti: ime, broj telefona, email (ako ga upišete), napomenu uz termin i podatke o terminu (usluga, vrijeme, kod koga, status).",
           "Vlasnici posla: email adresu za prijavu i podatke o poslu koje sami unesu (naziv, adresa, usluge, radno vrijeme).",
-          "Pri prijavi: šifrovani otisak IP adrese, kratko, samo da spriječimo zloupotrebu slanja emailova.",
+          "Pri prijavi i online zakazivanju: šifrovani otisak IP adrese, kratko, samo da spriječimo zloupotrebu.",
           "U vašem pregledaču: izabrani jezik (kolačić), tema i vaše ime i telefon, samo na vašem uređaju, da sljedeći put ne kucate ponovo. Ne koristimo kolačiće za reklame ni praćenje.",
         ],
       },
@@ -81,7 +81,7 @@ export const PRIVACY: Record<Locale, { title: string; intro: string; updated: st
         items: [
           "Clients: name, phone number, email (if you enter one), a note with the booking, and booking details (service, time, with whom, status).",
           "Business owners: the email address used to sign in and the business details they enter (name, address, services, opening hours).",
-          "When signing in: a hashed fingerprint of your IP address, briefly, only to stop abuse of our emails.",
+          "When signing in or booking online: a hashed fingerprint of your IP address, briefly, only to stop abuse.",
           "In your browser: your chosen language (a cookie), the theme, and your name and phone on your device only, so you don't have to type them again. We use no advertising or tracking cookies.",
         ],
       },

@@ -712,5 +712,16 @@ const sq: Record<string, string> = {
   "6234048a": "Shkruani email-in dhe hapni ditën tuaj.",
   "f0e0c190": "Po hapim",
   "588a5993": "Mirë se vini",
+  "a9a73036": "Shumë rezervime. Na telefononi.",
+  "f0c49635": "Termini juaj u anulua",
+  "559555b5": "Na vjen keq, termini juaj u anulua:",
+  "f97c691b": "Mund të rezervoni një orar të ri këtu:",
+  "aa632b94": "{business}: termini juaj {when} u anulua. Rezervoni përsëri: {link}",
+  "bfda940b": "Termini juaj mbetet në fuqi",
+  "e04303a4": "Termini juaj nuk është anuluar. Shihemi:",
+  "32662b49": "{business}: termini juaj {when} mbetet në fuqi. Detaje: {link}",
+  "858fbb41": "Njoftoni klientin se termini u anulua.",
+  "652c21fc": "Njoftoni klientin se termini mbetet në fuqi.",
+  "a59534e9": "Kur hyni ose rezervoni online: një gjurmë e shifruar e adresës suaj IP, për pak kohë, vetëm kundër abuzimit.",
 };
 export default sq;

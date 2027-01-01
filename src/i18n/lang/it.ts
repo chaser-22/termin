@@ -713,5 +713,16 @@ const it: Record<string, string> = {
   "6234048a": "Inserisci la tua email e apri la tua giornata.",
   "f0e0c190": "Stiamo aprendo",
   "588a5993": "Benvenuti",
+  "a9a73036": "Troppe prenotazioni. Chiama o riprova.",
+  "f0c49635": "Il tuo appuntamento è stato annullato",
+  "559555b5": "Ci dispiace, il tuo appuntamento è stato annullato:",
+  "f97c691b": "Puoi prenotare un nuovo orario qui:",
+  "aa632b94": "{business}: l'appuntamento {when} è annullato. Prenota di nuovo: {link}",
+  "bfda940b": "Il tuo appuntamento è confermato",
+  "e04303a4": "Il tuo appuntamento non è annullato. Ci vediamo:",
+  "32662b49": "{business}: l'appuntamento {when} è confermato. Dettagli: {link}",
+  "858fbb41": "Avvisa il cliente che è annullato.",
+  "652c21fc": "Avvisa il cliente che è confermato.",
+  "a59534e9": "Quando accedi o prenoti online: un'impronta cifrata del tuo indirizzo IP, per poco tempo, solo contro gli abusi.",
 };
 export default it;

@@ -65,8 +65,16 @@ availability. Bookings added from the dashboard go through the same clash check.
 time (`busyFor` in `src/lib/server/booking.ts`); `moveBooking` re-checks the same way, ignoring the booking's
 own old time.
 
+**Client details:** one `customers` row per phone number, but a phone number proves nothing, so an online booking
+never changes an existing row. Each booking keeps the name and email given for it (`src/lib/client.ts`).
+
+**Online limits** (`src/lib/server/booking.ts`): 8 an hour per visitor address, 5 an hour per email address, and 4
+upcoming per phone number at one business. Dashboard bookings are not limited. The address is stored hashed and
+cleared after an hour, on the next online booking.
+
 **Notifications:** the owner gets an email for a new online booking, and when a client cancels or moves one.
-The client gets an email (or SMS) when the owner moves their booking, plus the day-before reminder.
+The client gets an email (or SMS) when the owner moves, cancels or restores their booking, plus the day-before
+reminder.
 
 **Local demo data:** `/marko`, `/demo-nokti`, `/demo-stomatolog`, `/demo-masaza`, `/demo-joga`,
 `/demo-padel`, `/demo-rent`. To enter a demo dashboard, sign in at `/login` with `demo@example.com`;

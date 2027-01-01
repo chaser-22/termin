@@ -29,6 +29,11 @@ export async function setLanguage(locale: string) {
   revalidatePath("/", "layout");
 }
 
+// Vercel sets this header itself, so a visitor can't fake it there
+async function visitorIp() {
+  return (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
+}
+
 const bookSchema = z.object({
   slug: z.string().min(1),
   serviceId: z.uuid(),
@@ -42,7 +47,7 @@ const bookSchema = z.object({
 
 export type BookState =
   | { ok: true; token: string }
-  | { ok: false; error: "slot_taken" | "invalid" | "phone" | "name" | "error" };
+  | { ok: false; error: "slot_taken" | "invalid" | "phone" | "name" | "limited" | "error" };
 
 export async function bookAppointment(input: z.input<typeof bookSchema>): Promise<BookState> {
   // Check the fields a person types first, so the message can say which one is wrong
@@ -70,9 +75,10 @@ export async function bookAppointment(input: z.input<typeof bookSchema>): Promis
       note: data.note || null,
       source: "online",
       locale,
+      ip: await visitorIp(),
     });
     // Online bookings are checked against offered times, so time off shows up as "taken"
-    if (!result.ok) return { ok: false, error: result.error === "invalid" ? "invalid" : "slot_taken" };
+    if (!result.ok) return { ok: false, error: result.error === "invalid" || result.error === "limited" ? result.error : "slot_taken" };
 
     const origin = await appOrigin();
     // Sent after the response, so slow emails don't slow the booking.
@@ -137,9 +143,7 @@ export async function requestLoginLink(_prev: LoginState, formData: FormData): P
 }
 
 async function sendLoginLink(email: string, activation?: Activation): Promise<LoginState> {
-  // Vercel sets this header itself, so a visitor can't fake it there
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
-  const created = await createLoginToken(email, activation, ip);
+  const created = await createLoginToken(email, activation, await visitorIp());
   if (!created) return { status: "limited" };
   const { token, code } = created;
   const link = `${await appOrigin()}/auth/verify?token=${token}`;

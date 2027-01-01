@@ -10,7 +10,7 @@ vi.mock("server-only", () => ({}));
 const state = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("@/lib/server/db", () => ({ db: async () => state.db }));
 
-const { claimDueReminders, sendDueReminders } = await import("./notify");
+const { claimDueReminders, sendDueReminders, notifyClient } = await import("./notify");
 
 const HOUR = 3_600_000;
 const now = new Date("2026-11-02T10:00:00Z");
@@ -148,5 +148,35 @@ describe("sendDueReminders", () => {
     expect(text).toContain("Test: podsjetnik – Gel, sjutra 07:00");
     expect(text).toContain("https://termin.test/booking/tok-sms");
     log.mockRestore();
+  });
+});
+
+describe("who hears about a booking", () => {
+  const sentTo = async (run: () => Promise<unknown>) => {
+    // Without a provider the email is printed, which is what we read here
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    await run();
+    const out = log.mock.calls.map((c) => c.join(" ")).join("\n");
+    log.mockRestore();
+    return out;
+  };
+
+  it("reminds the address given for the booking, not the record's", async () => {
+    await booking(14, { clientName: "Ana", clientEmail: "typed@test.me" });
+    const out = await sentTo(() => sendDueReminders("https://x.me", now, false));
+    expect(out).toContain("typed@test.me");
+    expect(out).not.toContain("ana@test.me");
+  });
+
+  it("sends no reminder to the record's email when the booking was made without one", async () => {
+    await booking(14, { clientName: "Ana", clientEmail: null });
+    expect(await claimDueReminders(now, false)).toEqual([]);
+  });
+
+  it("tells the client about a cancellation, with a link to book again", async () => {
+    const id = await booking(14);
+    const out = await sentTo(() => notifyClient(id, "https://x.me", "cancelled"));
+    expect(out).toContain("ana@test.me");
+    expect(out).toContain("https://x.me/test");
   });
 });

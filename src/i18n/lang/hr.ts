@@ -709,5 +709,16 @@ const hr: Record<string, string> = {
   "6234048a": "Upišite email i otvorite svoj dan.",
   "f0e0c190": "Otvaramo",
   "588a5993": "Dobrodošli",
+  "a9a73036": "Previše rezervacija. Nazovite ili probajte kasnije.",
+  "f0c49635": "Termin je otkazan",
+  "559555b5": "Nažalost, vaš je termin otkazan:",
+  "f97c691b": "Novo vrijeme možete rezervirati ovdje:",
+  "aa632b94": "{business}: termin {when} je otkazan. Rezervirajte novi: {link}",
+  "bfda940b": "Termin ipak vrijedi",
+  "e04303a4": "Vaš termin nije otkazan, vidimo se:",
+  "32662b49": "{business}: termin {when} ipak vrijedi. Detalji: {link}",
+  "858fbb41": "Javite klijentu da je termin otkazan.",
+  "652c21fc": "Javite klijentu da termin ipak vrijedi.",
+  "a59534e9": "Pri prijavi i online rezervaciji: šifrirani otisak IP adrese, kratko, samo da spriječimo zlouporabu.",
 };
 export default hr;

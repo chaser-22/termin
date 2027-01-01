@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, gt, inArray, isNotNull, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { bookings, businesses, customers, services, staff, users } from "@/db/schema";
 import { DICTS, type Dict, type Locale } from "@/i18n/dict";
+import { asBooked } from "@/lib/client";
 import { formatDateLong } from "@/lib/format";
 import { addDays, dateKeyOf, formatTime, todayKey } from "@/lib/time";
 import { db } from "./db";
@@ -27,7 +28,7 @@ function whenLong(start: Date, timeZone: string, t: Dict, locale: Locale) {
 async function bookingDetails(ids: string[]) {
   if (ids.length === 0) return [];
   const d = await db();
-  return d
+  const rows = await d
     .select({ booking: bookings, business: businesses, service: services, staff, customer: customers, ownerEmail: users.email })
     .from(bookings)
     .innerJoin(businesses, eq(businesses.id, bookings.businessId))
@@ -36,6 +37,7 @@ async function bookingDetails(ids: string[]) {
     .innerJoin(staff, eq(staff.id, bookings.staffId))
     .innerJoin(customers, eq(customers.id, bookings.customerId))
     .where(inArray(bookings.id, ids));
+  return rows.map((row) => ({ ...row, customer: asBooked(row.booking, row.customer) }));
 }
 
 /** Emails the owner about a new online booking, with a link to it in the calendar. */
@@ -92,32 +94,42 @@ export async function notifyOwnerOfClientChange(bookingId: string, origin: strin
   });
 }
 
+/** What the business did with a booking that its client should hear about */
+export type ClientChange = "moved" | "cancelled" | "restored";
+
 /**
- * Tells the client the business moved their booking: by email when they left
- * one, otherwise by SMS (when SMS is on). Returns whether a message went out.
+ * Tells the client the business moved, cancelled or restored their booking: by
+ * email when they left one, otherwise by SMS (when SMS is on). Returns whether
+ * a message went out.
  */
-export async function notifyClientMoved(bookingId: string, origin: string): Promise<boolean> {
+export async function notifyClient(bookingId: string, origin: string, change: ClientChange): Promise<boolean> {
   const [row] = await bookingDetails([bookingId]);
   if (!row) return false;
   const { booking, business, service, staff: person, customer } = row;
   const locale: Locale = booking.locale ?? "me";
   const t = DICTS[locale];
   const tz = business.timezone;
-  const link = `${origin}/booking/${booking.publicToken}`;
+  const n = t.notify;
+  // A cancelled booking's own page has nothing left to do, so link to booking again
+  const text = {
+    moved: { title: n.movedTitle, body: n.movedBody, action: n.movedLink, sms: n.smsMoved, link: `${origin}/booking/${booking.publicToken}` },
+    cancelled: { title: n.cancelledTitle, body: n.cancelledBody, action: n.cancelledLink, sms: n.smsCancelled, link: `${origin}/${business.slug}` },
+    restored: { title: n.restoredTitle, body: n.restoredBody, action: n.movedLink, sms: n.smsRestored, link: `${origin}/booking/${booking.publicToken}` },
+  }[change];
   if (customer.email) {
     return sendEmail({
       to: customer.email,
-      subject: `${t.notify.movedTitle}: ${service.name} ${whenShort(booking.startsAt, tz, t, locale, new Date())} · ${business.name}`,
-      text: `${t.notify.movedBody}\n\n${business.name}\n${service.name} · ${person.name}\n${whenLong(booking.startsAt, tz, t, locale)}\n\n${t.notify.movedLink}\n${link}\n`,
+      subject: `${text.title}: ${service.name} ${whenShort(booking.startsAt, tz, t, locale, new Date())} · ${business.name}`,
+      text: `${text.body}\n\n${business.name}\n${service.name} · ${person.name}\n${whenLong(booking.startsAt, tz, t, locale)}\n\n${text.action}\n${text.link}\n`,
     });
   }
   if (!customer.phone) return false;
   return sendSms({
     to: customer.phone,
-    text: t.notify.smsMoved
+    text: text.sms
       .replace("{business}", business.name)
       .replace("{when}", whenShort(booking.startsAt, tz, t, locale, new Date()))
-      .replace("{link}", link),
+      .replace("{link}", text.link),
   });
 }
 
@@ -136,6 +148,8 @@ export async function claimDueReminders(now = new Date(), withSms = smsEnabled()
   // Calendar dates as the business reads them, not as the server does
   const dateAt = (at: SQL | typeof bookings.startsAt | typeof bookings.createdAt) => sql`(${at} at time zone ${businesses.timezone})::date`;
   const tomorrow = sql`${dateAt(sql`${now.toISOString()}::timestamptz`)} + 1`;
+  // The same rule as asBooked: this booking's email, or the record's for older ones
+  const email = sql<string | null>`case when ${bookings.clientName} is null then ${customers.email} else ${bookings.clientEmail} end`;
   const due = d
     .select({ id: bookings.id })
     .from(bookings)
@@ -150,8 +164,8 @@ export async function claimDueReminders(now = new Date(), withSms = smsEnabled()
         sql`${dateAt(bookings.createdAt)} < ${dateAt(bookings.startsAt)}`,
         // Someone to reach: an email, or a phone when SMS is on (walk-ins may have neither)
         withSms
-          ? or(and(isNotNull(customers.email), ne(customers.email, "")), isNotNull(customers.phone))
-          : and(isNotNull(customers.email), ne(customers.email, "")),
+          ? or(and(isNotNull(email), ne(email, "")), isNotNull(customers.phone))
+          : and(isNotNull(email), ne(email, "")),
       ),
     );
   const rows = await d
